@@ -227,3 +227,9 @@ def test_a_million_rows(tmp_path: Path) -> None:
     started = time.perf_counter()
     assert profile_data(path).n_rows == 1_000_000
     assert time.perf_counter() - started < 10
+
+
+@pytest.mark.req("R-01.4")
+def test_a_weekday_with_a_time_does_not_crash() -> None:
+    times = pd.DataFrame({"arrival": ["9:05 a.m.", "Thu  20:00"] * 50})
+    assert infer_schema(times)["arrival"].inferred in {"datetime", "categorical"}

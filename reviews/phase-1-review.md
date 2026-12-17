@@ -3,7 +3,7 @@
 ## Summary
 
 Surveyor now reads real files, works out what each column holds, and runs seven data quality checks.
-The placeholder check is gone. All 433 tests pass, coverage is 99%, every SPEC-01 requirement has a
+The placeholder check is gone. All 434 tests pass, coverage is 99%, every SPEC-01 requirement has a
 test, and all 32 calibration tests pass. Testing turned up two blind spots in the spec's own rules
 (proposals 0009 and 0010), and real data showed a third (0007), and I've left the rules as written until you decide.
 
@@ -71,10 +71,10 @@ All are version 1.0.0. `meta.row_count` is removed.
 
 | Environment | Result |
 |---|---|
-| Python 3.12, newest packages, with slow and network tests | 433 passed, coverage 99% |
-| Python 3.10, newest packages | 430 passed |
-| Python 3.11, newest packages | 430 passed |
-| Python 3.10, oldest allowed packages | 425 passed, 4 skipped. The lint test failed, because ruff wasn't installed there |
+| Python 3.12, newest packages, with slow and network tests | 434 passed, coverage 99% |
+| Python 3.10, newest packages | 431 passed |
+| Python 3.11, newest packages | 431 passed |
+| Python 3.10, oldest allowed packages | 426 passed, 4 skipped. The lint test failed, because ruff wasn't installed there |
 
 - `ruff` and `mypy --strict` are clean. The built wheel installs in an empty environment and scans a
   file.
@@ -241,4 +241,6 @@ narrowly than written, because the literal version misfires: see ADR-0012 and AD
   No check, score or default changed. Rule 10 of the build instructions says not to commit data
   downloads, so `data/reference/` is an exception you asked for: 1.5 MB, with its sources and licences
   in its README.
+- Fixed a crash that the flights data found: with pandas 2.0, a time such as `Thu 20:00` stopped the
+  whole survey.
 - Removed an empty gap before the heading of the columns table in the HTML report.

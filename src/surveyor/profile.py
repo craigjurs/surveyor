@@ -229,7 +229,8 @@ def _looks_like_dates(text: Column, is_number: Column, rng: np.random.Generator)
         warnings.simplefilter("ignore")
         try:
             parsed = pd.to_datetime(some, errors="coerce", format="mixed", utc=True)
-        except (ValueError, TypeError, OverflowError):
+        except (ValueError, TypeError, OverflowError, AttributeError):
+            # pandas 2.0 raises AttributeError for a weekday and a time, such as "Thu 20:00".
             return False
     return bool(parsed.notna().mean() >= 0.95)
 
