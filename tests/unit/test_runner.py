@@ -127,6 +127,22 @@ def test_broken_results_become_errors(small: pd.DataFrame, run: Any, message: st
 
 
 @pytest.mark.req("R-00.13")
+def test_awkward_exceptions_do_not_stop_the_survey(small: pd.DataFrame) -> None:
+    class Unreadable(Exception):
+        def __str__(self) -> str:
+            raise RuntimeError("no message")
+
+    def unreadable(self: Check, ctx: Any) -> CheckResult:
+        raise Unreadable
+
+    make_check(unreadable, id="quality.a")
+    make_check(_raise(f"{10**30} is too big"), id="quality.b")
+    results = by_id(survey(small))
+    assert results["quality.a"].error == "Unreadable: (message not available)"
+    assert results["quality.b"].error == f"ValueError: {10**30} is too big"
+
+
+@pytest.mark.req("R-00.13")
 def test_a_broken_constructor_becomes_an_error(small: pd.DataFrame) -> None:
     def init(self: Check) -> None:
         raise RuntimeError("no")

@@ -107,7 +107,8 @@ def redact_message(message: str, data: pd.DataFrame) -> str:
     for i in range(data.shape[1]):
         column = data.iloc[:, i]
         if pd.api.types.is_integer_dtype(column.dtype):
-            found |= {n for n in numbers if "." not in n and bool((column == int(n)).any())}
+            present = {str(v) for v in column.dropna().unique()} if numbers else set()
+            found |= numbers & present
         elif not (
             pd.api.types.is_numeric_dtype(column.dtype)
             or pd.api.types.is_datetime64_any_dtype(column.dtype)

@@ -71,9 +71,12 @@ class Runner:
 
     @staticmethod
     def _describe(check_id: str, exc: Exception, ctx: SurveyContext) -> str:
-        message = str(exc)
-        if ctx.config.privacy.redact_errors:
-            message = redact_message(message, ctx.data)
+        try:
+            message = str(exc)
+            if ctx.config.privacy.redact_errors:
+                message = redact_message(message, ctx.data)
+        except Exception:  # an unreadable message must not stop the survey either
+            message = "(message not available)"
         error = f"{type(exc).__name__}: {message}"
         logger.warning("Check %s failed with %s", check_id, type(exc).__name__)
         # Frames only: the standard traceback would repeat the unredacted message.
