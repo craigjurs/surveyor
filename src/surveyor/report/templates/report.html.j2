@@ -1,0 +1,121 @@
+{% macro show(value) %}
+{% if value is mapping %}
+{% if value %}<table class="kv">
+{% for key, item in value.items() %}
+<tr><th scope="row">{{ key }}</th><td>{{ show(item) }}</td></tr>
+{% endfor %}
+</table>{% else %}none{% endif %}
+{% elif value is sequence and value is not string %}
+{% if not value %}none
+{% elif value[0] is mapping %}
+<table class="rows"><thead><tr>{% for key in value[0] %}<th scope="col">{{ key }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in value %}<tr>{% if row is mapping %}{% for key in value[0] %}<td>{{ show(row.get(key)) }}</td>{% endfor %}{% else %}<td>{{ show(row) }}</td>{% endif %}</tr>{% endfor %}</tbody></table>
+{% else %}{% for item in value %}{{ show(item) }}{% if not loop.last %}, {% endif %}{% endfor %}
+{% endif %}
+{% else %}{{ value | number }}{% endif %}
+{% endmacro %}
+{% set overall = report.overall %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Surveyor report: {{ report.dataset.source or "dataset" }}</title>
+<style>
+:root{color-scheme:light dark;--page:#f6f6f4;--surface:#fff;--ink:#191919;--ink-2:#5c5c5c;--line:#deded9;--track:#e8e8e4;--bar:#257de0;--good:#00700f;--warn:#8a5a00;--bad:#b3261e;--bad-bg:#fdeceb}
+@media (prefers-color-scheme:dark){:root{--page:#111;--surface:#191919;--ink:#efefef;--ink-2:#a6a6a6;--line:#333;--track:#2c2c2c;--bar:#338ced;--good:#4cc45c;--warn:#e0a63a;--bad:#ff8a80;--bad-bg:#3a1714}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2rem 1rem 3rem}
+h1{font-size:1.4rem;margin:0;overflow-wrap:anywhere}h2{font-size:1.15rem;margin:2rem 0 .6rem}h3{font-size:1rem;margin:1.4rem 0 .5rem;text-transform:capitalize}h4{font-size:.9rem;margin:1rem 0 .2rem}
+p{margin:.2rem 0}.muted{color:var(--ink-2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1.25rem}
+.head{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;align-items:flex-end;margin-top:1rem}
+.big{font-size:3.5rem;font-weight:650;line-height:1}.stat b{display:block;font-size:1.5rem;line-height:1.2}
+.badge{display:inline-block;border:2px solid currentColor;border-radius:6px;padding:.1rem .6rem;font-weight:700}
+.v-GO,.s-pass{color:var(--good)}.v-CAUTION,.s-warn{color:var(--warn)}.v-NO-GO,.s-fail,.s-error{color:var(--bad)}.v-INCOMPLETE,.s-info,.s-skipped{color:var(--ink-2)}
+.blocking{background:var(--bad-bg);border:2px solid var(--bad);border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.25rem}.blocking h2{margin:0 0 .3rem;color:var(--bad)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:.4rem .7rem .4rem 0;border-bottom:1px solid var(--line);vertical-align:top}td{font-variant-numeric:tabular-nums}
+table.cats{width:100%}table.cats td{vertical-align:middle}table.cats td:first-child{text-transform:capitalize}
+.meter{display:block;width:100%;min-width:6rem;height:8px;background:var(--track);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:.5rem 0}
+summary{cursor:pointer;padding:.7rem 1rem;display:grid;grid-template-columns:6.5rem 1fr 3rem;gap:.2rem .8rem;list-style:none}summary::-webkit-details-marker{display:none}summary:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+summary .num{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}summary .line{grid-column:2/4;color:var(--ink-2)}
+.sev{font-weight:650;white-space:nowrap}.body{padding:0 1rem 1rem;border-top:1px solid var(--line)}.body svg{max-width:100%;height:auto}
+footer{margin-top:2.5rem;font-size:.85rem;color:var(--ink-2);overflow-wrap:anywhere}footer dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem 1rem}dt{font-weight:600}dd{margin:0}
+</style>
+</head>
+<body>
+<main>
+{% if blocking %}
+<section class="blocking" aria-label="Blocking failures">
+<h2>Stop: {{ blocking | length }} blocking {{ "failure" if blocking | length == 1 else "failures" }}</h2>
+{% for r in blocking %}<p><strong>{{ r.title }}.</strong> {{ r.summary }}</p>
+{% endfor %}
+</section>
+{% endif %}
+<header class="panel">
+<h1>{{ report.dataset.source or "Dataset" }}</h1>
+<p class="muted">Task: {{ report.task.type.value }} · {{ report.dataset.n_rows | number }} rows · {{ report.dataset.n_columns | number }} columns</p>
+<div class="head">
+<div class="stat">Overall score<div class="big">{{ overall.score | score }}</div></div>
+<div class="stat">Grade<b>{{ overall.grade or "none" }}</b></div>
+<div class="stat">Verdict<b><span class="badge v-{{ overall.verdict.value }}">{{ overall.verdict.value }}</span></b></div>
+<div class="stat">Confidence<b>{{ overall.confidence | score }}</b></div>
+</div>
+</header>
+
+<h2>Categories</h2>
+<div class="panel scroll">
+<table class="cats">
+<thead><tr><th scope="col">Category</th><th scope="col" style="width:40%">Score bar</th><th scope="col">Score</th><th scope="col">Confidence</th><th scope="col">Scored checks</th></tr></thead>
+<tbody>
+{% for name, category, _ in groups %}
+<tr><td>{{ name }}</td><td>{% if category.score is not none %}<span class="meter" aria-hidden="true"><i style="width:{{ "%.1f" | format(category.score * 100) }}%"></i></span>{% else %}<span class="muted">not measured</span>{% endif %}</td><td>{{ category.score | score }}</td><td>{{ (category.confidence if category.score is not none else none) | score }}</td><td>{{ category.n_checks }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<h2>Checks</h2>
+{% for name, _, results in groups if results %}
+<h3>{{ name }}</h3>
+{% for r in results %}
+<details>
+<summary><span class="sev s-{{ r.severity.value }}">{{ icons[r.severity.value] }} {{ r.severity.value | upper }}</span><strong>{{ r.title }}</strong><span class="num">{{ r.score | score }}</span><span class="line">{{ r.summary }}</span></summary>
+<div class="body">
+{% if r.error %}<h4>Error</h4><p>{{ r.error }}</p>{% endif %}
+<h4>What it measures</h4><p>{{ r.explanation.what }}</p>
+<h4>Why it matters</h4><p>{{ r.explanation.why }}</p>
+<h4>What a low score means</h4><p>{{ r.explanation.bad_means }}</p>
+<h4>Think of it like this</h4><p>{{ r.explanation.analogy }}</p>
+{% if r.recommendations %}<h4>What to do</h4><ul>{% for text in r.recommendations %}<li>{{ text }}</li>{% endfor %}</ul>{% endif %}
+{% for figure in figures_of(r) %}
+<h4>{{ figure.title }}</h4>
+{% if figure.svg %}{{ figure.svg }}{% endif %}
+{% if figure.headers %}
+{% if figure.svg %}<details><summary><span></span>Show the numbers</summary><div class="body scroll">{% else %}<div class="scroll">{% endif %}
+<table><thead><tr>{% for h in figure.headers %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for row in figure.rows %}<tr>{% for cell in row %}<td>{{ cell | number }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+</div>{% if figure.svg %}</details>{% endif %}
+{% else %}<div class="scroll">{{ show(figure.data) }}</div>{% endif %}
+{% endfor %}
+{% if evidence_of(r) %}<h4>Evidence</h4><div class="scroll">{{ show(evidence_of(r)) }}</div>{% endif %}
+<p class="muted">{{ r.check_id }} {{ r.check_version }} · confidence {{ r.confidence | score }}</p>
+</div>
+</details>
+{% endfor %}
+{% endfor %}
+
+<footer>
+<dl>
+<dt>Surveyor</dt><dd>{{ report.surveyor_version }} (rubric {{ report.rubric_version }}, report schema {{ report.schema_version }})</dd>
+<dt>Created</dt><dd>{{ report.generated_at.strftime("%Y-%m-%d %H:%M UTC") }}</dd>
+<dt>Seed</dt><dd>{{ report.seed }}</dd>
+<dt>Data fingerprint</dt><dd>{{ report.dataset.fingerprint }}</dd>
+<dt>Config digest</dt><dd>{{ report.config_digest }}</dd>
+</dl>
+</footer>
+</main>
+</body>
+</html>
