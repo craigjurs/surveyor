@@ -36,12 +36,12 @@ MAX_GROUPS = 5
 _ADVICE = {
     NUMBERS_STORED_AS_TEXT: "Convert {} to numbers. If they have thousands separators, set "
     "io.thousands.",
-    MIXED_TYPES: "{} mix numbers with other text. Find out what the text means, then split or "
-    "clean the values.",
+    MIXED_TYPES: "Find out what the words mean in {}, where numbers and other text are mixed. Then "
+    "split or clean the values.",
     INCONSISTENT_SPELLING: "Make the spelling, case and spaces the same in {}. Today one category "
     "counts as several.",
-    MAYBE_CATEGORICAL: "{} hold a few whole numbers. If they are codes, not amounts, set their "
-    "type to categorical.",
+    MAYBE_CATEGORICAL: "Check {}, where only a few whole numbers appear. If they are codes, not "
+    "amounts, set the type to categorical.",
 }
 
 

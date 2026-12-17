@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from surveyor import profile_data
 from surveyor.cli.main import app
 from surveyor.report.json_io import load_report
 from tests.conftest import cli_runner, make_check
@@ -115,3 +116,39 @@ def test_json_error_document_is_valid_for_bad_config(iris_path: Path, tmp_path: 
     (tmp_path / "surveyor.toml").write_text("sead = 1")
     done = cli.invoke(app, ["scan", str(iris_path), "--json"])
     assert json.loads(done.stdout)["error"]["code"] == "CONFIG_ERROR"
+
+
+@pytest.mark.req("R-01.11")
+def test_profile_matches_the_python_function(tmp_path: Path) -> None:
+    path = tmp_path / "d.csv"
+    path.write_text(
+        "a=b,zip,note,note\n" + "".join(f"{i / 7},0213{i % 10},x,y\n" for i in range(60))
+    )
+    args = ["profile", str(path), "--schema-override", "a=b=text", "--schema-override"]
+    done = cli.invoke(app, [*args, "zip=identifier", "--json"])
+    assert done.exit_code == 0, done.output
+    expected = profile_data(path, schema={"a=b": "text", "zip": "identifier"})
+    assert json.loads(done.stdout) == expected.model_dump(mode="json")
+    assert [c.overridden for c in expected.columns] == [True, True, False, False]
+
+    text = cli.invoke(app, [*args, "zip=identifier"]).stdout
+    for part in ("60 rows, 4 columns (csv, utf-8)", "identifier*", "set by you", "Warning: "):
+        assert part in text
+
+
+@pytest.mark.req("R-01.5", "R-01.11")
+@pytest.mark.parametrize("override", ["a", "=text", "a=", "a=colour", "gone=text"])
+def test_bad_schema_overrides(tmp_path: Path, override: str) -> None:
+    (tmp_path / "d.csv").write_text("a\n1\n")
+    args = ["profile", "d.csv", "--schema-override", override]
+    assert cli.invoke(app, args).exit_code == 2
+
+
+@pytest.mark.req("R-01.3")
+def test_scan_shows_loading_warnings(tmp_path: Path) -> None:
+    path = tmp_path / "d.csv"
+    path.write_text("a,a\n" + "1,2\n" * 40)
+    assert "Warning: " in cli.invoke(app, ["scan", str(path)]).stdout
+    html = (tmp_path / "surveyor-report.html").read_text(encoding="utf-8")
+    assert "a__2" in html
+    assert "Warning: " in html

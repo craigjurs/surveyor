@@ -152,28 +152,29 @@ def test_filters(manifest_path: Path) -> None:
 def test_command_writes_the_results(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert run_module.main(["--offline", "--update-summary"], tmp_path) == 0
     [folder] = [p for p in tmp_path.iterdir() if p.is_dir()]
-    assert {p.name for p in folder.iterdir()} == {
-        "iris.json",
-        "iris.html",
-        "calibration.md",
-        "summary.json",
-    }
+    names = {p.name for p in folder.iterdir()}
+    assert {"iris.json", "iris.html", "calibration.md", "summary.json"} <= names
+    assert "adult.json" not in names
     latest = json.loads((tmp_path / "latest-summary.json").read_text())
     assert set(latest) == {"git_sha", "surveyor_version", "rubric_version", "results", "tests"}
     assert set(latest["results"]["iris"]) == {"overall", "verdict", "categories", "checks"}
-    assert latest["tests"] == {"iris:no_errors": "pass"}
+    assert set(latest["tests"].values()) == {"pass"}
     assert "Calibration report" in capsys.readouterr().out
 
 
 @pytest.mark.req("R-CAL.6")
 def test_report_has_a_summary_and_the_changes(manifest_path: Path) -> None:
     before = summarise(execute(manifest_path, only="good"), "aaa")
-    make_check(lambda self, ctx: self.result(score=0.2, summary="", evidence={}), id="quality.low")
+    make_check(
+        lambda self, ctx: self.result(score=0.2, summary="", evidence={}),
+        id="quality.low",
+        blocking=True,
+    )
     outcome = execute(manifest_path, offline=True)
     after = summarise(outcome, "bbb")
     text = markdown(outcome, after, before)
-    assert "| good | 0.733 | CAUTION | 0.733 |" in text
-    assert "- good verdict: GO -> CAUTION" in text
+    assert "| good | 0.490 | NO-GO |" in text
+    assert "- good verdict: GO -> NO-GO" in text
     assert "- good quality.low: n/a -> 0.200" in text
     assert "- test good:verdict: pass -> fail" in text
     assert "- good+missing: new" in text

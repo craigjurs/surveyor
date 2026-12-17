@@ -143,6 +143,22 @@ def test_adding_a_check_does_not_move_another_stream(small: pd.DataFrame) -> Non
     assert score(survey(small)) == alone
 
 
+@pytest.mark.req("R-01.6")
+def test_reports_from_schema_1_0_still_load(small: pd.DataFrame) -> None:
+    body = json.loads(dumps(survey(small)))
+    old = json.loads(schema_path().with_name("report-1.0.json").read_text(encoding="utf-8"))
+    body["schema_version"] = "1.0"
+    for name in ("warnings", "schema_overrides"):
+        del body["dataset"][name]
+    for column in body["dataset"]["columns"]:
+        for name in set(column) - {"name", "dtype", "inferred", "missing_rate"}:
+            del column[name]
+    jsonschema.validate(body, old)
+    loaded = loads(json.dumps(body))
+    assert loaded.dataset.warnings == []
+    assert "Show all" in render(loaded)
+
+
 # Values carry a marker so that a match in the report can only be a leak.
 cell = st.text(string.ascii_letters + string.digits + " '\"<>,.\\é", min_size=1, max_size=20).map(
     lambda s: f"cell~{s}~"

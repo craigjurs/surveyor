@@ -214,9 +214,16 @@ def test_profile_masks_labels() -> None:
 @pytest.mark.req("R-01.9", "R-01.12")
 def test_a_million_rows(tmp_path: Path) -> None:
     pytest.importorskip("pyarrow")
-    values = np.random.default_rng(0).normal(size=(1_000_000, 50))
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame({f"x{i}": rng.normal(size=1_000_000) for i in range(30)})
+    for i in range(10):
+        df[f"n{i}"] = rng.integers(0, 10 ** (i + 1), size=1_000_000)
+        df[f"c{i}"] = rng.choice([f"level {j}" for j in range(5 * (i + 1))], size=1_000_000)
+    started = time.perf_counter()
+    infer_schema(df)
+    assert time.perf_counter() - started < 30
     path = tmp_path / "big.parquet"
-    pd.DataFrame(values, columns=[f"x{i}" for i in range(50)]).to_parquet(path)
+    df.to_parquet(path)
     started = time.perf_counter()
     assert profile_data(path).n_rows == 1_000_000
     assert time.perf_counter() - started < 10

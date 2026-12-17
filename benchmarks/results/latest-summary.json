@@ -1,13 +1,13 @@
 {
-  "git_sha": "e70057f",
-  "surveyor_version": "0.0.1",
-  "rubric_version": "0.1.0",
+  "git_sha": "36fb505-dirty",
+  "surveyor_version": "0.0.2",
+  "rubric_version": "0.2.0",
   "results": {
     "iris": {
-      "overall": 0.12371134020618557,
-      "verdict": "NO-GO",
+      "overall": 0.906951200689865,
+      "verdict": "GO",
       "categories": {
-        "quality": 0.12371134020618557,
+        "quality": 0.906951200689865,
         "target": null,
         "coverage": null,
         "information": null,
@@ -16,11 +16,119 @@
         "other": null
       },
       "checks": {
-        "meta.row_count": 0.12371134020618557
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 0.44170720413919023,
+        "quality.types": 1.0
+      }
+    },
+    "wine": {
+      "overall": 0.8783382336999916,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.8783382336999916,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 0.2700294021999501,
+        "quality.types": 1.0
+      }
+    },
+    "breast_cancer": {
+      "overall": 0.8892239652808778,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.8892239652808778,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 0.7797956128360346,
+        "quality.size": 0.555548178849232,
+        "quality.types": 1.0
+      }
+    },
+    "diabetes": {
+      "overall": 0.9431409299001846,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.9431409299001846,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 0.6588455794011083,
+        "quality.types": 1.0
+      }
+    },
+    "adult": {
+      "overall": 0.996373794866895,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.996373794866895,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 1.0,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 0.9746165640682655,
+        "quality.size": 1.0,
+        "quality.types": 1.0
       }
     }
   },
   "tests": {
-    "iris:no_errors": "pass"
+    "iris:no_errors": "pass",
+    "iris:quality": "pass",
+    "wine:no_errors": "pass",
+    "wine:quality": "pass",
+    "breast_cancer:no_errors": "pass",
+    "breast_cancer:quality": "pass",
+    "diabetes:no_errors": "pass",
+    "diabetes:quality": "pass",
+    "adult:no_errors": "pass",
+    "wine_missing:quality.missing": "pass",
+    "wine_missing:overall": "pass",
+    "wine_duplicates:quality.duplicates": "pass",
+    "wine_duplicates:overall": "pass",
+    "wine_outliers:quality.outliers": "pass",
+    "wine_outliers:overall": "pass"
   }
 }

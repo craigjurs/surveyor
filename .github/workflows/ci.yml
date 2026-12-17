@@ -26,6 +26,7 @@ jobs:
       - run: ruff format --check .
       - run: mypy src
       - run: python scripts/trace.py
+      - run: python scripts/gen_check_docs.py --check
 
   test:
     strategy:
@@ -43,7 +44,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-      - run: pip install -e ".[dev,viz]"
+      - run: pip install -e ".[dev,io,viz]"
       - run: pytest -m "$MARKERS" --cov --cov-report=term
 
   calibration:

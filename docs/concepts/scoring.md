@@ -15,8 +15,8 @@ the sale, however good the kitchen is.
 
 **Ramps.** Each check measures something and places it between two anchors: a `good` value that
 scores 1 and a `bad` value that scores 0. Values between them fall on a straight line, and values
-beyond them stay at 1 or 0. `meta.row_count` uses `good = 1000` rows and `bad = 30` rows, so 515
-rows score 0.50.
+beyond them stay at 1 or 0. `quality.duplicates` uses `good = 1%` and `bad = 20%`, so a dataset with
+10.5% duplicate rows scores 0.50. Some checks blend two or more ramps.
 
 **Severity.** A score of 0.80 or more is a PASS, 0.50 or more is a WARN, and anything lower is a
 FAIL. INFO, SKIPPED and ERROR results have no score and don't count.
@@ -61,11 +61,11 @@ NO-GO.
 ## How to read the number
 
 Read the verdict, then the blocking failures, then the lowest category. Look at confidence before
-you compare two scores: a 0.85 at confidence 0.14 says one thing was fine and six were never
+you compare two scores: a 0.85 at confidence 0.17 says one area was fine and five were never
 looked at.
 
-Phase 0 is in exactly that position. It has one check in one of seven categories, so confidence
-can't rise above 1/7, or 0.14.
+This version is in exactly that position. Its seven checks are all in one of the six categories, so
+confidence can't rise above 1/6, or 0.17.
 
 ## Pitfalls
 
