@@ -4,7 +4,7 @@
 
 You can now tell Surveyor what you want to predict. Eight new checks then look at that column: is there
 a pattern to learn, does another column give the answer away, are the classes balanced, and would more
-rows help? All @@N@@ tests pass, coverage is @@COV@@, every SPEC-02 requirement has a test, and all 57
+rows help? All 524 tests pass, coverage is 99%, every SPEC-02 requirement has a test, and all 57
 calibration tests pass. Nothing has been published.
 
 The main weakness: the check that should stop you when a column is a copy of the answer misses copies of
@@ -53,7 +53,7 @@ From `python scripts/trace.py`: 141 requirements in `specs/`, 65 in finished spe
 | R-02.4 | done | `test_tasks::test_the_built_in_rubric`, `test_tasks::test_your_own_rubric`, `test_tasks::test_bad_rubrics`, `test_cli::test_the_other_task_options` |
 | R-02.5 | done | `test_target::test_registered_checks`, `test_target::test_no_false_alarm`, `test_target::test_end_to_end` and 11 more |
 | R-02.6 | done | `test_tasks::test_folds_respect_the_task`, `test_tasks::test_groups_remove_signal_that_only_names_the_group` |
-| R-02.7 | done, with little room | `test_target::test_fifty_thousand_rows_take_under_a_minute` (slow) |
+| R-02.7 | done | `test_target::test_fifty_thousand_rows_take_under_a_minute` (slow) |
 | R-02.8 | done | `test_cli::test_scan_with_a_task`, `test_cli::test_the_other_task_options` |
 | R-02.9 | **partial** | `test_repository::test_release_workflow_is_safe`. The workflow is written and has never run. Publishing needs your go-ahead |
 
@@ -79,10 +79,15 @@ task. `?`, `#N/A` and similar text count as missing.
 
 | Environment | Result |
 |---|---|
-@@ENVS@@
+| Python 3.12, newest packages, with slow and network tests | 524 passed in 8 min 49 s, coverage 99% |
+| Python 3.10, newest packages | 518 passed |
+| Python 3.11, newest packages | 518 passed |
+| Python 3.10, oldest allowed packages | 513 passed, 4 skipped. The lint test failed, because ruff wasn't installed there |
 
-- `ruff` and `mypy --strict` are clean. @@WHEEL@@
-- Speed with 50,000 rows × 50 features on this machine (limit 60 s): @@SPEED@@
+- `ruff` and `mypy --strict` are clean. The built wheel installs in an empty environment and scans Titanic with
+  the same result.
+- Speed with 50,000 rows × 50 features on this machine (limit 60 s): 35 s for classification and 35 s for
+  regression when run alone, and 45 s and 41 s inside the full test run.
 
 ## Calibration
 
@@ -179,11 +184,17 @@ No score formula, threshold or default differs from SPEC-02.
 |---|---|
 | [0015](../docs/adr/0015-what-holds-back-a-go.md) | Only checks with weight in the overall score can hold back a GO |
 | [0016](../docs/adr/0016-checking-the-task.md) | Edge cases of a task, such as a time column that counts steps |
-| [0017](../docs/adr/0017-folds-and-threads.md) | How rows are split when there are groups, and why models use half of the processors |
+| [0017](../docs/adr/0017-folds-and-threads.md) | How rows are split when there are groups, and why several models are fitted at a time |
 
 - The command line no longer lists checks that are for another task. The report still does.
 - Testing found a Phase 1 bug, now fixed: `quality.outliers` failed on a numeric column that holds
   nothing but infinity.
+- scikit-learn 1.9 fails when a column has no values in the training rows. Python 3.11 had that version,
+  and the other environments didn't, so only that run showed it. Surveyor now fills such a column with a
+  constant before fitting, which changes no result.
+- The first full run missed the 60-second limit: 68 s, with the machine busy. Models were fitted one
+  after another then. Now several are fitted at a time, which takes 35 s. Every calibration score is
+  exactly as before.
 
 ## Proposals
 
@@ -213,7 +224,8 @@ datasets.
   the number alone looks fine, because clean data and balanced classes count too.
 - **A flat learning curve scores 1.00 even when there's nothing to learn.**
 - **Many classes are slow** (proposal 0015). I stopped a run with 200 classes before it finished.
-- **The 60-second limit has little room.** On a slower or busy laptop it will be missed.
+- **The 60-second limit holds on this machine, an Apple M1 with 8 cores.** I haven't timed a slower
+  laptop. The model checks now use every processor while they run.
 - **Rows are split at random, not by time.** For data with a time order, the signal looks better than it
   is. Splits by time come in Phase 5.
 - **Groups have to be named.** Surveyor suggests candidates in `surveyor profile`, but doesn't use them
