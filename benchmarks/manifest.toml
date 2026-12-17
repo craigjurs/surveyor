@@ -7,3 +7,62 @@ source = "sklearn:load_iris"
 task = "any"
 offline = true
 phase = 0
+expect.categories.quality.min_score = 0.8
+
+# Phase 1 (SPEC-01 section 8). Clean, well-known datasets must score at least 0.8 on quality.
+
+[[dataset]]
+name = "wine"
+source = "sklearn:load_wine"
+offline = true
+phase = 1
+expect.categories.quality.min_score = 0.8
+
+[[dataset]]
+name = "breast_cancer"
+source = "sklearn:load_breast_cancer"
+offline = true
+phase = 1
+expect.categories.quality.min_score = 0.8
+
+[[dataset]]
+name = "diabetes"
+source = "sklearn:load_diabetes"
+offline = true
+phase = 1
+expect.categories.quality.min_score = 0.8
+
+[[dataset]]
+name = "adult"
+source = "openml:1590"
+phase = 1
+
+[[ladder]]
+name = "wine_missing"
+base = "wine"
+transform = "with_missing"
+param = "rate"
+values = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5]
+checks = ["quality.missing"]
+also_overall = true
+phase = 1
+
+[[ladder]]
+name = "wine_duplicates"
+base = "wine"
+transform = "with_duplicates"
+param = "rate"
+values = [0.0, 0.05, 0.1, 0.15, 0.2, 0.3]
+checks = ["quality.duplicates"]
+also_overall = true
+phase = 1
+
+[[ladder]]
+name = "wine_outliers"
+base = "wine"
+transform = "with_outliers"
+param = "rate"
+values = [0.0, 0.03, 0.06, 0.09, 0.12, 0.15]
+checks = ["quality.outliers"]
+also_overall = true
+phase = 1
