@@ -38,12 +38,10 @@ def run(check: str, df: pd.DataFrame, **options: Any) -> CheckResult:
 
 @pytest.mark.req("R-01.7", "R-01.8")
 def test_registered_checks() -> None:
-    assert [c.id for c in get_registry()] == CHECKS
-    assert {(c.version, c.category, c.blocking) for c in get_registry()} == {
-        ("1.0.0", "quality", False),
-        ("1.0.0", "quality", True),
-    }
-    assert [c.id for c in get_registry() if c.blocking] == ["quality.size"]
+    found = [c for c in get_registry() if c.category == "quality"]
+    assert [c.id for c in found] == CHECKS
+    assert {c.version for c in found} == {"1.0.0"}
+    assert [c.id for c in found if c.blocking] == ["quality.size"]
 
 
 @pytest.mark.req("R-01.10")

@@ -34,7 +34,7 @@ _BOOLEAN_PAIRS = tuple(
     frozenset(pair)
     for pair in (("0", "1"), ("true", "false"), ("t", "f"), ("yes", "no"), ("y", "n"))
 )
-_ID_NAME = re.compile(r"(^id$|_id$|^id_|uuid|key$|index)", re.IGNORECASE)
+_ID_NAME = re.compile(r"(^id$|_id$|^id_|uuid|key$|index|^unnamed: \d+$)", re.IGNORECASE)
 _LEADING_ZERO = r"\s*[+-]?0\d"
 _WITH_THOUSANDS = r"\s*[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?\s*$"
 _DATE_SAMPLE = 1000

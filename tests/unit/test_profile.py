@@ -233,3 +233,11 @@ def test_a_million_rows(tmp_path: Path) -> None:
 def test_a_weekday_with_a_time_does_not_crash() -> None:
     times = pd.DataFrame({"arrival": ["9:05 a.m.", "Thu  20:00"] * 50})
     assert infer_schema(times)["arrival"].inferred in {"datetime", "categorical"}
+
+
+@pytest.mark.req("R-01.4")
+def test_exported_row_numbers_are_identifiers() -> None:
+    n = 200
+    found = infer_schema(pd.DataFrame({"Unnamed: 0": range(n), "Unnamed: 1": RNG.permutation(n)}))
+    assert found["Unnamed: 0"].inferred.value == "identifier"
+    assert found["Unnamed: 1"].inferred.value == "numeric_continuous"

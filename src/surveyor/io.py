@@ -153,7 +153,7 @@ def _read_excel(path: Path, sheet: str | int | None, options: dict[str, Any]) ->
         frame: pd.DataFrame = pd.read_excel(path, sheet_name=place, engine="openpyxl", **extra)
         return frame
 
-    frame = parse(**options)
+    frame = _parse_with_markers(parse, options)
     frame, notes = _restore_names(frame, parse)
     return LoadedData(frame, "excel", warnings=notes)
 
@@ -223,7 +223,7 @@ def _read_delimited(
             )
             return frame
 
-    frame = parse(**options)
+    frame = _parse_with_markers(parse, options)
     notes: list[str] = []
     if not (isinstance(frame.index, pd.RangeIndex) and frame.index.start == 0) and len(frame):
         # The lines have more fields than the header, so pandas used the first ones as an index.
@@ -242,6 +242,24 @@ def _read_delimited(
         return frame, notes
     frame, renamed = _restore_names(frame, parse)
     return frame, notes + renamed
+
+
+def _parse_with_markers(
+    parse: Callable[..., pd.DataFrame], options: dict[str, Any]
+) -> pd.DataFrame:
+    """Read the file, and read it again if it has missing-value markers with spaces around them.
+
+    pandas only knows exact markers. Blanking the cells afterwards would leave a column of numbers
+    stored as text.
+    """
+    frame = parse(**options)
+    markers = {str(m) for m in options["na_values"]}
+    padded: set[str] = set()
+    for _, column in frame.items():
+        if not pd.api.types.is_numeric_dtype(column.dtype):
+            texts = (v for v in column.unique() if isinstance(v, str))
+            padded |= {v for v in texts if v != v.strip() and v.strip() in markers}
+    return parse(**{**options, "na_values": sorted(markers | padded)}) if padded else frame
 
 
 def _restore_names(

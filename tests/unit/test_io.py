@@ -108,12 +108,22 @@ def test_json_values_are_not_converted(tmp_path: Path) -> None:
 
 
 def test_missing_markers(tmp_path: Path) -> None:
-    markers = ["", "NA", "N/A", "null", "NULL", "None", "nan", "NaN", "-"]
-    path = write(tmp_path / "d.csv", "k,v\n" + "".join(f"k,{m}\n" for m in markers) + "k,?\n")
-    assert io.load(path)["v"].isna().tolist() == [True] * 9 + [False]
+    markers = ["", "NA", "N/A", "null", "NULL", "None", "nan", "NaN", "-", "?", "n/a", "#N/A"]
+    path = write(tmp_path / "d.csv", "k,v\n" + "".join(f"k,{m}\n" for m in markers) + "k,x\n")
+    assert io.load(path)["v"].isna().tolist() == [True] * 12 + [False]
     assert io.load(path, na_values=["?"])["v"].isna().sum() == 1
     report = survey(path, config={"io": {"na_values": ["?"]}})
     assert report.dataset.columns[1].n_missing == 1
+
+
+@pytest.mark.req("R-01.1")
+def test_markers_with_spaces_do_not_turn_numbers_into_text(tmp_path: Path) -> None:
+    path = write(tmp_path / "d.csv", "n,c\n1, ?\n ?,b - c\n NA ,-x\n4, d\n")
+    frame = io.load(path)
+    assert frame["n"].dtype == "float64"
+    assert frame["n"].isna().tolist() == [False, True, True, False]
+    assert frame["c"].tolist()[1:] == ["b - c", "-x", " d"]
+    assert frame["c"].isna().tolist() == [True, False, False, False]
 
 
 def test_thousands_setting(tmp_path: Path) -> None:

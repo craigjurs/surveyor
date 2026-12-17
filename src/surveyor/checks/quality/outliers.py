@@ -133,6 +133,8 @@ def isolation_rate(matrix: Floats, seed: int) -> float:
     from sklearn.preprocessing import RobustScaler
 
     matrix = matrix[:, ~np.isnan(matrix).all(axis=0)]
+    if not matrix.shape[1]:  # every column holds only infinity or gaps
+        return 0.0
     middle = np.nanmedian(matrix, axis=0)
     filled = np.where(np.isnan(matrix), middle, matrix)
     # The forest works in float32, which can't hold the largest float64 values.
