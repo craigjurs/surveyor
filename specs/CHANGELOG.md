@@ -4,6 +4,14 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposals 0007, 0008 (part A), 0010 and 0012 accepted.
+
+- SPEC-00 3.0.0: one check below 0.30 keeps the verdict from being GO (proposal 0012). Specs that
+  depend on it now say `^3`.
+- SPEC-01 2.0.0: more missing-value markers (proposal 0007); exported row numbers are identifiers
+  (proposal 0010). Specs that depend on it now say `^2`.
+- SPEC-09 3.1.0: install the skills into Databricks from a laptop (proposal 0008, part A).
+
 Proposals 0004, 0005 and 0006 accepted.
 
 - SPEC-00 2.0.0: redacted error messages and per-check settings (proposal 0004); scoring edge

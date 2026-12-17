@@ -3,7 +3,7 @@ spec_id: SPEC-02
 title: Task declaration, scoring rubric and supervised checks
 version: 1.1.0
 status: Approved
-depends_on: [SPEC-00@^2, SPEC-01@^1]
+depends_on: [SPEC-00@^3, SPEC-01@^2]
 last_updated: 2026-12-12
 ---
 

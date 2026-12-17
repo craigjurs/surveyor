@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-01
 title: Loading, schema inference and basic quality checks
-version: 1.1.0
+version: 2.0.0
 status: Approved
-depends_on: [SPEC-00@^2]
-last_updated: 2026-12-13
+depends_on: [SPEC-00@^3]
+last_updated: 2026-12-17
 ---
 
 # SPEC-01 Profile and basic quality (tabular)
@@ -63,9 +63,10 @@ of the Phase 0 placeholder check.
 ### 4.1 Loading defaults
 
 - CSV: `pandas.read_csv(..., low_memory=False)`, encoding tried in order `utf-8`, `utf-8-sig`,
-  `latin-1`; the encoding used is recorded. Strings `"", "NA", "N/A", "null", "NULL", "None",
-  "nan", "NaN", "-"` are read as missing (pandas defaults plus `"-"`); the list is configurable
-  as `io.na_values`.
+  `latin-1`; the encoding used is recorded. Strings `"", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN",
+  "-NaN", "-nan", "1.#IND", "1.#QNAN", "<NA>", "N/A", "NA", "NULL", "NaN", "None", "n/a", "nan",
+  "null", "-", "?"` are read as missing (pandas defaults plus `"-"` and `"?"`), also with
+  spaces around them. The list is configurable as `io.na_values`.
 - No automatic date parsing at load time. Date detection happens in the profiler.
 
 ### 4.2 Schema inference
@@ -93,7 +94,7 @@ Rules, applied in order to the non-missing values `v` of each column (on a sampl
      len(v))` → `numeric_discrete`, add note `"low-cardinality integer: may be categorical"` if
      `n_unique <= 20`.
    - integer-valued, `unique_ratio >= 0.99`, monotonic increasing or decreasing after sorting
-     by row order, and column name matches `(?i)(^id$|_id$|^id_|uuid|key$|index)` →
+     by row order, and column name matches `(?i)(^id$|_id$|^id_|uuid|key$|index|^unnamed: \d+$)` →
      `identifier`.
    - otherwise → `numeric_continuous`.
 6. Object/string columns: if at least 90% of values parse with `pd.to_numeric` → treat as
@@ -242,7 +243,7 @@ New keys:
 
 ```toml
 [io]
-na_values = ["", "NA", "N/A", "null", "NULL", "None", "nan", "NaN", "-"]
+na_values = [...]   # default: the list in 4.1
 
 [profile]
 max_rows = 100_000
@@ -314,3 +315,5 @@ quality ≥ 0.8.
 
 - 1.0.0 (2026-12-12): initial version.
 - 1.1.0 (2026-12-13): `surveyor profile` command, R-01.11 and R-01.12 (proposal 0001).
+- 2.0.0 (2026-12-17): more missing-value markers, with spaces ignored (proposal 0007); exported row
+  numbers are identifiers (proposal 0010).

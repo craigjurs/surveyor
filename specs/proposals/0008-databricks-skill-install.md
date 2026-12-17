@@ -2,7 +2,7 @@
 proposal: 0008
 title: Install the skills into Databricks from a laptop
 affects: [SPEC-09@3.0.0, R-09.1, R-09.24]
-status: Proposed
+status: Accepted   # part A; part B waits
 date: 2026-12-17
 ---
 ## Problem

@@ -2,7 +2,7 @@
 proposal: 0012
 title: One very low check score keeps the verdict from being GO
 affects: [SPEC-00@2.0.0, SPEC-02]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem
