@@ -320,3 +320,15 @@ def test_metrics_match_scikit_learn() -> None:
     assert cv.r_squared(y, p[:, 0]) == pytest.approx(r2_score(y, p[:, 0]))
     assert np.isnan(cv.macro_auc(np.zeros(5), p[:5]))
     assert np.isnan(cv.r_squared(np.ones(5), np.ones(5)))
+
+
+@pytest.mark.parametrize("task", ["classification", "regression"])
+def test_a_feature_can_be_empty_in_the_training_rows(task: str) -> None:
+    """A nearly empty column often has no value at all in one of the folds."""
+    df = synth.make_tabular(n=100, task=task)[0].assign(rare=[1.5, 2.5] + [np.nan] * 98)
+    data = prep.model_data(context(df, type=task, target="target"))
+    before = data.x.copy()
+    train, test = np.arange(2, 100), np.arange(2)
+    for params in (cv.SIGNAL_MODEL, {"max_depth": 3, "max_iter": 50}):
+        assert np.isfinite(cv.fit_predict(data, train, test, 0, params)).all()
+    np.testing.assert_array_equal(data.x, before)

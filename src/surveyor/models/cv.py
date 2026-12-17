@@ -123,9 +123,12 @@ def fit_predict(
         "categorical_features": data.categorical if data.categorical.any() else None,
         **params,
     }
-    x, y = data.x[train], data.y[train]
+    x, y, x_test = data.x[train], data.y[train], data.x[test]
+    # scikit-learn 1.9 fails on a column with no values in the training rows. A constant says as much.
+    empty = np.isnan(x).all(axis=0)
+    x[:, empty] = x_test[:, empty] = 0.0
     if data.labels is None:
-        predicted: Floats = HistGradientBoostingRegressor(**options).fit(x, y).predict(data.x[test])
+        predicted: Floats = HistGradientBoostingRegressor(**options).fit(x, y).predict(x_test)
         return predicted
     out = np.zeros((len(test), data.n_classes))
     seen = np.unique(y).astype(np.int64)
@@ -133,7 +136,7 @@ def fit_predict(
         out[:, seen[0]] = 1.0
     else:
         model = HistGradientBoostingClassifier(**options).fit(x, y)
-        out[:, model.classes_.astype(np.int64)] = model.predict_proba(data.x[test])
+        out[:, model.classes_.astype(np.int64)] = model.predict_proba(x_test)
     return out
 
 
