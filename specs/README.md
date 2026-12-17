@@ -35,7 +35,7 @@ It sits at the **feasibility gate** of a data science project: between "we have 
 
 **Works with any agent host (proposal 0003):** the package is reached through its CLI or its
 Python API, which are equal. Any agent that can run a command or Python code and read skills can
-use it: Genie Code in a Databricks notebook, Claude Code, Codex, or a future host. Skills name
+use it: Genie Code in a Databricks notebook, Codex, or a future host. Skills name
 no product; only the folder where each host keeps skills differs, and `surveyor skills install`
 handles that. No language model runs inside the package and no service has to stay running. An
 MCP adapter over stdio is optional (SPEC-09, milestone C2).

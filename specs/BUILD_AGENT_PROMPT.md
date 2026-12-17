@@ -113,7 +113,7 @@ the packet, and stop again.
 
 ## Host neutrality (applies from S1 onward)
 
-Surveyor must work with any agent host: Genie Code in a Databricks notebook, Claude Code, Codex
+Surveyor must work with any agent host: Genie Code in a Databricks notebook, Codex
 and hosts that do not exist yet. Read `specs/09-connectors.md` before writing any skill.
 
 - The package's CLI and Python API are the only tool surface, and they are equal. Every new

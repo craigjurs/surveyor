@@ -20,8 +20,8 @@ anything specific to one vendor, and let it read governed tables where they live
 
 The picture: Surveyor is a lab instrument and the skills are its operating manual. Any trained
 technician can walk up, read the manual and use the instrument. Genie Code in a Databricks
-notebook, Claude Code on a laptop and Codex in a terminal are three technicians. The instrument
-and the manual are the same for all of them. Only the shelf where each one keeps the manual
+notebook and Codex in a terminal are two technicians. The instrument and the manual are the same
+for both of them. Only the shelf where each one keeps the manual
 differs.
 
 ## 2. Scope
@@ -152,7 +152,7 @@ A host can use Surveyor if it can do two things: **run a shell command or Python
 | Manual | Skills in Agent Skills format, plus concept docs and playbooks | Yes |
 | Shelf | Where the host looks for skills, or its instruction file | No: one registry entry per host |
 
-Hosts known at the time of writing: Claude Code, Codex, Genie Code (Databricks). Any future host
+Hosts known at the time of writing: Codex, Genie Code (Databricks). Any future host
 needs only a registry entry, or `--dest`.
 
 ### 4.2 Skill portability rules

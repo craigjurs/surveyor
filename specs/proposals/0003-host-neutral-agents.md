@@ -13,7 +13,7 @@ Proposal 0002 connected a Databricks agent to Surveyor through an MCP server hos
 Databricks App. The owner cannot keep an app running because of its cost, and wants Surveyor to
 be what it was first meant to be: a Python package from GitHub, installed into an environment
 and used through its CLI, with skills telling an agent how to use it. The owner also wants the
-same design to work with other agents later, such as Claude Code and Codex.
+same design to work with other agents later, such as Codex.
 
 ## Decision
 

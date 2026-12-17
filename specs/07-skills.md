@@ -15,7 +15,7 @@ removed from the working tree and kept in git history.
 ## 0. Host neutrality (added in 2.1.0, proposal 0003)
 
 The skills must work on any agent host that can run a command or Python code and read
-instruction files (Claude Code, Codex, Genie Code and others). SPEC-09 owns the rules:
+instruction files (Codex, Genie Code and others). SPEC-09 owns the rules:
 
 - Every skill follows the portability rules in SPEC-09 4.2 (no product or tool names, shell and
   Python forms for every step, host notes only under `references/hosts/`). Where this spec's
