@@ -3,7 +3,7 @@ spec_id: SPEC-08
 title: Streamlit app and optional HTTP service
 version: 1.1.0
 status: Approved (optional phase)
-depends_on: [SPEC-00@^1.1, SPEC-02@^1, SPEC-03@^1, SPEC-07@^2]
+depends_on: [SPEC-00@^2, SPEC-02@^1, SPEC-03@^1, SPEC-07@^2]
 last_updated: 2026-12-13
 ---
 

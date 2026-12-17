@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from surveyor.core.errors import ConfigError
 from surveyor.core.evidence import JSONValue
+from surveyor.core.schema import ColumnType
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -24,6 +25,7 @@ if TYPE_CHECKING:
     from surveyor.core.registry import Registry
 
 ReportFormat = Literal["json", "html"]
+DEFAULT_NA_VALUES = ("", "NA", "N/A", "null", "NULL", "None", "nan", "NaN", "-")
 
 
 def unknown_key_error(
@@ -45,20 +47,32 @@ class _Section(BaseModel):
     @classmethod
     def _reject_unknown_keys(cls, values: Any) -> Any:
         if isinstance(values, Mapping):
+            valid = [f.alias or name for name, f in cls.model_fields.items()]
             for key in values:
-                if key not in cls.model_fields:
-                    raise unknown_key_error(str(key), cls.model_fields)
+                if key not in valid:
+                    raise unknown_key_error(str(key), valid)
         return values
 
 
 class PrivacyConfig(_Section):
     min_label_count: int = Field(default=5, ge=1)
     redact_errors: bool = True
-    """Remove cell values from the messages of ERROR results (proposal 0004)."""
+    """Remove cell values from the messages of ERROR results (R-00.13)."""
 
 
 class ReportConfig(_Section):
     formats: list[ReportFormat] = ["json", "html"]
+
+
+class IOConfig(_Section):
+    na_values: list[str] = list(DEFAULT_NA_VALUES)
+    """Text that counts as missing in delimited files and spreadsheets."""
+    thousands: str | None = Field(default=None, min_length=1, max_length=1)
+
+
+class ProfileConfig(_Section):
+    max_rows: int = Field(default=100_000, ge=1)
+    """Values per column that the text tests of the profiler look at."""
 
 
 class SurveyConfig(_Section):
@@ -70,6 +84,10 @@ class SurveyConfig(_Section):
     warn_at: float = Field(default=0.50, ge=0.0, le=1.0)
     privacy: PrivacyConfig = PrivacyConfig()
     report: ReportConfig = ReportConfig()
+    io: IOConfig = IOConfig()
+    profile: ProfileConfig = ProfileConfig()
+    schema_overrides: dict[str, ColumnType] = Field(default={}, alias="schema")
+    """Column name -> type. The key is ``schema``; pydantic already uses that attribute name."""
     checks: dict[str, dict[str, JSONValue]] = {}
 
     @model_validator(mode="after")
@@ -84,7 +102,10 @@ class SurveyConfig(_Section):
     def digest(self) -> str:
         """SHA-256 of the canonical JSON of this configuration."""
         canonical = json.dumps(
-            self.model_dump(mode="json"), sort_keys=True, separators=(",", ":"), ensure_ascii=True
+            self.model_dump(mode="json", by_alias=True),
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
         )
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
@@ -112,7 +133,7 @@ def load_config(
         merged = _merge(merged, _checked(_read_toml(project_file), str(project_file)))
 
     if isinstance(config, SurveyConfig):
-        merged = _merge(merged, config.model_dump(exclude_unset=True))
+        merged = _merge(merged, config.model_dump(exclude_unset=True, by_alias=True))
     elif isinstance(config, Mapping):
         merged = _merge(merged, _checked(config, "config"))
     elif config is not None:

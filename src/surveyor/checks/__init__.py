@@ -1,5 +1,13 @@
 """Built-in checks. Importing this package registers them."""
 
-from surveyor.checks import _placeholder
+from surveyor.checks.quality import (
+    cardinality,
+    constant,
+    duplicates,
+    missing,
+    outliers,
+    size,
+    types,
+)
 
-__all__ = ["_placeholder"]
+__all__ = ["cardinality", "constant", "duplicates", "missing", "outliers", "size", "types"]

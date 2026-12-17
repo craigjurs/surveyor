@@ -107,6 +107,14 @@ footer{margin-top:2.5rem;font-size:.85rem;color:var(--ink-2);overflow-wrap:anywh
 {% endfor %}
 {% endfor %}
 
+<h2>Columns</h2>
+{% for text in report.dataset.warnings %}<p>Warning: {{ text }}</p>
+{% endfor %}
+<details><summary style="display:block">Show all {{ report.dataset.n_columns | number }} columns</summary><div class="body scroll">
+<table><thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Missing</th><th scope="col">Distinct values</th><th scope="col">Notes</th></tr></thead>
+<tbody>{% for c in report.dataset.columns %}<tr><td>{{ c.name }}</td><td>{{ c.inferred or "unknown" }}{{ " (set by you)" if c.overridden }}</td><td>{{ "%.1f%%" | format(c.missing_rate * 100) }}</td><td>{{ c.n_unique | number }}</td><td>{{ c.notes | join("; ") }}</td></tr>
+{% endfor %}</tbody></table></div></details>
+
 <footer>
 <dl>
 <dt>Surveyor</dt><dd>{{ report.surveyor_version }} (rubric {{ report.rubric_version }}, report schema {{ report.schema_version }})</dd>

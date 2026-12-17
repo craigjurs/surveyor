@@ -18,13 +18,14 @@ from surveyor import io
 from surveyor._version import __version__
 from surveyor.config import SurveyConfig, check_against_registry, load_config
 from surveyor.core.check import CheckResult
-from surveyor.core.context import ColumnSchema, SurveyContext
+from surveyor.core.context import SurveyContext
 from surveyor.core.errors import ErrorCode, InputError
 from surveyor.core.registry import get_registry
 from surveyor.core.rng import make_rng_for
 from surveyor.core.runner import Runner
 from surveyor.core.scoring import DEFAULT_RUBRIC, aggregate
 from surveyor.core.task import SUPPORTED_TASKS, TaskSpec, TaskType
+from surveyor.profile import infer_schema, named_frame
 from surveyor.report.models import SCHEMA_VERSION, ColumnInfo, DatasetInfo, Report
 
 
@@ -37,17 +38,20 @@ def survey(
     reference: pd.DataFrame | None = None,
     on_check_start: Callable[[str], None] | None = None,
     on_check_end: Callable[[CheckResult], None] | None = None,
+    schema: Mapping[str, str] | None = None,
 ) -> Report:
     """Survey a dataset and return a report.
 
-    ``data`` is a DataFrame or a path to a CSV file. This version accepts only the task ``any``.
+    ``data`` is a DataFrame or a path to a file that ``surveyor.io.load`` can read. ``schema``
+    overrides inferred column types, for example ``{"zip": "categorical"}``. This version accepts
+    only the task ``any``.
     """
     return run_survey(
         data,
         task=task,
         target=target,
         time=time,
-        config=load_config(config),
+        config=load_config(config, {"schema": dict(schema)} if schema else None),
         reference=reference,
         on_check_start=on_check_start,
         on_check_end=on_check_end,
@@ -70,22 +74,17 @@ def run_survey(
     check_against_registry(config, registry)
     spec = _task_spec(task, target, time)
 
-    source = None
-    if not isinstance(data, pd.DataFrame):
-        source = Path(data).name
-        data = io.load(data)
-    fingerprint = dataset_fingerprint(data)
-    frame = _with_text_names(data)
+    source = None if isinstance(data, pd.DataFrame) else Path(data).name
+    loaded = io.read(data, na_values=config.io.na_values, thousands=config.io.thousands)
+    frame, renamed = named_frame(loaded.frame)
     _check_columns(spec, frame)
+    schema = infer_schema(frame, config=config)
 
     ctx = SurveyContext(
         data=frame,
         task=spec,
         config=config,
-        schema={
-            str(name): ColumnSchema(name=str(name), dtype=str(dtype))
-            for name, dtype in zip(frame.columns, frame.dtypes, strict=True)
-        },
+        schema=schema,
         rng_for=make_rng_for(config.seed),
         reference=reference,
         total_rows=len(frame),
@@ -101,7 +100,15 @@ def run_survey(
         seed=config.seed,
         task=spec,
         config_digest=config.digest(),
-        dataset=_dataset_info(frame, fingerprint, source),
+        dataset=DatasetInfo(
+            n_rows=len(frame),
+            n_columns=frame.shape[1],
+            columns=[ColumnInfo(**vars(column)) for column in schema.values()],
+            fingerprint=dataset_fingerprint(loaded.frame),
+            source=source,
+            warnings=loaded.warnings + renamed,
+            schema_overrides={n: t.value for n, t in config.schema_overrides.items()},
+        ),
         results=outcome.results,
         category_scores=categories,
         overall=overall,
@@ -158,29 +165,6 @@ def _check_columns(spec: TaskSpec, df: pd.DataFrame) -> None:
                 hint="Use one of the column names in details.columns.",
                 details={"columns": [str(c) for c in df.columns]},
             )
-
-
-def _with_text_names(df: pd.DataFrame) -> pd.DataFrame:
-    """Reports and configuration name columns as text, so every check sees text names."""
-    if all(isinstance(name, str) for name in df.columns):
-        return df
-    renamed = df.copy(deep=False)
-    renamed.columns = pd.Index([str(name) for name in df.columns])
-    return renamed
-
-
-def _dataset_info(df: pd.DataFrame, fingerprint: str, source: str | None) -> DatasetInfo:
-    rates = df.isna().to_numpy().mean(axis=0) if len(df) else np.zeros(df.shape[1])
-    return DatasetInfo(
-        n_rows=len(df),
-        n_columns=df.shape[1],
-        columns=[
-            ColumnInfo(name=str(name), dtype=str(dtype), missing_rate=float(rate))
-            for name, dtype, rate in zip(df.columns, df.dtypes, rates, strict=True)
-        ],
-        fingerprint=fingerprint,
-        source=source,
-    )
 
 
 def _environment() -> dict[str, str]:

@@ -3,7 +3,7 @@ spec_id: SPEC-CAL
 title: Calibration benchmark
 version: 1.0.0
 status: Approved
-depends_on: [SPEC-00@^1]
+depends_on: [SPEC-00@^2]
 last_updated: 2026-12-12
 ---
 

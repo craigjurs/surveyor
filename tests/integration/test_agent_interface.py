@@ -34,7 +34,8 @@ def call(*args: str, exit_code: int = 0) -> Any:
         ("scan", str(IRIS)),
         ("-vv", "scan", str(IRIS)),
         ("checks", "list"),
-        ("explain", "meta.row_count"),
+        ("explain", "quality.size"),
+        ("profile", str(IRIS)),
         ("tasks",),
         ("schema",),
         ("version",),
@@ -54,7 +55,7 @@ def test_every_command_takes_json() -> None:
         return [leaf for c in children.values() for leaf in leaves(c)] if children else [command]
 
     commands = leaves(typer.main.get_command(app))
-    assert len(commands) == 6
+    assert len(commands) == 7
     for command in commands:
         assert any("--json" in p.opts for p in command.params), command.name
 
@@ -68,7 +69,7 @@ def test_installed_command_keeps_the_streams_apart(tmp_path: Path) -> None:
         check=True,
     )
     jsonschema.validate(json.loads(done.stdout), report_schema())
-    assert "Running meta.row_count" in done.stderr
+    assert "Running quality.size" in done.stderr
 
 
 @pytest.mark.req("R-00.33")
@@ -89,7 +90,7 @@ def test_scan_json_writes_files_only_when_asked(tmp_path: Path) -> None:
 
 @pytest.mark.req("R-00.33", "R-00.28")
 def test_fail_under_still_prints_the_report() -> None:
-    assert call("scan", str(IRIS), "--fail-under", "0.9", exit_code=1)["overall"]["grade"] == "F"
+    assert call("scan", str(IRIS), "--fail-under", "0.99", exit_code=1)["overall"]["grade"] == "A"
 
 
 @pytest.mark.req("R-00.34")
@@ -147,7 +148,7 @@ def test_check_descriptions() -> None:
         "config": {"good": 0.1},
     }
     assert call("explain", "quality.fake") == fake
-    assert checks["meta.row_count"]["config"] == {"good_rows": 1000, "bad_rows": 30}
+    assert checks["quality.duplicates"]["config"] == {"good_rate": 0.01, "bad_rate": 0.20}
 
 
 @pytest.mark.req("R-00.36")
@@ -166,6 +167,7 @@ def test_tasks() -> None:
     for task in tasks.values():
         assert set(task) == {"type", "description", "required", "optional", "category_weights"}
         assert task["description"]
+        assert task["category_weights"].pop("other") == 0.0
         assert set(task["category_weights"].values()) == {1.0}
     assert tasks["forecasting"]["required"] == ["target", "time", "horizon"]
 
@@ -174,7 +176,7 @@ def test_tasks() -> None:
 def test_schema_and_version() -> None:
     assert call("schema") == report_schema()
     assert call("version") == {
-        "surveyor_version": "0.0.1",
-        "rubric_version": "0.1.0",
-        "report_schema_version": "1.0",
+        "surveyor_version": "0.0.2",
+        "rubric_version": "0.2.0",
+        "report_schema_version": "1.1",
     }

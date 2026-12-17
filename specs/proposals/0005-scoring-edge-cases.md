@@ -2,7 +2,7 @@
 proposal: 0005
 title: Scoring edge cases in SPEC-00 4.6 and 4.7
 affects: [SPEC-00@1.2.1, R-00.21, R-00.28]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem

@@ -3,7 +3,7 @@ spec_id: SPEC-01
 title: Loading, schema inference and basic quality checks
 version: 1.1.0
 status: Approved
-depends_on: [SPEC-00@^1]
+depends_on: [SPEC-00@^2]
 last_updated: 2026-12-13
 ---
 

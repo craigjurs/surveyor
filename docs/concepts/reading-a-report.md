@@ -22,7 +22,9 @@ From top to bottom, the HTML report has:
    check in it produced a score.
 4. **The checks**, grouped by category. Open one to see what it measures, why that matters, what a
    low score means, what to do, and the evidence.
-5. **The footer**: versions, seed, data fingerprint and config digest.
+5. **The columns**: each column's type, gaps and distinct values, and anything odd about how the
+   file was read.
+6. **The footer**: versions, seed, data fingerprint and config digest.
 
 Each check has one of six severities:
 
@@ -40,13 +42,19 @@ Each check has one of six severities:
 Scan the bundled iris file and you get this:
 
 ```
-NO-GO  score 0.12  grade F  confidence 0.14
-  fail    0.12  meta.row_count: The dataset has 150 rows and 5 columns.
+GO  score 0.92  grade A  confidence 0.17
+  pass    1.00  quality.cardinality: 0 of 1 category column with too many levels; on average 0.0% of the rows are in rare levels.
+  pass    1.00  quality.constant: Every column varies.
+  pass    1.00  quality.duplicates: 1 exact duplicate of an earlier row (0.7%), and 1 (0.7%) if you ignore IDs and time.
+  pass    1.00  quality.missing: No values are missing.
+  pass    1.00  quality.outliers: 0.0% of the values in 4 continuous columns are outliers, on average.
+  warn    0.44  quality.size: The dataset has 150 rows and 5 usable features, or 30 rows for each feature.
+  pass    1.00  quality.types: No column has a type problem.
 ```
 
-The score is 0.12 because 150 rows sit close to the `bad` anchor of 30: (150 − 30) / (1000 − 30).
-Confidence is 0.14 because one category of seven was measured. The sound conclusion is "this is
-small", and nothing about whether iris is clean.
+The score is the mean of seven checks: six at 1.00 and one at 0.44. Confidence is 0.17 because one
+category of six was measured. The sound conclusion is "clean, and small". Whether iris can predict
+the species is a question for checks that arrive in later phases.
 
 ## Pitfalls
 

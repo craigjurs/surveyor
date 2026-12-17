@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from typing import Any, TypeVar, cast
 
@@ -13,6 +13,7 @@ import pandas as pd
 
 from surveyor.config import SurveyConfig
 from surveyor.core import cache_keys
+from surveyor.core.schema import ColumnSchema, ColumnType
 from surveyor.core.task import TaskSpec
 
 T = TypeVar("T")
@@ -23,14 +24,6 @@ _COUNT_REQUIREMENT = re.compile(r"^(numeric|categorical|rows)>=(\d+)$")
 
 def is_valid_requirement(requirement: str) -> bool:
     return requirement in _COLUMN_REQUIREMENTS or bool(_COUNT_REQUIREMENT.match(requirement))
-
-
-@dataclass(frozen=True)
-class ColumnSchema:
-    """Placeholder: Phase 1's profiler adds the inferred type and counts."""
-
-    name: str
-    dtype: str
 
 
 class SharedCache:
@@ -55,6 +48,7 @@ class SurveyContext:
     task: TaskSpec
     config: SurveyConfig
     schema: dict[str, ColumnSchema]
+    """Column name -> what the profiler found, in column order."""
     rng_for: Callable[[str], np.random.Generator]
     """``rng_for(check_id)`` returns that check's generator, always from the start."""
     cache: SharedCache = field(default_factory=SharedCache)
@@ -95,15 +89,25 @@ class SurveyContext:
     def _count(self, kind: str) -> int:
         if kind == "rows":
             return len(self.data)
-        return sum(_dtype_kind(dtype) == kind for dtype in self.data.dtypes)
+        return len(self.numeric_columns() if kind == "numeric" else self.categorical_columns())
 
+    def columns_of(self, *types: ColumnType, exclude: Collection[str] = ()) -> list[str]:
+        """Names of the columns with one of these types, in column order."""
+        return [n for n, c in self.schema.items() if c.inferred in types and n not in exclude]
 
-def _dtype_kind(dtype: Any) -> str:
-    """Phase 0 judges columns by dtype only; Phase 1 switches to the inferred type."""
-    if pd.api.types.is_bool_dtype(dtype):
-        return "categorical"
-    if pd.api.types.is_numeric_dtype(dtype):
-        return "numeric"
-    if pd.api.types.is_datetime64_any_dtype(dtype) or pd.api.types.is_timedelta64_dtype(dtype):
-        return "time"
-    return "categorical"
+    def numeric_columns(self) -> list[str]:
+        return self.columns_of(ColumnType.NUMERIC_CONTINUOUS, ColumnType.NUMERIC_DISCRETE)
+
+    def categorical_columns(self, max_levels: int | None = None) -> list[str]:
+        """Categorical and boolean columns, with at most ``max_levels`` distinct values."""
+        names = self.columns_of(ColumnType.CATEGORICAL, ColumnType.BOOLEAN)
+        return [n for n in names if max_levels is None or self.schema[n].n_unique <= max_levels]
+
+    def feature_columns(self) -> list[str]:
+        """Every column a model could learn from: not the target, the time column, an identifier,
+        or a column that is constant or empty."""
+        unusable = (ColumnType.IDENTIFIER, ColumnType.CONSTANT, ColumnType.EMPTY)
+        declared = (self.task.target, self.task.time)
+        return [
+            n for n, c in self.schema.items() if c.inferred not in unusable and n not in declared
+        ]

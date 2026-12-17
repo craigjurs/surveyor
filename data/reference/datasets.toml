@@ -1,0 +1,52 @@
+# Where every reference dataset comes from (README.md has the licences in words).
+# committed = false: `python -m benchmarks.reference` downloads it to this folder, and git ignores it.
+
+[hospital]
+url = "https://raw.githubusercontent.com/BigDaMa/raha/7be1334b8c7bbdac3f47ef514fb3e1e8c5fc181c/datasets/hospital/{file}"
+committed = true
+[hospital.sha256]
+"dirty.csv" = "dbc5575b915fe8b5e0ac6dc6172f38ba91e611fdb76d09a8f4a81cb7ea9925ac"
+"clean.csv" = "ea3ee44998455c0b491750c348509de176c758a3bbf58e4530c0a136bb248b4b"
+
+[flights]
+url = "https://raw.githubusercontent.com/BigDaMa/raha/7be1334b8c7bbdac3f47ef514fb3e1e8c5fc181c/datasets/flights/{file}"
+committed = true
+[flights.sha256]
+"dirty.csv" = "1b5c1afa10aa0e7c20fd7e14d05c56772715b2771aa0f5fa67ed1709e1eecd46"
+"clean.csv" = "0acfcfd8985b06fdd363965c9e8d9522c43e7589a93d79ae7dc311e1c37fdf3b"
+
+[beers]
+url = "https://raw.githubusercontent.com/BigDaMa/raha/7be1334b8c7bbdac3f47ef514fb3e1e8c5fc181c/datasets/beers/{file}"
+committed = true
+[beers.sha256]
+"dirty.csv" = "7110bf4931a9445a1675e544d6c996817c739136239f8a2b02e088c7ec0a1f68"
+"clean.csv" = "373227df59ad197e154dd5149125789e415019535c7223355e9486ee1b3b93de"
+
+[titanic]
+url = "https://hbiostat.org/data/repo/titanic3.csv"
+committed = true
+[titanic.sha256]
+"titanic.csv" = "db6df9666818c69a753cd85d743e01502c8518b00579b6aada0d4fc5a66ccb9d"
+
+[movies]
+url = "https://raw.githubusercontent.com/BigDaMa/raha/7be1334b8c7bbdac3f47ef514fb3e1e8c5fc181c/datasets/movies_1/{file}"
+committed = false
+[movies.sha256]
+"dirty.csv" = "bed752115dd0a5925ea36db443ff6835d10a5a8d2f549299535b14f8ac324316"
+"clean.csv" = "22a84e70d153d809341c55cf8e8154beebe1836456f617bf8277b953a762bfca"
+
+[tax]
+url = "https://raw.githubusercontent.com/BigDaMa/raha/7be1334b8c7bbdac3f47ef514fb3e1e8c5fc181c/datasets/tax/{file}"
+committed = false
+[tax.sha256]
+"dirty.csv" = "8dd3429ec4791b2ed1a688c308a57a9f3d1a94f77d1f4e98294a67273270b973"
+"clean.csv" = "201290927ae92e65b3940d776b3df5b4d953c5dfd9abb231715a2e65ecca87b0"
+
+# The published file has no column names. `header` is put on top; the rows stay as they are.
+[adult]
+url = "https://archive.ics.uci.edu/static/public/2/adult.zip"
+committed = false
+member = "adult.data"
+header = "age,workclass,fnlwgt,education,education-num,marital-status,occupation,relationship,race,sex,capital-gain,capital-loss,hours-per-week,native-country,income"
+[adult.sha256]
+"adult.csv" = "d57ce8b6a8e774c5e3a0f4b45c797c2b61a32400fa5961032db6ddfe8845dfe6"

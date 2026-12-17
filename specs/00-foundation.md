@@ -1,7 +1,7 @@
 ---
 spec_id: SPEC-00
 title: Foundation - package, check contract, runner, report, test kit
-version: 1.2.1
+version: 2.0.0
 status: Approved
 depends_on: []
 last_updated: 2026-12-17
@@ -39,7 +39,7 @@ kit skeleton, calibration harness skeleton, traceability script.
   not, raise a proposal (fallback: `surveyor-ds`).
 - **R-00.3** Python 3.10, 3.11 and 3.12 are supported. Build backend: `hatchling`.
 - **R-00.4** Core runtime dependencies are limited to: `numpy>=1.24`, `pandas>=2.0`,
-  `scipy>=1.11`, `scikit-learn>=1.3`, `pydantic>=2.5`, `typer>=0.9`, `jinja2>=3.1`,
+  `scipy>=1.11`, `scikit-learn>=1.3`, `pydantic>=2.5`, `typer>=0.20`, `jinja2>=3.1`,
   `tomli>=2.0; python_version<"3.11"`. Anything else is an optional extra (section 5.3).
 - **R-00.5** The package ships a `py.typed` marker and passes `mypy --strict` on `src/`.
 - **R-00.6** `ruff check` and `ruff format --check` pass with the configuration in 4.12.
@@ -67,7 +67,9 @@ kit skeleton, calibration harness skeleton, traceability script.
   `SKIPPED` with a reason.
 - **R-00.13** An exception inside a check never stops the run. The runner records an `ERROR`
   result with the exception type and message (no stack trace in the report; the trace goes to
-  the log at DEBUG level).
+  the log at DEBUG level). Cell values in the message are replaced by `<redacted>`: first every
+  text or whole-number cell value of three or more characters, then any other quoted text that is
+  not a column name. The DEBUG log has the redacted message and the stack frames.
 - **R-00.14** The runner times each check and stores the time in `runtime_s`.
 - **R-00.15** The runner accepts `on_check_start(check_id)` and
   `on_check_end(result)` callbacks for progress display (used by the CLI now and the app in
@@ -110,8 +112,8 @@ kit skeleton, calibration harness skeleton, traceability script.
 - **R-00.26** `surveyor checks list` prints all registered checks with ID, version, category
   and which tasks they apply to.
 - **R-00.27** `surveyor explain CHECK_ID` prints the check's explanation.
-- **R-00.28** Exit codes: `0` success; `1` the run finished but the overall score is below
-  `--fail-under`; `2` usage or input error; `3` internal error.
+- **R-00.28** Exit codes: `0` success; `1` the run finished with `--fail-under` and the overall
+  score is below it, is `null`, or has the verdict `INCOMPLETE`; `2` usage or input error; `3` internal error.
 
 ### Test kit and calibration
 
@@ -257,6 +259,7 @@ class Check(ABC):
     requires: ClassVar[frozenset[Requirement]]  # e.g. {"target"}, {"time"}, {"text"}, {"numeric>=2"}
     explanation: ClassVar[Explanation]
     blocking: ClassVar[bool] = False
+    config_defaults: ClassVar[Mapping[str, JSONValue]] = {}   # settings it accepts, with defaults
 
     @abstractmethod
     def run(self, ctx: SurveyContext) -> CheckResult: ...
@@ -266,6 +269,7 @@ class Check(ABC):
                recommendations=(), severity=None) -> CheckResult: ...
     def skip(self, reason: str) -> CheckResult: ...
     def info(self, *, summary, evidence) -> CheckResult: ...
+    def params(self, ctx) -> dict: ...     # defaults overlaid with the user's values
 ```
 
 `result()` fills `check_id`, `version`, `category`, `title`, `explanation`, `blocking`, clamps the
@@ -321,11 +325,12 @@ always gives the same sample within a run. Checks that sample must put
 ### 4.6 Score helpers (`core/scoring.py`)
 
 ```python
-def ramp(x: float, good: float, bad: float) -> float:
+def ramp(x: float, good: float, bad: float, *, higher_is_better: bool = True) -> float:
     """1.0 at `good`, 0.0 at `bad`, linear between, clamped. Works in either direction
-    (good < bad or good > bad). If good == bad, returns 1.0 if x is on the good side else 0.0."""
+    (good < bad or good > bad). If good == bad, returns 1.0 if x is on the good side else 0.0.
+    `higher_is_better` names the good side and is used only then; each check passes its own."""
 
-def log_ramp(x, good, bad):   # ramp applied to log10 of positive x, good and bad
+def log_ramp(x, good, bad, *, higher_is_better=True):   # ramp applied to log10 of positive x, good and bad
 def blend(parts: Sequence[tuple[float, float]]) -> float:   # weighted mean of (score, weight)
 def worst(*scores) -> float:  # min of non-None scores
 def severity_from_score(score, pass_at=0.80, warn_at=0.50) -> Severity
@@ -337,8 +342,8 @@ be tuned without code edits (see 5.2).
 
 ### 4.7 Aggregation
 
-Given results for one task and a rubric (Phase 0 rubric: every category weight 1.0, every check
-weight 1.0):
+Given results for one task and a rubric (Phase 0 rubric: the six categories in SPEC-02 4.2 weigh
+1.0, `other` weighs 0, and every check weighs 1.0):
 
 1. **Check eligibility.** Only results with a non-None score count. INFO, SKIPPED and ERROR
    results do not count.
@@ -359,6 +364,8 @@ weight 1.0):
    blocking failure. Otherwise CAUTION.
 8. **Errors.** If more than 25% of selected checks returned ERROR, the verdict becomes
    `INCOMPLETE` and the grade is `null`.
+9. **Nothing scored.** If no category has a score, the overall score and grade are `null` and the
+   verdict is `INCOMPLETE`, unless a blocking check failed.
 
 The rubric applied is recorded in the report with its version.
 
@@ -532,6 +539,7 @@ warn_at = 0.50
 
 [privacy]
 min_label_count = 5
+redact_errors = true          # false only while you debug a check on data you may share
 
 [report]
 formats = ["json", "html"]
@@ -615,3 +623,6 @@ non-error report. No score expectations yet.
   `sample_fraction`; error codes `INVALID_REFERENCE`, `SOURCE_NOT_ALLOWED`, `PERMISSION_DENIED`,
   `TOO_LARGE_FOR_TASK`, `SCAN_NOT_FOUND`, `BUSY` reserved for SPEC-09 (proposal 0002).
 - 1.2.1 (2026-12-17): `mcp` extra moved to optional milestone C2 (proposal 0003).
+- 2.0.0 (2026-12-17): error messages are redacted and checks declare their settings (proposal
+  0004); `ramp` direction, rule 9, `--fail-under` with INCOMPLETE, weight of `other` (proposal
+  0005); `typer>=0.20` (proposal 0006).

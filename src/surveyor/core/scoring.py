@@ -21,27 +21,27 @@ GO_AT = 0.80
 NO_GO_BELOW = 0.50
 
 
-def ramp(x: float, good: float, bad: float) -> float:
+def ramp(x: float, good: float, bad: float, *, higher_is_better: bool = True) -> float:
     """1.0 at ``good``, 0.0 at ``bad``, linear between, clamped. Works in either direction.
 
-    Equal anchors make a step: 1.0 when ``x >= good``, else 0.0. Equal anchors carry no direction,
-    so "higher is better" is assumed (proposal 0005).
+    Equal anchors make a step at ``good``, which itself scores 1.0. They carry no direction, so
+    ``higher_is_better`` gives it. It has no effect otherwise.
     """
     if math.isnan(x) or math.isnan(good) or math.isnan(bad):
         raise ValueError("ramp needs numbers, got NaN")
     if good == bad:
-        return 1.0 if x >= good else 0.0
+        return 1.0 if x == good or (x > good) == higher_is_better else 0.0
     if math.isinf(x):
         return 1.0 if (x > 0) == (good > bad) else 0.0
     return min(1.0, max(0.0, (x - bad) / (good - bad)))
 
 
-def log_ramp(x: float, good: float, bad: float) -> float:
+def log_ramp(x: float, good: float, bad: float, *, higher_is_better: bool = True) -> float:
     """``ramp`` on log10. ``x <= 0`` counts as the limit towards zero."""
     if good <= 0 or bad <= 0:
         raise ValueError("log_ramp anchors must be positive")
     log_x = -math.inf if x <= 0 else math.log10(x) if math.isfinite(x) else x
-    return ramp(log_x, math.log10(good), math.log10(bad))
+    return ramp(log_x, math.log10(good), math.log10(bad), higher_is_better=higher_is_better)
 
 
 def blend(parts: Sequence[tuple[float, float]]) -> float:
@@ -96,9 +96,9 @@ class Rubric(BaseModel):
     checks: dict[str, float] = {}
 
 
-# Phase 0 rubric: every category and every check weighs 1.0. SPEC-02 replaces it with rubrics.toml.
+# Equal weights for the six categories in SPEC-02 4.2. SPEC-02 replaces this with rubrics.toml.
 DEFAULT_RUBRIC = Rubric(
-    rubric_version="0.1.0",
+    rubric_version="0.2.0",
     categories={
         "quality": 1.0,
         "target": 1.0,
@@ -106,7 +106,7 @@ DEFAULT_RUBRIC = Rubric(
         "information": 1.0,
         "temporal": 1.0,
         "text": 1.0,
-        "other": 1.0,
+        "other": 0.0,
     },
 )
 
@@ -150,7 +150,7 @@ def aggregate(
         grade, verdict = None, Verdict.INCOMPLETE
     elif blocking:
         grade, verdict = "F", Verdict.NO_GO
-    elif score is None:  # nothing was scored (proposal 0005)
+    elif score is None:  # nothing was scored (rule 9)
         grade, verdict = None, Verdict.INCOMPLETE
     else:
         grade = grade_from_score(score)

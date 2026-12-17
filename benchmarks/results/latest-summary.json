@@ -1,13 +1,13 @@
 {
-  "git_sha": "e70057f",
-  "surveyor_version": "0.0.1",
-  "rubric_version": "0.1.0",
+  "git_sha": "5e6a081",
+  "surveyor_version": "0.0.2",
+  "rubric_version": "0.2.0",
   "results": {
     "iris": {
-      "overall": 0.12371134020618557,
-      "verdict": "NO-GO",
+      "overall": 0.906951200689865,
+      "verdict": "GO",
       "categories": {
-        "quality": 0.12371134020618557,
+        "quality": 0.906951200689865,
         "target": null,
         "coverage": null,
         "information": null,
@@ -16,11 +16,400 @@
         "other": null
       },
       "checks": {
-        "meta.row_count": 0.12371134020618557
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 0.44170720413919023,
+        "quality.types": 1.0
+      }
+    },
+    "wine": {
+      "overall": 0.8783382336999916,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.8783382336999916,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 0.2700294021999501,
+        "quality.types": 1.0
+      }
+    },
+    "breast_cancer": {
+      "overall": 0.8892239652808778,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.8892239652808778,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 0.7797956128360346,
+        "quality.size": 0.555548178849232,
+        "quality.types": 1.0
+      }
+    },
+    "diabetes": {
+      "overall": 0.9431409299001846,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.9431409299001846,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 0.6588455794011083,
+        "quality.types": 1.0
+      }
+    },
+    "adult": {
+      "overall": 0.996373794866895,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.996373794866895,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 1.0,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 0.9746165640682655,
+        "quality.size": 1.0,
+        "quality.types": 1.0
+      }
+    },
+    "hospital_dirty": {
+      "overall": 0.7533438910271025,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": 0.7533438910271025,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.373489010989011,
+        "quality.constant": 0.6666666666666666,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 0.7332515595340399,
+        "quality.size": 1.0,
+        "quality.types": 0.5
+      }
+    },
+    "hospital_clean": {
+      "overall": 0.8689935064935065,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.8689935064935065,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.7139610389610389,
+        "quality.constant": 0.5,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": null,
+        "quality.size": 1.0,
+        "quality.types": 1.0
+      }
+    },
+    "flights_dirty": {
+      "overall": 0.7031906365239698,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": 0.7031906365239698,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.0,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 0.6953342953342954,
+        "quality.outliers": null,
+        "quality.size": 1.0,
+        "quality.types": 0.5238095238095238
+      }
+    },
+    "flights_clean": {
+      "overall": 0.9377480158730158,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.9377480158730158,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.6264880952380952,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": null,
+        "quality.size": 1.0,
+        "quality.types": 1.0
+      }
+    },
+    "beers_dirty": {
+      "overall": 0.7164730547066054,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": 0.7164730547066054,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.0,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 0.9244022920371469,
+        "quality.outliers": 1.0,
+        "quality.size": 1.0,
+        "quality.types": 0.09090909090909094
+      }
+    },
+    "beers_clean": {
+      "overall": 0.80484555949879,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.80484555949879,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.0,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 0.9369492195218336,
+        "quality.outliers": 1.0,
+        "quality.size": 1.0,
+        "quality.types": 0.6969696969696969
+      }
+    },
+    "tax_dirty": {
+      "overall": 0.7777777777777778,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": 0.7777777777777778,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.33333333333333337,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 1.0,
+        "quality.types": 0.11111111111111109
+      }
+    },
+    "tax_clean": {
+      "overall": 0.8412698412698413,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.8412698412698413,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.33333333333333337,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 1.0,
+        "quality.types": 0.5555555555555556
+      }
+    },
+    "movies_dirty": {
+      "overall": 0.7695473578752974,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": 0.7695473578752974,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.0,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 0.9866863660213748,
+        "quality.outliers": 0.9883804332233538,
+        "quality.size": 1.0,
+        "quality.types": 0.41176470588235287
+      }
+    },
+    "movies_clean": {
+      "overall": 0.7127003633465758,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": 0.7127003633465758,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.0,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 0.9889025434260308,
+        "quality.outliers": 0.0,
+        "quality.size": 1.0,
+        "quality.types": 1.0
+      }
+    },
+    "titanic": {
+      "overall": 0.5757026925788687,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": 0.5757026925788687,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 0.0,
+        "quality.constant": 1.0,
+        "quality.duplicates": 0.96819589079651,
+        "quality.missing": 0.3728028274246762,
+        "quality.outliers": 0.4032058441166094,
+        "quality.size": 1.0,
+        "quality.types": 0.28571428571428575
+      }
+    },
+    "adult_raw": {
+      "overall": 0.9956911155277298,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.9956911155277298,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "quality.cardinality": 1.0,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 0.9698378086941092,
+        "quality.size": 1.0,
+        "quality.types": 1.0
       }
     }
   },
   "tests": {
-    "iris:no_errors": "pass"
+    "iris:no_errors": "pass",
+    "iris:quality": "pass",
+    "wine:no_errors": "pass",
+    "wine:quality": "pass",
+    "breast_cancer:no_errors": "pass",
+    "breast_cancer:quality": "pass",
+    "diabetes:no_errors": "pass",
+    "diabetes:quality": "pass",
+    "adult:no_errors": "pass",
+    "hospital_dirty:no_errors": "pass",
+    "hospital_clean:no_errors": "pass",
+    "flights_dirty:no_errors": "pass",
+    "flights_clean:no_errors": "pass",
+    "beers_dirty:no_errors": "pass",
+    "beers_clean:no_errors": "pass",
+    "tax_dirty:no_errors": "pass",
+    "tax_clean:no_errors": "pass",
+    "movies_dirty:no_errors": "pass",
+    "movies_clean:no_errors": "pass",
+    "titanic:no_errors": "pass",
+    "adult_raw:no_errors": "pass",
+    "wine_missing:quality.missing": "pass",
+    "wine_missing:overall": "pass",
+    "wine_duplicates:quality.duplicates": "pass",
+    "wine_duplicates:overall": "pass",
+    "wine_outliers:quality.outliers": "pass",
+    "wine_outliers:overall": "pass",
+    "hospital_clean_over_dirty": "pass",
+    "flights_clean_over_dirty": "pass",
+    "beers_clean_over_dirty": "pass",
+    "tax_clean_over_dirty": "pass",
+    "movies_clean_over_dirty": "pass"
   }
 }

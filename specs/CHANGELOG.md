@@ -2,6 +2,16 @@
 
 All changes to the Surveyor specifications. Versions follow the rules in `specs/README.md`.
 
+## Unreleased
+
+Proposals 0004, 0005 and 0006 accepted.
+
+- SPEC-00 2.0.0: redacted error messages and per-check settings (proposal 0004); scoring edge
+  cases (proposal 0005); `typer>=0.20` (proposal 0006). Specs that depend on it now say `^2`.
+- SPEC-09 3.0.0: `surveyor.profile_data()` and `surveyor.list_checks()` (proposal 0006).
+- SPEC-02, SPEC-05 and SPEC-06 1.1.0: report schema numbers 1.2, 1.3 and 1.4 (proposal 0006).
+- SPEC-INDEX 1.3.1: version table and accepted proposals.
+
 ## specs-v1.3.0 (2026-12-17)
 
 Proposal 0003 accepted: host-neutral agent architecture. Proposal 0002 superseded.

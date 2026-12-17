@@ -143,6 +143,22 @@ def test_adding_a_check_does_not_move_another_stream(small: pd.DataFrame) -> Non
     assert score(survey(small)) == alone
 
 
+@pytest.mark.req("R-01.6")
+def test_reports_from_schema_1_0_still_load(small: pd.DataFrame) -> None:
+    body = json.loads(dumps(survey(small)))
+    old = json.loads(schema_path().with_name("report-1.0.json").read_text(encoding="utf-8"))
+    body["schema_version"] = "1.0"
+    for name in ("warnings", "schema_overrides"):
+        del body["dataset"][name]
+    for column in body["dataset"]["columns"]:
+        for name in set(column) - {"name", "dtype", "inferred", "missing_rate"}:
+            del column[name]
+    jsonschema.validate(body, old)
+    loaded = loads(json.dumps(body))
+    assert loaded.dataset.warnings == []
+    assert "Show all" in render(loaded)
+
+
 # Values carry a marker so that a match in the report can only be a leak.
 cell = st.text(string.ascii_letters + string.digits + " '\"<>,.\\é", min_size=1, max_size=20).map(
     lambda s: f"cell~{s}~"
@@ -167,7 +183,8 @@ def test_no_cell_value_reaches_the_report(rows: list[tuple[str, str]]) -> None:
             )
 
         make_check(run, id=quoted)
-    report = survey(df)
+    # A short sample can look categorical, and SPEC-00 lets common category labels through.
+    report = survey(df, schema={"note": "text", "customer_id": "identifier"})
     for text in (dumps(report), render(report)):
         assert "cell~" not in text
 
@@ -187,7 +204,7 @@ def test_html_content(small: pd.DataFrame) -> None:
     report = survey(small)
     html = render(report)
     assert "&lt;b&gt;bad&lt;/b&gt;" in html
-    assert html.index("1 blocking failure<") < html.index("Overall score")
+    assert html.index("2 blocking failures<") < html.index("Overall score")
     for text in ("NO-GO", "Do this.", "needs a time column", "ZeroDivisionError", "Growth"):
         assert text in html
     assert report.dataset.fingerprint in html

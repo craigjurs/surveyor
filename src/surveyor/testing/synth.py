@@ -149,18 +149,6 @@ def with_duplicates(
     return out
 
 
-def _check_rate(rate: float) -> None:
-    if not 0.0 <= rate <= 1.0:
-        raise ValueError(f"rate must be between 0 and 1, not {rate}")
-
-
-def _later(phase: int) -> NoReturn:
-    raise NotImplementedError(f"planned for Phase {phase} (SPEC-00 4.10)")
-
-
-# Phase 1
-
-
 def with_outliers(
     df: pd.DataFrame,
     rate: float,
@@ -168,20 +156,59 @@ def with_outliers(
     magnitude: float = 8.0,
     seed: int = 0,
 ) -> pd.DataFrame:
-    """Extreme values."""
-    _later(1)
+    """Replace ``round(rate * rows)`` cells in each of ``cols`` (default: every float column) with
+    values about ``magnitude`` robust standard deviations from the median, on either side."""
+    _check_rate(rate)
+    rng = child_generator(seed, "synth:with_outliers")
+    out = df.copy()
+    floats = [c for c in df.columns if pd.api.types.is_float_dtype(df[c].dtype)]
+    for col in floats if cols is None else cols:
+        values = df[col].to_numpy(dtype=float, copy=True)
+        middle = np.nanmedian(values)
+        spread = np.nanmedian(np.abs(values - middle)) / 0.6745 or np.nanstd(values) or 1.0
+        rows = rng.choice(len(df), size=round(rate * len(df)), replace=False)
+        side = rng.choice([-1.0, 1.0], size=len(rows))
+        values[rows] = middle + side * spread * magnitude * rng.uniform(1.0, 1.25, size=len(rows))
+        out[col] = values
+    return out
 
 
 def with_constant(
     df: pd.DataFrame, n_cols: int = 1, quasi: bool = False, seed: int = 0
 ) -> pd.DataFrame:
-    """Constant or 99% constant columns."""
-    _later(1)
+    """Add columns ``constant0, constant1, ...`` that hold one value.
+
+    With ``quasi``, 1% of the rows (rounded down) hold another value.
+    """
+    rng = child_generator(seed, "synth:with_constant")
+    out = df.copy()
+    for i in range(n_cols):
+        values = np.full(len(df), "same", dtype=object)
+        if quasi:
+            values[rng.choice(len(df), size=len(df) // 100, replace=False)] = "other"
+        out[f"constant{i}"] = values
+    return out
 
 
 def with_mixed_types(df: pd.DataFrame, col: str, rate: float, seed: int = 0) -> pd.DataFrame:
-    """Numbers stored as strings, mixed with text."""
-    _later(1)
+    """Store ``col`` as text and replace ``round(rate * rows)`` of its cells with words."""
+    _check_rate(rate)
+    rng = child_generator(seed, "synth:with_mixed_types")
+    values = np.array([None if pd.isna(v) else str(v) for v in df[col]], dtype=object)
+    rows = rng.choice(len(df), size=round(rate * len(df)), replace=False)
+    values[rows] = rng.choice(["unknown", "not recorded", "see notes"], size=len(rows))
+    out = df.copy()
+    out[col] = values
+    return out
+
+
+def _check_rate(rate: float) -> None:
+    if not 0.0 <= rate <= 1.0:
+        raise ValueError(f"rate must be between 0 and 1, not {rate}")
+
+
+def _later(phase: int) -> NoReturn:
+    raise NotImplementedError(f"planned for Phase {phase} (SPEC-00 4.10)")
 
 
 # Phase 2

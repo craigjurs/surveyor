@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import hashlib
+import io
 import json
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +12,8 @@ import pytest
 
 from benchmarks import run as run_module
 from benchmarks.harness import load_manifest, markdown, run, summarise
+from benchmarks.reference import REFERENCE_DIR, answer_key, reference_file, registry
+from benchmarks.reference import main as reference_main
 from benchmarks.sources import HashMismatchError, cached, load_source
 from surveyor import survey
 from tests.conftest import ROOT, make_check
@@ -152,28 +157,29 @@ def test_filters(manifest_path: Path) -> None:
 def test_command_writes_the_results(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert run_module.main(["--offline", "--update-summary"], tmp_path) == 0
     [folder] = [p for p in tmp_path.iterdir() if p.is_dir()]
-    assert {p.name for p in folder.iterdir()} == {
-        "iris.json",
-        "iris.html",
-        "calibration.md",
-        "summary.json",
-    }
+    names = {p.name for p in folder.iterdir()}
+    assert {"iris.json", "iris.html", "calibration.md", "summary.json"} <= names
+    assert "adult.json" not in names
     latest = json.loads((tmp_path / "latest-summary.json").read_text())
     assert set(latest) == {"git_sha", "surveyor_version", "rubric_version", "results", "tests"}
     assert set(latest["results"]["iris"]) == {"overall", "verdict", "categories", "checks"}
-    assert latest["tests"] == {"iris:no_errors": "pass"}
+    assert set(latest["tests"].values()) == {"pass"}
     assert "Calibration report" in capsys.readouterr().out
 
 
 @pytest.mark.req("R-CAL.6")
 def test_report_has_a_summary_and_the_changes(manifest_path: Path) -> None:
     before = summarise(execute(manifest_path, only="good"), "aaa")
-    make_check(lambda self, ctx: self.result(score=0.2, summary="", evidence={}), id="quality.low")
+    make_check(
+        lambda self, ctx: self.result(score=0.2, summary="", evidence={}),
+        id="quality.low",
+        blocking=True,
+    )
     outcome = execute(manifest_path, offline=True)
     after = summarise(outcome, "bbb")
     text = markdown(outcome, after, before)
-    assert "| good | 0.733 | CAUTION | 0.733 |" in text
-    assert "- good verdict: GO -> CAUTION" in text
+    assert "| good | 0.490 | NO-GO |" in text
+    assert "- good verdict: GO -> NO-GO" in text
     assert "- good quality.low: n/a -> 0.200" in text
     assert "- test good:verdict: pass -> fail" in text
     assert "- good+missing: new" in text
@@ -221,3 +227,90 @@ def test_committed_summary_matches_this_version() -> None:
     assert summary["surveyor_version"] == iris.surveyor_version
     assert summary["results"]["iris"]["overall"] == pytest.approx(iris.overall.score)
     assert set(summary["tests"].values()) == {"pass"}
+
+
+REFERENCE = """
+[pair]
+url = "https://example.org/{file}"
+[pair.sha256]
+"dirty.csv" = "%s"
+"clean.csv" = "%s"
+
+[zipped]
+url = "https://example.org/data.zip"
+member = "rows.data"
+header = "a,b"
+[zipped.sha256]
+"rows.csv" = "%s"
+"""
+
+
+def digest(body: bytes) -> str:
+    return hashlib.sha256(body).hexdigest()
+
+
+@pytest.fixture
+def reference(tmp_path: Path) -> tuple[Path, dict[str, bytes]]:
+    """A registry of one dirty and clean pair and one zipped file, with what each address serves."""
+    n = 200
+    plain = pd.DataFrame(
+        {"size": [i % 37 + 0.5 for i in range(n)], "city": ["Bend", "Gary"] * (n // 2)}
+    )
+    flawed = plain.astype({"size": str})
+    flawed.loc[0, "size"] = "x.5"
+    flawed.loc[1, "city"] = " gary"
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("rows.data", "1,2\n")
+    served = {
+        "https://example.org/dirty.csv": flawed.to_csv(index=False).encode(),
+        "https://example.org/clean.csv": plain.to_csv(index=False).encode(),
+        "https://example.org/data.zip": archive.getvalue(),
+    }
+    hashes = [digest(body) for body in list(served.values())[:2]]
+    (tmp_path / "datasets.toml").write_text(REFERENCE % (*hashes, digest(b"a,b\n1,2\n")))
+    return tmp_path, served
+
+
+def test_reference_files_are_downloaded_once_and_checked(
+    reference: tuple[Path, dict[str, bytes]],
+) -> None:
+    folder, served = reference
+    path = reference_file("zipped/rows.csv", folder, served.__getitem__)
+    assert path.read_bytes() == b"a,b\n1,2\n"
+    assert reference_file("zipped/rows.csv", folder, {}.__getitem__) == path
+    path.write_bytes(b"a,b\n1,3\n")
+    with pytest.raises(HashMismatchError, match="expected"):
+        reference_file("zipped/rows.csv", folder, {}.__getitem__)
+    with pytest.raises(ValueError, match="unknown reference file"):
+        reference_file("pair/other.csv", folder)
+
+
+def test_answer_key_counts_errors_and_holds_no_values(
+    reference: tuple[Path, dict[str, bytes]],
+) -> None:
+    folder, served = reference
+    for file in ("dirty.csv", "clean.csv"):
+        reference_file(f"pair/{file}", folder, served.__getitem__)
+    key = answer_key("pair", folder).set_index("column")
+    assert key["wrong cells"].to_dict() == {"size": 1, "city": 1}
+    assert "inconsistent spelling" in key.loc["city", "findings in dirty.csv"]
+    assert key.loc["city", "findings in clean.csv"] == ""
+    assert "x.5" not in key.to_string() and "gary" not in key.to_string()
+
+
+def test_committed_reference_data_matches_its_hash() -> None:
+    entries = registry()
+    ignored = (ROOT / ".gitignore").read_text()
+    for name, entry in entries.items():
+        assert (f"/data/reference/{name}/" in ignored) is not entry["committed"]
+        if entry["committed"]:
+            for file in entry["sha256"]:
+                assert (REFERENCE_DIR / name / file).exists()
+                reference_file(f"{name}/{file}")
+    assert len(load_source("reference:hospital/dirty.csv")) == 1000
+
+
+def test_reference_command(capsys: pytest.CaptureFixture[str]) -> None:
+    assert reference_main(["hospital"]) == 0
+    assert "numbers stored as text" in capsys.readouterr().out

@@ -2,7 +2,7 @@
 proposal: 0006
 title: Name clashes, report schema numbers and the typer floor in later phases
 affects: [SPEC-00@1.2.1, SPEC-01@1.1.0, SPEC-02@1.0.0, SPEC-05@1.0.0, SPEC-06@1.0.0, SPEC-09@2.0.0, R-00.4, R-09.21]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem
