@@ -71,9 +71,9 @@ All are version 1.0.0. `meta.row_count` is removed.
 | Environment | Result |
 |---|---|
 | Python 3.12, newest packages, with slow and network tests | 429 passed in 89 s, coverage 99% |
-| Python 3.10, newest packages | passes, apart from five tests with a typing mistake of mine, since fixed |
-| Python 3.11, newest packages | the same |
-| Python 3.10, oldest allowed packages | 421 passed, 4 skipped |
+| Python 3.10, newest packages | 426 passed |
+| Python 3.11, newest packages | 426 passed |
+| Python 3.10, oldest allowed packages | 421 passed, 4 skipped. The lint test failed, because ruff wasn't installed there |
 
 - `ruff` and `mypy --strict` are clean. The built wheel installs in an empty environment and scans a
   file.
@@ -143,7 +143,8 @@ I looked at the HTML report in light and dark themes and at phone width.
 
 ## Deviations and decisions
 
-Nothing in SPEC-01's formulas or defaults was changed.
+No score formula, threshold or default differs from SPEC-01. Two name and text patterns are read more
+narrowly than written, because the literal version misfires: see ADR-0012 and ADR-0013.
 
 | ADR | Decision |
 |---|---|
