@@ -20,6 +20,8 @@ Phase 1, profile and quality. Not published to PyPI.
   with repeated column names.
 - Report schema 1.1: column types, loading warnings and schema overrides. 1.0 reports still load.
 - A reference page for each check in `docs/checks/`.
+- Reference datasets with known errors in `data/reference/`, and `python -m benchmarks.reference` to
+  compare Surveyor's findings with the answer keys.
 - `surveyor.testing`: `with_outliers`, `with_constant` and `with_mixed_types`.
 
 ### Changed

@@ -20,7 +20,7 @@ class HashMismatchError(RuntimeError):
 def load_source(
     source: str, *, sha256: str | None = None, cache_dir: Path = CACHE_DIR
 ) -> pd.DataFrame:
-    """``kind:name``, where kind is ``sklearn``, ``synth`` or ``openml``."""
+    """``kind:name``, where kind is ``sklearn``, ``synth``, ``reference`` or ``openml``."""
     kind, _, name = source.partition(":")
     if kind == "sklearn":
         from sklearn import datasets
@@ -29,6 +29,11 @@ def load_source(
     if kind == "synth":
         made = getattr(synth, name)()
         return made[0] if isinstance(made, tuple) else made
+    if kind == "reference":
+        from benchmarks.reference import reference_file
+        from surveyor.io import read
+
+        return read(reference_file(name)).frame
     if kind == "openml":
 
         def fetch() -> pd.DataFrame:
@@ -37,7 +42,7 @@ def load_source(
             return fetch_openml(data_id=int(name), as_frame=True, parser="liac-arff").frame
 
         return cached(f"openml-{name}", fetch, sha256=sha256, cache_dir=cache_dir)
-    raise ValueError(f"unknown source {source!r}; use sklearn:, synth: or openml:")
+    raise ValueError(f"unknown source {source!r}; use sklearn:, synth:, reference: or openml:")
 
 
 def cached(

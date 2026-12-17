@@ -18,3 +18,7 @@ htmlcov/
 /surveyor-work/
 benchmarks/results/*
 !benchmarks/results/latest-summary.json
+# Reference data that is too large or not ours to republish (data/reference/README.md)
+/data/reference/adult/
+/data/reference/movies/
+/data/reference/tax/

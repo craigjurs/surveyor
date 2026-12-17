@@ -66,3 +66,110 @@ values = [0.0, 0.03, 0.06, 0.09, 0.12, 0.15]
 checks = ["quality.outliers"]
 also_overall = true
 phase = 1
+
+# Reference datasets with known flaws (data/reference/README.md). The clean file of each pair must
+# score higher than the dirty one.
+
+[[dataset]]
+name = "hospital_dirty"
+source = "reference:hospital/dirty.csv"
+offline = true
+phase = 1
+
+[[dataset]]
+name = "hospital_clean"
+source = "reference:hospital/clean.csv"
+offline = true
+phase = 1
+
+[[dataset]]
+name = "flights_dirty"
+source = "reference:flights/dirty.csv"
+offline = true
+phase = 1
+
+[[dataset]]
+name = "flights_clean"
+source = "reference:flights/clean.csv"
+offline = true
+phase = 1
+
+[[dataset]]
+name = "beers_dirty"
+source = "reference:beers/dirty.csv"
+offline = true
+phase = 1
+
+[[dataset]]
+name = "beers_clean"
+source = "reference:beers/clean.csv"
+offline = true
+phase = 1
+
+[[dataset]]
+name = "tax_dirty"
+source = "reference:tax/dirty.csv"
+phase = 1
+
+[[dataset]]
+name = "tax_clean"
+source = "reference:tax/clean.csv"
+phase = 1
+
+[[dataset]]
+name = "movies_dirty"
+source = "reference:movies/dirty.csv"
+phase = 1
+
+[[dataset]]
+name = "movies_clean"
+source = "reference:movies/clean.csv"
+phase = 1
+
+[[dataset]]
+name = "titanic"
+source = "reference:titanic/titanic.csv"
+offline = true
+phase = 1
+
+[[dataset]]
+name = "adult_raw"
+source = "reference:adult/adult.csv"
+phase = 1
+
+[[ordering]]
+name = "hospital_clean_over_dirty"
+better = "hospital_clean"
+worse = "hospital_dirty"
+metric = "quality"
+phase = 1
+
+[[ordering]]
+name = "flights_clean_over_dirty"
+better = "flights_clean"
+worse = "flights_dirty"
+metric = "quality"
+phase = 1
+
+[[ordering]]
+name = "beers_clean_over_dirty"
+better = "beers_clean"
+worse = "beers_dirty"
+metric = "quality"
+phase = 1
+
+[[ordering]]
+name = "tax_clean_over_dirty"
+better = "tax_clean"
+worse = "tax_dirty"
+metric = "quality"
+phase = 1
+
+# Not on quality as a whole: cleaning turns the vote counts into numbers, and their long tail then
+# fails quality.outliers (reviews/phase-1-review.md, known limitations).
+[[ordering]]
+name = "movies_clean_over_dirty"
+better = "movies_clean"
+worse = "movies_dirty"
+metric = "quality.types"
+phase = 1
