@@ -1,0 +1,9 @@
+"""Documented keys for ``SharedCache`` so phases can share computed artefacts (SPEC-00 4.4).
+
+Each later phase adds its keys here with a comment saying what the value is.
+"""
+
+from __future__ import annotations
+
+SAMPLE = "sample"
+"""Prefix for row positions drawn by ``SurveyContext.sample``: ``sample:<max_rows>:<key>``."""

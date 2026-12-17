@@ -1,0 +1,202 @@
+"""Configuration: keys, defaults, sources and precedence (SPEC-00 5)."""
+
+from __future__ import annotations
+
+import difflib
+import hashlib
+import json
+import sys
+from collections.abc import Iterable, Mapping
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+
+from surveyor.core.errors import ConfigError
+from surveyor.core.evidence import JSONValue
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
+
+if TYPE_CHECKING:
+    from surveyor.core.registry import Registry
+
+ReportFormat = Literal["json", "html"]
+
+
+def unknown_key_error(
+    key: str, valid: Iterable[str], what: str = "configuration key"
+) -> ConfigError:
+    """An error that names the key and the closest valid one."""
+    options = sorted(valid)
+    close = difflib.get_close_matches(key, options, n=1, cutoff=0.0)
+    hint = f"Did you mean {close[0]!r}?" if close else f"There are no valid values for a {what}."
+    return ConfigError(
+        f"Unknown {what} {key!r}.", hint=hint, details={"key": key, "valid": options}
+    )
+
+
+class _Section(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_unknown_keys(cls, values: Any) -> Any:
+        if isinstance(values, Mapping):
+            for key in values:
+                if key not in cls.model_fields:
+                    raise unknown_key_error(str(key), cls.model_fields)
+        return values
+
+
+class PrivacyConfig(_Section):
+    min_label_count: int = Field(default=5, ge=1)
+    redact_errors: bool = True
+    """Remove cell values from the messages of ERROR results (proposal 0004)."""
+
+
+class ReportConfig(_Section):
+    formats: list[ReportFormat] = ["json", "html"]
+
+
+class SurveyConfig(_Section):
+    seed: int = Field(default=0, ge=0)
+    max_rows: int = Field(default=200_000, ge=1)
+    enabled: list[str] = []
+    disabled: list[str] = []
+    pass_at: float = Field(default=0.80, ge=0.0, le=1.0)
+    warn_at: float = Field(default=0.50, ge=0.0, le=1.0)
+    privacy: PrivacyConfig = PrivacyConfig()
+    report: ReportConfig = ReportConfig()
+    checks: dict[str, dict[str, JSONValue]] = {}
+
+    @model_validator(mode="after")
+    def _bands_in_order(self) -> SurveyConfig:
+        if self.warn_at > self.pass_at:
+            raise ConfigError(
+                f"warn_at ({self.warn_at}) is above pass_at ({self.pass_at}).",
+                hint="Set warn_at to a value no higher than pass_at.",
+            )
+        return self
+
+    def digest(self) -> str:
+        """SHA-256 of the canonical JSON of this configuration."""
+        canonical = json.dumps(
+            self.model_dump(mode="json"), sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        )
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def load_config(
+    config: SurveyConfig | Mapping[str, Any] | str | Path | None = None,
+    overrides: Mapping[str, Any] | None = None,
+    directory: Path | None = None,
+) -> SurveyConfig:
+    """Merge every source, lowest to highest: defaults, ``pyproject.toml``, ``surveyor.toml``,
+    ``config``, ``overrides``.
+
+    Tables merge key by key; any other value replaces the lower one. Only the fields set on a
+    ``SurveyConfig`` object take part, so its untouched defaults do not hide a project file.
+    """
+    directory = directory or Path.cwd()
+    merged: dict[str, Any] = {}
+
+    pyproject = directory / "pyproject.toml"
+    if pyproject.is_file():
+        table = _read_toml(pyproject).get("tool", {}).get("surveyor", {})
+        merged = _merge(merged, _checked(table, str(pyproject)))
+    project_file = directory / "surveyor.toml"
+    if project_file.is_file():
+        merged = _merge(merged, _checked(_read_toml(project_file), str(project_file)))
+
+    if isinstance(config, SurveyConfig):
+        merged = _merge(merged, config.model_dump(exclude_unset=True))
+    elif isinstance(config, Mapping):
+        merged = _merge(merged, _checked(config, "config"))
+    elif config is not None:
+        path = Path(config)
+        if not path.is_file():
+            raise ConfigError(
+                f"Configuration file not found: {path}", hint="Check the path to the TOML file."
+            )
+        merged = _merge(merged, _checked(_read_toml(path), str(path)))
+    return _build(_merge(merged, overrides or {}), "the combined configuration")
+
+
+def check_against_registry(config: SurveyConfig, registry: Registry) -> None:
+    """Reject check IDs and per-check keys that do not exist."""
+    ids = [c.id for c in registry]
+    for check_id in [*config.enabled, *config.disabled, *config.checks]:
+        if check_id not in registry:
+            raise unknown_key_error(check_id, ids, "check ID in the configuration")
+    for check_id, values in config.checks.items():
+        cls = registry.get(check_id)
+        defaults = cls.config_defaults if cls else {}
+        for key, value in values.items():
+            if key not in defaults:
+                raise unknown_key_error(key, defaults, f"key for check {check_id}")
+            if not _same_kind(value, defaults[key]):
+                raise ConfigError(
+                    f"{check_id}.{key} has a value of the wrong type.",
+                    hint=f"Use the same type as the default, {defaults[key]!r}.",
+                    details={"check": check_id, "key": key},
+                )
+
+
+def _same_kind(value: Any, default: Any) -> bool:
+    if default is None:
+        return True
+    if isinstance(default, bool) or isinstance(value, bool):
+        return isinstance(default, bool) and isinstance(value, bool)
+    if isinstance(default, (int, float)):
+        return isinstance(value, (int, float))
+    return isinstance(value, type(default))
+
+
+def _checked(values: Mapping[str, Any], source: str) -> Mapping[str, Any]:
+    """Validate one source alone, so that an error names the place that has it."""
+    if not isinstance(values, Mapping):
+        raise ConfigError(f"The Surveyor settings in {source} are not a table.")
+    _build(values, source, bands=False)
+    return values
+
+
+def _build(values: Mapping[str, Any], source: str, bands: bool = True) -> SurveyConfig:
+    if not bands:
+        # pass_at and warn_at are compared only after every source is merged.
+        if "pass_at" in values and "warn_at" not in values:
+            values = {**values, "warn_at": 0.0}
+        elif "warn_at" in values and "pass_at" not in values:
+            values = {**values, "pass_at": 1.0}
+    try:
+        return SurveyConfig.model_validate(values)
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        key = ".".join(str(part) for part in first["loc"])
+        raise ConfigError(
+            f"Bad value for {key!r} in {source}: {first['msg']}.",
+            hint=f"Correct {key!r} and run again.",
+            details={"key": key},
+        ) from None
+
+
+def _read_toml(path: Path) -> dict[str, Any]:
+    try:
+        return tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+        raise ConfigError(
+            f"Could not read {path}: {exc}", hint="Fix the TOML syntax and run again."
+        ) from None
+
+
+def _merge(low: Mapping[str, Any], high: Mapping[str, Any]) -> dict[str, Any]:
+    out = dict(low)
+    for key, value in high.items():
+        below = out.get(key)
+        if isinstance(value, Mapping) and isinstance(below, Mapping):
+            out[key] = _merge(below, value)
+        else:
+            out[key] = value
+    return out
