@@ -124,7 +124,7 @@ def fit_predict(
         **params,
     }
     x, y, x_test = data.x[train], data.y[train], data.x[test]
-    # scikit-learn 1.9 fails on a column with no values in the training rows. A constant says as much.
+    # scikit-learn 1.9 fails on a column that is empty in the training rows. A constant is as good.
     empty = np.isnan(x).all(axis=0)
     x[:, empty] = x_test[:, empty] = 0.0
     if data.labels is None:
