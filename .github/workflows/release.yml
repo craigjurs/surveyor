@@ -1,0 +1,82 @@
+# Publishes a version tag such as v0.1.0: to TestPyPI, then a trial install, then to PyPI.
+#
+# Nothing is published until the owner has done two things, described in docs/releasing.md: named this
+# workflow as a trusted publisher on both sites, and made the "pypi" environment wait for approval.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check that the tag is the package version
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/surveyor/_version.py)"
+      - run: pip install build
+      - run: python -m build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  testpypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write  # trusted publishing: no stored password
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  try-it:
+    needs: testpypi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: source
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - name: Install from TestPyPI, with the dependencies from PyPI
+        run: |
+          pip install dist/*.whl
+          pip uninstall --yes data-surveyor
+          for attempt in 1 2 3 4 5; do
+            pip install --no-deps --index-url https://test.pypi.org/simple/ \
+              "data-surveyor==${GITHUB_REF_NAME#v}" && break
+            sleep 30
+          done
+      - run: surveyor scan source/tests/data/iris.csv --task classification --target species
+
+  pypi:
+    needs: try-it
+    runs-on: ubuntu-latest
+    environment: pypi  # waits for the owner's approval
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
