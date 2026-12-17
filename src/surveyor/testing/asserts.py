@@ -75,7 +75,8 @@ def ladder_correlation(scores: Sequence[float]) -> float:
     if len(set(scores)) == 1:
         return 0.0
     position = pd.Series(range(len(scores)), dtype="float64")
-    return float(position.corr(pd.Series(scores, dtype="float64").rank()))
+    # Rounded, so that a correlation of exactly -0.9 meets a limit of -0.9.
+    return round(float(position.corr(pd.Series(scores, dtype="float64").rank())), 12)
 
 
 def _score(

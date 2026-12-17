@@ -8,6 +8,7 @@ import pytest
 
 from surveyor.core.scoring import ramp
 from surveyor.testing import assert_detects, assert_monotone, assert_no_false_alarm, synth
+from surveyor.testing.asserts import ladder_correlation
 from tests.conftest import make_check
 
 SEEDS = range(5)
@@ -87,10 +88,6 @@ def test_with_duplicates(seed: int) -> None:
 
 
 LATER = [
-    "with_leakage",
-    "with_imbalance",
-    "with_label_noise",
-    "with_random_labels",
     "with_hole",
     "with_cluster",
     "with_redundant",
@@ -171,3 +168,51 @@ def test_with_mixed_types() -> None:
     words = out.isin(["unknown", "not recorded", "see notes"])
     assert words.sum() == 30
     assert set(out[~words].dropna()) == {"1.5"}
+
+
+@pytest.mark.req("R-00.29")
+def test_with_leakage() -> None:
+    df, target = synth.make_tabular(n=2000, task="regression")
+    assert synth.with_leakage(df, target)["leak"].equals(df[target].rename("leak"))
+    noise = synth.with_leakage(df, target, "noisy_copy")["leak"] - df[target]
+    assert noise.std() / df[target].std() == pytest.approx(0.3, abs=0.02)
+    late = synth.with_leakage(df, target, "post_event")["leak"]
+    assert df[target][late.notna()].min() > df[target][late.isna()].max()
+    words = df.assign(target=np.where(df[target] > 0, "yes", "no"))
+    late = synth.with_leakage(words, target, "post_event")["leak"]
+    assert set(words[target][late.notna()]) == {"yes"}
+    with pytest.raises(ValueError, match="kind"):
+        synth.with_leakage(df, target, "other")  # type: ignore[arg-type]
+
+
+@pytest.mark.req("R-00.29")
+@pytest.mark.parametrize("share", [0.01, 0.2, 0.5])
+def test_with_imbalance(share: float) -> None:
+    df, target = synth.make_tabular(n=2000)
+    shares = synth.with_imbalance(df, target, share)[target].value_counts(normalize=True)
+    assert shares.min() == pytest.approx(share, abs=0.002)
+    uneven = synth.with_imbalance(df, target, 0.1)  # the share can also go up
+    assert synth.with_imbalance(uneven, target, 0.4)[target].mean() == pytest.approx(0.4, abs=0.01)
+    with pytest.raises(ValueError, match="minority_share"):
+        synth.with_imbalance(df, target, 0.0)
+
+
+@pytest.mark.req("R-00.29")
+def test_label_flaws() -> None:
+    df, target = synth.make_tabular(n=1000, n_classes=3)
+    words = df.assign(target=df[target].map({0: "a", 1: "b", 2: "c"}))
+    for data in (df, words):
+        noisy = synth.with_label_noise(data, target, 0.2)
+        assert (noisy[target] != data[target]).sum() == 200
+        assert set(noisy[target]) == set(data[target])
+        shuffled = synth.with_random_labels(data, target)
+        assert sorted(shuffled[target]) == sorted(data[target])
+        assert (shuffled[target] != data[target]).mean() > 0.5
+    numbers, target = synth.make_tabular(n=1000, task="regression")
+    noisy = synth.with_label_noise(numbers, target, 0.2)
+    assert (noisy[target] != numbers[target]).sum() == 200
+    assert sorted(noisy[target]) == sorted(numbers[target])
+
+
+def test_ladder_correlation_is_exact_at_the_limit() -> None:
+    assert ladder_correlation([4, 5, 3, 2, 1]) == -0.9
