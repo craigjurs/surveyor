@@ -63,7 +63,7 @@ the very beginning of the project.
 `genai-dataset-evaluation`. It should capture how to judge text datasets for fine-tuning and RAG:
 quality signals, deduplication, PII and secrets, coverage of intended topics and queries,
 contamination of evaluation sets, and how each maps to the checks in SPEC-06. Save it under
-`.claude/skills/genai-dataset-evaluation/` in the repository and mention it in the Phase 6 review
+`dev-skills/genai-dataset-evaluation/` in the repository and mention it in the Phase 6 review
 packet.
 
 ## How to work through a phase

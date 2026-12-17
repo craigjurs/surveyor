@@ -2,6 +2,17 @@
 
 All changes to the Surveyor specifications. Versions follow the rules in `specs/README.md`.
 
+## Unreleased
+
+Owner request: one agent host is no longer named in the specs.
+
+- SPEC-07 3.0.0: the plugin manifest is removed from R-07.13 and Phase 7. `.skill` archives stay.
+- SPEC-09 3.0.0: that host's entry is removed from the starting registry, with its host page.
+  `--dest` and `surveyor skills instructions` cover hosts that are not listed.
+- SPEC-08: dependency on SPEC-07 moved to `^3`. No other change.
+- SPEC-INDEX 1.3.1: host examples and version table updated.
+- Build agent prompt: the Phase 6 custom skill is saved under `dev-skills/`.
+
 ## specs-v1.3.0 (2026-12-17)
 
 Proposal 0003 accepted: host-neutral agent architecture. Proposal 0002 superseded.

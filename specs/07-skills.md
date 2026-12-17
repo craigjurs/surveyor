@@ -1,7 +1,7 @@
 ---
 spec_id: SPEC-07
 title: Agent skill suite
-version: 2.1.0
+version: 3.0.0
 status: Approved
 depends_on: [SPEC-00@^1.1, SPEC-01@^1.1, SPEC-02@^1, SPEC-CAL@^1]
 last_updated: 2026-12-17
@@ -25,8 +25,8 @@ instruction files (Codex, Genie Code and others). SPEC-09 owns the rules:
   registry, and the generated instruction file.
 - Because skills ship inside the package, R-07.7's version check reduces to comparing the
   skill's stamped version with the installed package version.
-- R-07.13's plugin manifest and `.skill` archives remain as extra distribution formats; the
-  primary way to install is `surveyor skills install`.
+- R-07.13's `.skill` archives remain as an extra distribution format; the primary way to install
+  is `surveyor skills install`.
 
 ## 1. Purpose
 
@@ -115,9 +115,7 @@ when the user asks, write code for them, but Surveyor never changes data on its 
   and meet the gates in 4.6 before the suite is released.
 - **R-07.13** Releases attach one `<skill-name>.skill` archive per skill (the skill folder zipped
   with `SKILL.md` inside one top-level folder) to the GitHub release for the matching package
-  version. The repository also ships a Claude Code plugin manifest that bundles the four skills,
-  following the plugin format in the current Claude Code documentation (the build agent checks
-  the format with the `claude-code-guide` agent or the docs before writing it).
+  version.
 
 ## 4. Design
 
@@ -329,7 +327,7 @@ one ambiguous prompt, one messy Excel file), plus at least 4 per later phase for
 |---|---|---|
 | **S1** | Right after Phase 2, in its own PR (`skills-s1`) | `surveyor-survey`, `surveyor-interpret`, `surveyor-investigate` with Phase 1–2 playbooks; shared scripts; `surveyor diff`, `surveyor digest` and the report `rubric` field; `investigate` attributes on Phase 1–2 checks; sync script and tests; 12 scenarios passing the gates |
 | Phases 3–6 | Inside each phase PR | that phase's playbooks and `investigate` attributes; concept docs synced; task mapping and preparation recipes for new task types (forecasting, clustering, finetune, rag); 4+ new scenarios |
-| **Phase 7** | After Phase 6 | `surveyor-check-author`; description optimisation for all skills; full evaluation run and report `reviews/skills-eval-<date>.md`; plugin manifest and `.skill` archives in the release workflow; user guide `docs/using-with-agents.md` |
+| **Phase 7** | After Phase 6 | `surveyor-check-author`; description optimisation for all skills; full evaluation run and report `reviews/skills-eval-<date>.md`; `.skill` archives in the release workflow; user guide `docs/using-with-agents.md` |
 
 ## 5. Configuration
 
@@ -366,7 +364,7 @@ example sessions.
 
 - [ ] S1 delivered and its scenarios pass every gate in 4.6.
 - [ ] Each of Phases 3–6 adds its playbooks and scenarios.
-- [ ] Phase 7: all skills evaluated; release ships `.skill` archives and the plugin manifest.
+- [ ] Phase 7: all skills evaluated; release ships `.skill` archives.
 
 ## 11. Open questions
 
@@ -378,3 +376,4 @@ example sessions.
 - 1.0.0 (2026-12-12): chat tutor (superseded).
 - 2.0.0 (2026-12-13): replaced by the agent skill suite (proposal 0001).
 - 2.1.0 (2026-12-17): host neutrality (section 0); S1 scope extended (proposal 0003).
+- 3.0.0 (2026-12-17): plugin manifest removed from R-07.13 and the Phase 7 criteria (owner request).

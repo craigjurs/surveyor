@@ -1,9 +1,9 @@
 ---
 spec_id: SPEC-09
 title: Agent hosts and data connections
-version: 2.0.0
+version: 3.0.0
 status: Approved
-depends_on: [SPEC-00@^1.2, SPEC-01@^1.1, SPEC-02@^1, SPEC-07@^2.1]
+depends_on: [SPEC-00@^1.2, SPEC-01@^1.1, SPEC-02@^1, SPEC-07@^3]
 last_updated: 2026-12-17
 ---
 
@@ -205,11 +205,6 @@ different version without `--force`, and prints what it wrote.
 `surveyor/_hosts.toml` (starting values; **verify each under R-09.1 before release**):
 
 ```toml
-[claude-code]
-user = "~/.claude/skills"
-project = ".claude/skills"
-instruction_file = "CLAUDE.md"
-
 [codex]
 user = "~/.codex/skills"            # unverified at time of writing
 project = ".codex/skills"           # unverified at time of writing
@@ -346,7 +341,7 @@ src/surveyor/mcp/server.py               # C2 only
 skills/*/references/hosts/<host>.md
 deploy/agent_instructions.md             # generated
 docs/databricks.md
-docs/hosts/claude-code.md, codex.md, genie-code.md
+docs/hosts/codex.md, genie-code.md
 ```
 
 ## 5. Configuration
@@ -442,3 +437,5 @@ words, with one example session per host).
   Databricks App, HTTP MCP server and background jobs removed; MCP reduced to an optional stdio
   adapter; Python API parity, skill portability rules, skills installer, notebook use and
   report tables added.
+- 3.0.0 (2026-12-17): one host removed from the starting registry (owner request). `--dest` and
+  `skills instructions` cover any host that is not listed.
