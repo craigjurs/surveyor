@@ -22,10 +22,10 @@ can't judge.
 3. **Read one check page and one concept page**, for example
    [duplicates](../docs/concepts/duplicates.md). Would a colleague who isn't a statistician follow
    it? *Why:* plain language is a goal of the project, and no test measures it.
-4. **Look at the verdict on messy data.** A test dataset with 25% duplicate rows scores 0 on
-   duplicates and still gets GO, with 0.86 overall, because the other six checks are fine. Does that
-   feel right? *Why:* it's a judgement about what GO should mean, and that's yours to make.
-5. **Answer the questions at the end.** *Why:* four proposals wait for a yes or no.
+4. **Look at the verdicts in the dirty and clean table** under [Calibration](#calibration). Would you
+   have made the same call? *Why:* it's a judgement about what GO should mean, and that's yours to
+   make.
+5. **Answer the questions at the end.** *Why:* five proposals wait for a yes or no.
 
 On the pull request page, also check that the CI checks are green.
 
@@ -205,6 +205,8 @@ narrowly than written, because the literal version misfires: see ADR-0012 and AD
 
 - [0011](../specs/proposals/0011-reference-datasets.md): the spec text for the reference datasets. You
   asked for the data, so it's in already.
+- [0012](../specs/proposals/0012-one-very-low-check-blocks-go.md): one very low check keeps the verdict
+  from being GO. You agreed to the rule, and it's built in Phase 2.
 
 ## Known limitations and risks
 
@@ -230,9 +232,9 @@ narrowly than written, because the literal version misfires: see ADR-0012 and AD
    hours, and `movies` shows that the check is already hard on long tails. I'd fix that first.
 4. Proposal 0008: accept the laptop upload for milestone S1, and leave Unity Catalog until it is out
    of Beta? I recommend yes to both.
-5. Is it right that 25% duplicate rows can still end in GO? Phase 2 rewrites the scoring rules, so
-   that's the time to change it.
-
+5. Can 25% duplicate rows still end in GO? **Answered:** no. One check below 0.30 will cap the verdict
+   at CAUTION, from Phase 2 on. The text is in
+   [proposal 0012](../specs/proposals/0012-one-very-low-check-blocks-go.md).
 6. Proposal 0011: accept the spec text for the reference datasets? I recommend yes.
 
 ## Changes after review
