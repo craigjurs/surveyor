@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from functools import partial
 from typing import Any, ClassVar
 
 import numpy as np
@@ -16,7 +17,7 @@ from surveyor.core.registry import register_check
 from surveyor.core.schema import ColumnType
 from surveyor.core.scoring import ramp
 from surveyor.core.task import TaskType
-from surveyor.models.cv import MIN_ROWS, assign_folds, fit_predict, score, some_threads, why_not
+from surveyor.models.cv import MIN_ROWS, assign_folds, fit_predict, run_together, score, why_not
 from surveyor.models.prep import Floats, ModelData, model_data, rank_code
 
 SMALL_MODEL = {"max_depth": 3, "max_iter": 50}
@@ -68,8 +69,9 @@ class Leakage(Check):
         kind = "r2" if data.labels is None else "auc"
         leak_at, suspect_at = float(params[f"leak_{kind}"]), float(params[f"suspect_{kind}"])
         found: list[dict[str, Any]] = []
-        with some_threads():
-            alone = [_alone(data.columns([i]), fold, random_state) for i in tested]
+        alone = run_together(
+            [partial(_alone, data.columns([i]), fold, random_state) for i in tested]
+        )
         for i, value in zip(tested, alone, strict=True):
             name, flag = data.names[i], None
             if name in identifiers:

@@ -15,12 +15,13 @@ R-02.6 asks for folds that respect the task, and R-02.7 sets a time limit.
   scikit-learn's scorers reject such folds. Tests compare them with scikit-learn.
 - `target.learning_curve` reuses the folds and the full-size scores of `target.signal`. The result is
   the same when only one of the two runs.
-- Models use half of the processors. On an Apple M1, where half of the cores are slow, this made one
-  fit on 40,000 rows about twice as fast as using all. Predictions were identical with 1, 2, 4 and 8
-  threads.
+- Models are fitted several at a time, each on one thread, with as many at once as there are
+  processors. scikit-learn's default is one model on all threads, where the threads wait for each
+  other a lot. On an Apple M1, ten fits took 14.6 s the old way with 4 threads and 10.1 s this way.
+  The predictions were identical, bit for bit.
 - The thread limit comes from `threadpoolctl`. scikit-learn always installs it, so it isn't listed as a
   dependency of its own.
 
 ## Consequences
 
-On a server with many equal cores, half of them sit idle during these checks.
+While these checks run, they use every processor. The peak memory is one model for each processor.

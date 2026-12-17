@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import os
 import warnings
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Any
+from functools import partial
+from typing import Any, TypeVar
 
 import numpy as np
 from scipy.stats import rankdata
@@ -16,6 +19,8 @@ from threadpoolctl import threadpool_limits
 from surveyor.core import cache_keys
 from surveyor.core.context import SurveyContext
 from surveyor.models.prep import Floats, Ints, ModelData, model_data
+
+T = TypeVar("T")
 
 SIGNAL_MODEL = {"max_iter": 200, "learning_rate": 0.1, "early_stopping": False}
 MIN_ROWS = 30
@@ -42,13 +47,23 @@ class CVResult:
         ]
 
 
-def some_threads() -> Any:
-    """Use half the processors while models are fitted.
+def run_together(jobs: Sequence[Callable[[], T]]) -> list[T]:
+    """Run jobs that fit models, several at a time, and return their results in order.
 
-    scikit-learn uses all of them. That is slower on laptops, where half are slow or shared: the
-    fast ones wait for the rest. The results don't depend on this number.
+    Each model gets one thread, and there are as many models at once as processors. That is faster
+    than one model on all threads, where the threads spend much of their time waiting for each
+    other. The results are the same either way.
     """
-    return threadpool_limits(max(1, (os.cpu_count() or 2) // 2))
+    workers = min(len(jobs), os.cpu_count() or 1)
+    if workers < 2:
+        return [job() for job in jobs]
+    with ThreadPoolExecutor(workers, initializer=_one_thread) as pool:
+        return list(pool.map(lambda job: job(), jobs))
+
+
+def _one_thread() -> None:
+    # The limit belongs to the calling thread, so each worker sets its own. It ends with the worker.
+    threadpool_limits(1)
 
 
 def why_not(data: ModelData) -> str | None:
@@ -82,11 +97,14 @@ def cross_validate(
     shape = (len(data.y), data.n_classes) if data.labels is not None else (len(data.y),)
     predictions, baseline = np.zeros(shape), np.zeros(shape)
     result = CVResult(predictions, baseline, fold, [], random_state)
-    with some_threads():
-        for train, test in result.folds():
-            predictions[test] = fit_predict(data, train, test, random_state, params)
-            baseline[test] = _ignore_features(data, train)
-            result.fold_scores.append(score(data, test, predictions[test]))
+    folds = result.folds()
+    fitted = run_together(
+        [partial(fit_predict, data, train, test, random_state, params) for train, test in folds]
+    )
+    for (train, test), predicted in zip(folds, fitted, strict=True):
+        predictions[test] = predicted
+        baseline[test] = _ignore_features(data, train)
+        result.fold_scores.append(score(data, test, predicted))
     return result
 
 

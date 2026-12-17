@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import partial
+
 import numpy as np
 
 from surveyor.checks._common import sample_note
@@ -14,9 +16,9 @@ from surveyor.models.cv import (
     SIGNAL_MODEL,
     fit_predict,
     mean_and_std,
+    run_together,
     score,
     signal_cv,
-    some_threads,
     why_not,
 )
 from surveyor.models.prep import model_data
@@ -57,14 +59,21 @@ class LearningCurve(Check):
         cv = signal_cv(ctx)
         rng = ctx.rng_for(self.id)
         scores: dict[float, list[float]] = {f: [] for f in FRACTIONS}
-        with some_threads():
-            for (train, test), full in zip(cv.folds(), cv.fold_scores, strict=True):
-                order = rng.permutation(train)  # each smaller set is part of the next one
-                for fraction in FRACTIONS[:-1]:
-                    part = np.sort(order[: max(2, round(fraction * len(train)))])
-                    predicted = fit_predict(data, part, test, cv.random_state, SIGNAL_MODEL)
-                    scores[fraction].append(score(data, test, predicted))
-                scores[1.0].append(full)
+        jobs = []
+        for (train, test), full in zip(cv.folds(), cv.fold_scores, strict=True):
+            order = rng.permutation(train)  # each smaller set is part of the next one
+            for fraction in FRACTIONS[:-1]:
+                part = np.sort(order[: max(2, round(fraction * len(train)))])
+                jobs.append((fraction, part, test))
+            scores[1.0].append(full)
+        fitted = run_together(
+            [
+                partial(fit_predict, data, part, test, cv.random_state, SIGNAL_MODEL)
+                for _, part, test in jobs
+            ]
+        )
+        for (fraction, _, test), predicted in zip(jobs, fitted, strict=True):
+            scores[fraction].append(score(data, test, predicted))
         points = []
         for fraction, values in scores.items():
             mean, std = mean_and_std(values)
