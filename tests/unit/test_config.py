@@ -42,9 +42,9 @@ def test_precedence(tmp_path: Path) -> None:
     [
         ({"sead": 1}, "sead", "seed"),
         ({"privacy": {"min_label": 1}}, "min_label", "min_label_count"),
-        ({"enabled": ["meta.row_cuont"]}, "meta.row_cuont", "meta.row_count"),
-        ({"checks": {"meta.rows": {}}}, "meta.rows", "meta.row_count"),
-        ({"checks": {"meta.row_count": {"good_row": 1}}}, "good_row", "good_rows"),
+        ({"enabled": ["quality.sise"]}, "quality.sise", "quality.size"),
+        ({"checks": {"quality.duplicate": {}}}, "quality.duplicate", "quality.duplicates"),
+        ({"checks": {"quality.duplicates": {"good_rat": 1}}}, "good_rat", "good_rate"),
     ],
 )
 def test_unknown_keys_name_the_closest(
@@ -63,7 +63,7 @@ def test_unknown_keys_name_the_closest(
         {"seed": "many"},
         {"pass_at": 0.4},
         {"report": {"formats": ["pdf"]}},
-        {"checks": {"meta.row_count": {"good_rows": "many"}}},
+        {"checks": {"quality.duplicates": {"good_rate": "many"}}},
         "absent.toml",
     ],
 )
@@ -79,8 +79,10 @@ def test_bad_toml(tmp_path: Path) -> None:
 
 
 def test_per_check_settings_reach_the_check(small: pd.DataFrame) -> None:
-    report = survey(small, config={"checks": {"meta.row_count": {"good_rows": 4, "bad_rows": 1}}})
-    assert report.results[0].score == 1.0
+    half = pd.concat([small, small])
+    for settings, score in (({}, 0.0), ({"good_rate": 0.5, "bad_rate": 0.9}, 1.0)):
+        config = {"enabled": ["quality.duplicates"], "checks": {"quality.duplicates": settings}}
+        assert survey(half, config=config).results[0].score == score
 
 
 def test_digest_follows_the_effective_configuration() -> None:

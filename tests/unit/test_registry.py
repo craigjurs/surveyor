@@ -152,8 +152,8 @@ def test_plugins(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixtu
 
 @pytest.mark.req("R-00.10")
 def test_a_real_entry_point_loads(monkeypatch: pytest.MonkeyPatch) -> None:
-    point = EntryPoint("rows", "surveyor.checks._placeholder:RowCount", "surveyor.checks")
+    point = EntryPoint("rows", "surveyor.checks.quality.size:Size", "surveyor.checks")
     monkeypatch.setattr(registry_module, "entry_points", lambda group: [point])
     registry = Registry()
     load_plugins(registry)
-    assert "meta.row_count" in registry
+    assert "quality.size" in registry

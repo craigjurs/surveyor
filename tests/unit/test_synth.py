@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from surveyor.core.scoring import ramp
 from surveyor.testing import assert_detects, assert_monotone, assert_no_false_alarm, synth
 from tests.conftest import make_check
 
@@ -86,9 +87,6 @@ def test_with_duplicates(seed: int) -> None:
 
 
 LATER = [
-    "with_outliers",
-    "with_constant",
-    "with_mixed_types",
     "with_leakage",
     "with_imbalance",
     "with_label_noise",
@@ -123,7 +121,13 @@ def test_later_functions_say_when_they_arrive(name: str) -> None:
 def test_asserts() -> None:
     big, _ = synth.make_tabular(n=2000)
     ladder = [big.head(n) for n in (900, 700, 500, 300, 100)]
-    check = "meta.row_count"
+    check = "quality.rows"
+    make_check(
+        lambda self, ctx: self.result(
+            score=ramp(len(ctx.data), good=1000, bad=30), summary="", evidence={}
+        ),
+        id=check,
+    )
     assert_no_false_alarm(check, big)
     assert_detects(check, big, big.head(100))
     assert_monotone(check, ladder)
@@ -144,8 +148,26 @@ def test_asserts() -> None:
         assert_no_false_alarm("quality.fake", big)
 
 
-@pytest.mark.parametrize("seed", SEEDS)
-def test_placeholder_check(seed: int) -> None:
-    df, _ = synth.make_tabular(n=1000, seed=seed)
-    assert_no_false_alarm("meta.row_count", df, min_score=1.0)
-    assert_detects("meta.row_count", df, df.head(30), max_score=0.0)
+def test_with_outliers() -> None:
+    df = pd.DataFrame({"x": range(1000), "flat": 1.0, "c": "a"}).astype({"x": float})
+    out = synth.with_outliers(df, 0.12)
+    assert (out["x"] != df["x"]).sum() == (out["flat"] != 1.0).sum() == 120
+    far = (out["x"] - df["x"].median()).abs()[out["x"] != df["x"]]
+    assert far.min() >= 8 * 250 / 0.6745
+    assert out["c"].equals(df["c"])
+    pd.testing.assert_frame_equal(out, synth.with_outliers(df, 0.12))
+
+
+def test_with_constant() -> None:
+    df = pd.DataFrame({"x": range(250)})
+    assert synth.with_constant(df, n_cols=2).nunique().tolist() == [250, 1, 1]
+    quasi = synth.with_constant(df, quasi=True)["constant0"]
+    assert quasi.value_counts().tolist() == [248, 2]
+
+
+def test_with_mixed_types() -> None:
+    df = pd.DataFrame({"x": [1.5, None] * 50})
+    out = synth.with_mixed_types(df, "x", 0.3)["x"]
+    words = out.isin(["unknown", "not recorded", "see notes"])
+    assert words.sum() == 30
+    assert set(out[~words].dropna()) == {"1.5"}

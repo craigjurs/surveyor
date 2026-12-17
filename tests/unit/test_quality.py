@@ -1,0 +1,340 @@
+from __future__ import annotations
+
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import pytest
+from scipy import stats
+
+from surveyor import TaskSpec, survey
+from surveyor.checks.quality.missing import cramers_v, pairwise_correlation
+from surveyor.checks.quality.outliers import find_fences
+from surveyor.core.check import CheckResult
+from surveyor.core.registry import get_registry
+from surveyor.testing import assert_detects, assert_monotone, assert_no_false_alarm, synth
+
+CHECKS = [
+    "quality.cardinality",
+    "quality.constant",
+    "quality.duplicates",
+    "quality.missing",
+    "quality.outliers",
+    "quality.size",
+    "quality.types",
+]
+
+
+def clean(seed: int = 0, **options: Any) -> pd.DataFrame:
+    return synth.make_tabular(seed=seed, **options)[0]
+
+
+def run(check: str, df: pd.DataFrame, **options: Any) -> CheckResult:
+    config = {"enabled": [check], **options.pop("config", {})}
+    [result] = survey(df, config=config, **options).results
+    assert result.error is None, result.error
+    return result
+
+
+@pytest.mark.req("R-01.7", "R-01.8")
+def test_registered_checks() -> None:
+    assert [c.id for c in get_registry()] == CHECKS
+    assert {(c.version, c.category, c.blocking) for c in get_registry()} == {
+        ("1.0.0", "quality", False),
+        ("1.0.0", "quality", True),
+    }
+    assert [c.id for c in get_registry() if c.blocking] == ["quality.size"]
+
+
+@pytest.mark.req("R-01.10")
+@pytest.mark.parametrize("seed", range(5))
+@pytest.mark.parametrize("check", CHECKS)
+def test_no_false_alarm(check: str, seed: int) -> None:
+    assert_no_false_alarm(check, clean(seed))
+
+
+def many_levels() -> pd.DataFrame:
+    shares = 1 / np.arange(1, 501) ** 1.5
+    rng = np.random.default_rng(0)
+    levels = rng.choice(500, size=1000, p=shares / shares.sum())
+    return clean().assign(shop=[f"shop {i}" for i in levels])
+
+
+def untidy() -> pd.DataFrame:
+    df = synth.with_mixed_types(clean(), "x0", 0.3)
+    df["x1"] = df["x1"].map(str)
+    df["c0"] = df["c0"].where(df.index % 2 == 0, df["c0"].str.upper() + " ")
+    return df
+
+
+FLAWS = {
+    "quality.missing": lambda: synth.with_missing(clean(), 0.4),
+    "quality.duplicates": lambda: synth.with_duplicates(clean(), 0.25),
+    "quality.outliers": lambda: synth.with_outliers(clean(), 0.12),
+    "quality.constant": lambda: synth.with_constant(clean(n_numeric=4), n_cols=3),
+    "quality.cardinality": lambda: many_levels()[["x0", "shop"]],
+    "quality.types": untidy,
+    "quality.size": lambda: clean(n=20),
+}
+
+
+@pytest.mark.req("R-01.10")
+@pytest.mark.parametrize("check", CHECKS)
+def test_planted_flaws_are_found(check: str) -> None:
+    assert_detects(check, clean(), FLAWS[check]())
+
+
+@pytest.mark.req("R-01.7")
+@pytest.mark.parametrize(
+    ("check", "flaw", "rates"),
+    [
+        ("quality.missing", synth.with_missing, [0, 0.1, 0.2, 0.3, 0.4, 0.5]),
+        ("quality.duplicates", synth.with_duplicates, [0, 0.05, 0.1, 0.15, 0.2, 0.3]),
+        ("quality.outliers", synth.with_outliers, [0, 0.03, 0.06, 0.09, 0.12, 0.15]),
+    ],
+)
+def test_ladders(check: str, flaw: Any, rates: list[float]) -> None:
+    assert_monotone(check, [flaw(clean(), rate) for rate in rates])
+
+
+# ---------------------------------------------------------------- missing
+
+
+@pytest.mark.req("R-01.7")
+def test_missing_metrics_and_score() -> None:
+    df = pd.DataFrame({"a": [1.5, None, None, None], "b": [2.5, 3.5, 4.5, None], "gone": None})
+    df["key"] = "same"
+    result = run("quality.missing", df)
+    # "gone" is empty and "key" is constant, so neither is a feature. "a" holds one value.
+    assert result.evidence["cell_rate"] == 0.25
+    assert result.evidence["columns"] == [{"name": "b", "missing_rate": 0.25}]
+
+    df = pd.DataFrame({"a": [1.0, 2.0, 5.0, 7.0] + [None] * 6, "b": np.arange(10) / 3})
+    result = run("quality.missing", df)
+    assert (result.evidence["cell_rate"], result.evidence["row_rate"]) == (0.3, 0.6)
+    assert result.evidence["frac_cols_over_50"] == 0.5
+    assert result.score == 0.0
+    assert "a" in result.recommendations[0]
+    lenient = run(
+        "quality.missing", df, config={"checks": {"quality.missing": {"col_drop_threshold": 0.7}}}
+    )
+    assert lenient.score == pytest.approx(0.4)
+
+
+@pytest.mark.req("R-01.10")
+def test_informative_missingness_names_the_driver() -> None:
+    df = synth.with_missing(clean(), 0.2, cols=["x1"], pattern="mar", driver="x0")
+    [pair, *_] = run("quality.missing", df).evidence["informative_pairs"]
+    assert (pair["column"], pair["related_to"], pair["measure"]) == ("x1", "x0", "point_biserial")
+
+    df = clean()
+    df["x1"] = df["x1"].mask(df["c0"] == df["c0"].iloc[0])
+    result = run("quality.missing", df)
+    assert result.evidence["informative_pairs"][0]["related_to"] == "c0"
+    assert result.evidence["informative_pairs"][0]["measure"] == "cramers_v"
+    assert any("missing indicator" in text for text in result.recommendations)
+    assert (
+        run("quality.missing", synth.with_missing(clean(), 0.2)).evidence["informative_pairs"] == []
+    )
+
+
+def test_pairwise_correlation_matches_scipy() -> None:
+    rng = np.random.default_rng(1)
+    flags = (rng.random((300, 2)) < 0.3).astype(float)
+    values = rng.normal(size=(300, 3)) * [1, 1e200, 1e-9] + flags[:, :1] * [1, 1e200, 0]
+    values[rng.random(values.shape) < 0.2] = np.nan
+    found = pairwise_correlation(flags, values)
+    for i in range(2):
+        for j in range(3):
+            keep = ~np.isnan(values[:, j])
+            scale = np.abs(values[keep, j]).max()
+            expected = stats.pointbiserialr(flags[keep, i], values[keep, j] / scale)[0]
+            assert found[i, j] == pytest.approx(expected, abs=1e-9)
+    assert pairwise_correlation(np.ones((5, 1)), np.ones((5, 1))).tolist() == [[0.0]]
+
+
+def test_cramers_v_matches_the_published_formula() -> None:
+    rng = np.random.default_rng(2)
+    codes = rng.integers(0, 4, size=500)
+    flag = (rng.random(500) < 0.1 + 0.2 * codes).astype(np.intp)
+    table = pd.crosstab(flag, codes)
+    chi2 = stats.chi2_contingency(table, correction=False)[0]
+    n, (r, k) = 500, table.shape
+    phi2 = max(0, chi2 / n - (k - 1) * (r - 1) / (n - 1))
+    expected = np.sqrt(phi2 / min(k - (k - 1) ** 2 / (n - 1) - 1, r - (r - 1) ** 2 / (n - 1) - 1))
+    assert cramers_v(flag, codes, 4) == pytest.approx(expected)
+    assert cramers_v(codes % 2, codes % 2, 2) == pytest.approx(1.0)
+    assert cramers_v(flag, np.full(500, -1), 0) == cramers_v(flag, np.zeros(500, np.intp), 1) == 0
+
+
+# ---------------------------------------------------------------- duplicates
+
+
+@pytest.mark.req("R-01.10")
+def test_copies_that_differ_by_an_id() -> None:
+    df = clean().assign(id=range(1000))
+    result = run("quality.duplicates", synth.with_duplicates(df, 0.15, ignore_cols=["id"]))
+    assert result.evidence["exact_rate"] == 0.0
+    assert result.evidence["hidden_rate"] == pytest.approx(0.15)
+    assert any("ID or time" in text for text in result.recommendations)
+
+
+def test_duplicate_groups_and_the_time_column() -> None:
+    df = pd.DataFrame({"a": [1, 1, 1, 2, 2, 3], "b": [None] * 6, "t": range(6)})
+    result = run("quality.duplicates", df, task=TaskSpec(time="t"))
+    assert result.evidence["n_exact"] == 0
+    assert result.evidence["n_hidden"] == 3
+    assert (result.evidence["n_duplicate_groups"], result.evidence["largest_group"]) == (2, 3)
+    lists = pd.DataFrame({"a": [[1], [1], [2]]})
+    assert run("quality.duplicates", lists).evidence["n_exact"] == 1
+
+
+# ---------------------------------------------------------------- outliers
+
+
+@pytest.mark.req("R-01.7")
+def test_outlier_rules() -> None:
+    values = np.array([1.0, 2, 3, 4, 5, 100])
+    found = find_fences(values)
+    assert found.method == "modified_z"
+    assert found.rate == pytest.approx(1 / 6)
+    assert found.upper == pytest.approx(3.5 + 3.5 * 1.5 / 0.6745)
+
+    # More than half the values are 0, so the MAD is 0 but the quartiles differ.
+    iqr = find_fences(np.array([0.0] * 60 + [1.0] * 38 + [50.0, -50.0]))
+    assert (iqr.method, iqr.lower, iqr.upper, iqr.rate) == ("iqr", -3.0, 4.0, 0.02)
+
+    rare = find_fences(np.array([0.0] * 995 + [7.0] * 5))
+    assert (rare.method, rare.rate) == ("not_median", 0.005)
+    common = find_fences(np.array([0.0] * 800 + [7.0] * 200))
+    assert (common.method, common.rate) == ("none", 0.0)
+    assert find_fences(np.array([1.0, 2, 3, 4, np.inf])).rate == 0.2
+
+
+def test_outliers_edges() -> None:
+    assert run("quality.outliers", pd.DataFrame({"c": list("ab") * 20})).skipped_reason
+    few = run("quality.outliers", pd.DataFrame({"n": [1, 2, 3] * 20}))
+    assert few.skipped_reason == "needs a continuous numeric column"
+    wild = clean(n=100)
+    wild.loc[0, "x0"], wild.loc[1, "x0"] = np.inf, 1e300
+    result = run("quality.outliers", wild)
+    assert result.evidence["columns"][0]["rate"] == 0.02
+    assert 0 <= result.evidence["iforest_flag_rate"] <= 1
+
+
+def test_a_sample_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("surveyor.checks.quality.outliers.SAMPLE_ROWS", 100)
+    evidence = run("quality.outliers", clean()).evidence
+    assert (evidence["sampled"], evidence["sample_rows"]) == (True, 100)
+    assert evidence["total_rows"] == 1000
+    gaps = synth.with_missing(clean(), 0.1)
+    assert run("quality.missing", gaps, config={"max_rows": 50}).evidence["sample_rows"] == 50
+
+
+# ---------------------------------------------------------------- constant, cardinality
+
+
+@pytest.mark.req("R-01.7")
+def test_constant_columns() -> None:
+    df = synth.with_constant(clean(), n_cols=1, quasi=True)
+    df["mostly_missing"] = [1.5, 2.5, *[None] * 998]
+    df["empty"] = None
+    result = run("quality.constant", df)
+    assert result.evidence["columns"] == [
+        {"name": "constant0", "top_share": 0.99},
+        {"name": "mostly_missing", "top_share": 0.998},
+        {"name": "empty", "top_share": 1.0},
+    ]
+    assert result.score == pytest.approx(1 - 3 / 11 / 0.3)
+
+
+@pytest.mark.req("R-01.7")
+def test_cardinality_flags_high_and_rare() -> None:
+    result = run("quality.cardinality", many_levels())
+    shop = next(c for c in result.evidence["columns"] if c["name"] == "shop")
+    assert shop["high_cardinality"]
+    assert shop["rare_share"] > 0.15
+    assert len(result.recommendations) == 2
+    assert run("quality.cardinality", clean(n_categorical=0)).skipped_reason
+
+
+@pytest.mark.req("R-00.23")
+def test_rare_labels_are_masked() -> None:
+    cities = ["Oslo"] * 500 + ["Rome"] * 488 + ["rome "] * 8 + ["Hamlet"] * 2 + ["hamlet"] * 2
+    df = pd.DataFrame({"city": cities, "x": np.arange(1000) / 7})
+    top = run("quality.cardinality", df).evidence["columns"][0]["top_levels"]
+    assert top == {"Oslo": 500, "Rome": 488, "rome ": 8, "<rare>": 4}
+    [column] = run("quality.types", df).evidence["columns"]
+    assert column["spellings"] == [{"Rome": 488, "rome ": 8}, {"<rare>": 4}]
+
+
+# ---------------------------------------------------------------- types, size
+
+
+@pytest.mark.req("R-01.7")
+def test_type_flags() -> None:
+    df = untidy()
+    df["price"] = [f"{1 + i % 9},{100 + i % 800}" for i in range(1000)]
+    df["stars"] = [1, 2, 3, 4] * 250
+    df["zip"] = [f"0{2134 + i % 40}" for i in range(1000)]
+    result = run("quality.types", df)
+    flags = {c["name"]: c["flags"] for c in result.evidence["columns"]}
+    assert flags == {
+        "x0": ["mixed_types"],
+        "x1": ["numbers_stored_as_text"],
+        "c0": ["inconsistent_spelling"],
+        "price": ["numbers_stored_as_text"],
+        "stars": ["low_cardinality_integer"],
+    }
+    assert result.evidence["frac_flagged"] == pytest.approx(4 / 11, abs=1e-6)
+    assert len(result.recommendations) == 4
+
+
+@pytest.mark.req("R-01.7")
+@pytest.mark.parametrize(
+    ("n", "severity", "verdict"), [(20, "fail", "NO-GO"), (29, "fail", "NO-GO"), (30, "warn", None)]
+)
+def test_size_blocks_only_below_30_rows(n: int, severity: str, verdict: str | None) -> None:
+    report = survey(clean(n=n))
+    result = next(r for r in report.results if r.check_id == "quality.size")
+    assert result.severity.value == severity
+    assert (report.overall.blocking_failures == ["quality.size"]) is (severity == "fail")
+    if verdict:
+        assert report.overall.verdict.value == verdict
+
+
+@pytest.mark.req("R-01.7")
+def test_size_score() -> None:
+    result = run("quality.size", clean(n=525, n_numeric=24, n_categorical=0))
+    assert result.evidence["rows_per_feature"] == 21.0
+    assert result.score == pytest.approx(0.25 + 0.5 * np.log10(21 / 5))
+
+
+# ---------------------------------------------------------------- whole reports
+
+
+def test_checks_survive_odd_frames() -> None:
+    frames = [
+        pd.DataFrame(),
+        pd.DataFrame({"a": []}),
+        pd.DataFrame({"a": [1.5]}),
+        pd.DataFrame({"a": [None, None]}),
+        pd.DataFrame({"id": range(60)}),
+        pd.DataFrame({"a": [np.inf, -np.inf, np.nan, 1.5] * 10}),
+        pd.DataFrame({"a": pd.to_timedelta(range(40), unit="s"), "b": [{1}, {2}] * 20}),
+        pd.DataFrame({"a": pd.array([1, None, 3] * 10, dtype="Int64"), "b": [1, "x", 2.5] * 10}),
+        pd.DataFrame({"a": pd.Categorical(["x", "y"] * 20, categories=list("xyz"))}),
+        pd.DataFrame({"a": np.arange(40) / 3}, index=[0] * 40),
+        pd.DataFrame({"a": [10**30, 5, 7] * 20}),
+    ]
+    for df in frames:
+        for schema in (None, dict.fromkeys(df.columns, "numeric_continuous")):
+            report = survey(df, schema=schema)
+            assert {r.check_id: r.error for r in report.results if r.error} == {}, df
+
+
+def test_rows_labels_do_not_change_the_result() -> None:
+    df = synth.with_missing(clean(), 0.1)
+    relabelled = df.set_index(pd.Index([7] * len(df)))
+    one, two = survey(df), survey(relabelled)
+    assert [r.evidence for r in one.results] == [r.evidence for r in two.results]

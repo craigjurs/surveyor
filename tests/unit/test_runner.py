@@ -60,7 +60,9 @@ def test_skipped_checks_say_why(small: pd.DataFrame) -> None:
 def test_enabled_and_disabled(small: pd.DataFrame) -> None:
     make_check()
     assert list(by_id(survey(small, config={"enabled": ["quality.fake"]}))) == ["quality.fake"]
-    assert list(by_id(survey(small, config={"disabled": ["quality.fake"]}))) == ["meta.row_count"]
+    rest = by_id(survey(small, config={"disabled": ["quality.fake"]}))
+    assert "quality.size" in rest
+    assert "quality.fake" not in rest
 
 
 @pytest.mark.req("R-00.13", "R-00.19")
@@ -156,7 +158,7 @@ def test_a_blocking_check_may_return_a_result_that_does_not_block(small: pd.Data
         return self.result(score=0.0, summary="", evidence={}, blocking=False)
 
     make_check(run, blocking=True)
-    assert survey(small).overall.blocking_failures == []
+    assert survey(small, config={"enabled": ["quality.fake"]}).overall.blocking_failures == []
 
 
 @pytest.mark.req("R-00.14")
@@ -171,10 +173,11 @@ def test_callbacks_fire_in_run_order(small: pd.DataFrame) -> None:
     events: list[str] = []
     survey(
         small,
+        config={"enabled": ["quality.size", "target.a", "ts.a"]},
         on_check_start=lambda check_id: events.append(f"start {check_id}"),
         on_check_end=lambda result: events.append(f"end {result.check_id}"),
     )
-    ids = ["meta.row_count", "target.a", "ts.a"]
+    ids = ["quality.size", "target.a", "ts.a"]
     assert events == [f"{edge} {i}" for i in ids for edge in ("start", "end")]
 
 

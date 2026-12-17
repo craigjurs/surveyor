@@ -167,7 +167,8 @@ def test_no_cell_value_reaches_the_report(rows: list[tuple[str, str]]) -> None:
             )
 
         make_check(run, id=quoted)
-    report = survey(df)
+    # A short sample can look categorical, and SPEC-00 lets common category labels through.
+    report = survey(df, schema={"note": "text", "customer_id": "identifier"})
     for text in (dumps(report), render(report)):
         assert "cell~" not in text
 
@@ -187,7 +188,7 @@ def test_html_content(small: pd.DataFrame) -> None:
     report = survey(small)
     html = render(report)
     assert "&lt;b&gt;bad&lt;/b&gt;" in html
-    assert html.index("1 blocking failure<") < html.index("Overall score")
+    assert html.index("2 blocking failures<") < html.index("Overall score")
     for text in ("NO-GO", "Do this.", "needs a time column", "ZeroDivisionError", "Growth"):
         assert text in html
     assert report.dataset.fingerprint in html

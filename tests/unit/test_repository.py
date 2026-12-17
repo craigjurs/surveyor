@@ -53,7 +53,7 @@ def test_core_dependencies() -> None:
         "scipy>=1.11",
         "scikit-learn>=1.3",
         "pydantic>=2.5",
-        "typer>=0.9",
+        "typer>=0.20",
         "jinja2>=3.1",
         'tomli>=2.0; python_version<"3.11"',
     }
@@ -65,7 +65,8 @@ def test_core_dependencies() -> None:
 def test_import_needs_no_extra() -> None:
     code = (
         "import sys\n"
-        "for m in ('matplotlib', 'pyarrow', 'statsmodels', 'streamlit'): sys.modules[m] = None\n"
+        "for m in ('matplotlib', 'pyarrow', 'openpyxl', 'statsmodels', 'streamlit'):\n"
+        "    sys.modules[m] = None\n"
         "import pandas as pd, surveyor, surveyor.testing.synth, surveyor.cli.main\n"
         "surveyor.survey(pd.DataFrame({'a': [1]})).to_html('r.html')\n"
     )

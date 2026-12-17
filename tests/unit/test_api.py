@@ -50,11 +50,11 @@ def test_bad_tasks(small: pd.DataFrame, kwargs: dict[str, object], code: str) ->
     ("name", "content", "code"),
     [
         ("gone.csv", None, "INPUT_NOT_FOUND"),
-        ("data.parquet", b"x", "UNSUPPORTED_FORMAT"),
+        ("data.xls", b"x", "UNSUPPORTED_FORMAT"),
         ("data", b"x", "UNSUPPORTED_FORMAT"),
         ("empty.csv", b"", "INPUT_UNREADABLE"),
         ("ragged.csv", b"a,b\n1,2\nsecret,2,3,4\n", "INPUT_UNREADABLE"),
-        ("binary.csv", b"a\n\xff\xfe\n", "INPUT_UNREADABLE"),
+        ("binary.csv", b"a\n\x00\x01\n", "INPUT_UNREADABLE"),
     ],
 )
 def test_bad_files(tmp_path: Path, name: str, content: bytes | None, code: str) -> None:
@@ -81,7 +81,7 @@ def test_bad_files(tmp_path: Path, name: str, content: bytes | None, code: str) 
 def test_odd_frames_still_give_a_report(df: pd.DataFrame) -> None:
     report = survey(df)
     assert report.dataset.n_columns == df.shape[1]
-    assert report.results[0].error is None
+    assert [r.check_id for r in report.results if r.error] == []
 
 
 def test_fingerprint_tracks_content_names_and_types() -> None:
