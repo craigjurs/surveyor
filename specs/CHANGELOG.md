@@ -1,0 +1,74 @@
+# Spec changelog
+
+All changes to the Surveyor specifications. Versions follow the rules in `specs/README.md`.
+
+## specs-v1.3.0 (2026-12-17)
+
+Proposal 0003 accepted: host-neutral agent architecture. Proposal 0002 superseded.
+
+- SPEC-09 2.0.0: rewritten. The package (CLI and equal Python API) is the only tool surface;
+  skills are host-neutral and installed with `surveyor skills install --host ...`; notebook use
+  with Genie Code; Unity Catalog loader kept; report tables added (`--write-to`). Databricks App,
+  HTTP MCP server and background jobs removed. MCP is an optional stdio adapter (C2).
+- SPEC-07 2.1.0: skills follow the portability rules; S1 also delivers Python API parity, the
+  installer and the host registry.
+- SPEC-00 1.2.1: `mcp` extra moved to C2.
+- SPEC-INDEX 1.3.0.
+
+## specs-v1.2.0 (2026-12-17)
+
+Proposal 0002 accepted: MCP server and Unity Catalog data access.
+
+- SPEC-09 1.0.0 (new): data references (`uc://catalog.schema.table`, Spark DataFrames), Unity
+  Catalog loader with deterministic hash sampling, MCP server (`surveyor mcp serve`, 12 tools,
+  background scans), Databricks Apps deployment kit, generated agent instructions. Built as
+  milestone C1 after S1.
+- SPEC-00 1.2.0: extras `databricks` and `mcp`; `SurveyContext.total_rows` and
+  `sample_fraction`; new error codes.
+- SPEC-INDEX 1.2.0: three front doors; SPEC-09 and milestone C1 added.
+- Build agent prompt: milestone C1 added.
+
+Nothing in Phase 0 or 1 changes.
+
+## specs-v1.1.0 (2026-12-13)
+
+Proposal 0001 accepted: hybrid architecture (measurement package plus agent skill suite).
+
+- SPEC-INDEX 1.1.0: two layers and the number rule; spec list and build order updated.
+- SPEC-00 1.1.0: agent interface (R-00.32 to R-00.38): `--json` on every command, error JSON,
+  `tasks`, `schema` and `version` commands, `investigate` attribute on checks. `chat` extra
+  removed.
+- SPEC-01 1.1.0: `surveyor profile` command with target, time, group and text candidates
+  (R-01.11, R-01.12).
+- SPEC-07 2.0.0: chat tutor replaced by the agent skill suite (`surveyor-survey`,
+  `surveyor-interpret`, `surveyor-investigate`, `surveyor-check-author`), plus `surveyor diff`,
+  `surveyor digest` and the report `rubric` field. File renamed `07-tutor.md` → `07-skills.md`.
+- SPEC-08 1.1.0: phase optional; tutor panel replaced by a digest panel.
+- Build agent prompt: skill milestone S1 after Phase 2; skill content added in Phases 3–6.
+
+If Phase 0 or 1 is already in progress when this lands, the agent adds the new SPEC-00 and
+SPEC-01 requirements in the current phase branch (they are additive).
+
+## specs-v1.0.0 (2026-12-12)
+
+Initial seed specifications:
+
+- SPEC-INDEX 1.0.0: index, format, versioning and amendment process
+- SPEC-00 1.0.0: foundation
+- SPEC-01 1.0.0: profile and basic quality
+- SPEC-02 1.0.0: tasks, scoring rubric, supervised checks
+- SPEC-03 1.0.0: coverage
+- SPEC-04 1.0.0: information
+- SPEC-05 1.0.0: unsupervised and time series
+- SPEC-06 1.0.0: GenAI datasets
+- SPEC-07 1.0.0: tutor
+- SPEC-08 1.0.0: app
+- SPEC-CAL 1.0.0: calibration
+
+Known planned in-spec evolutions (already described in the specs, not amendments):
+
+- Report schema 1.0 → 1.1 (SPEC-01), 1.2 (SPEC-05), 1.3 (SPEC-06): additive fields.
+- Rubric 1.0.0 → 1.1.0 (SPEC-04 conditioning weights).
+- `target.leakage`, `target.signal`, `target.learning_curve` 1.0.0 → 1.1.0 (SPEC-05 R-05.20).
+- `SurveyContext` gains `ctx.sample(..., stratify=)` (SPEC-02), `text_corpus` (SPEC-06);
+  `Check` gains optional `sensitive_evidence_keys` (SPEC-07).
