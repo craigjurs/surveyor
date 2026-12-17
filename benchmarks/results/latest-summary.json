@@ -1,0 +1,26 @@
+{
+  "git_sha": "8ddadec",
+  "surveyor_version": "0.0.1",
+  "rubric_version": "0.1.0",
+  "results": {
+    "iris": {
+      "overall": 0.12371134020618557,
+      "verdict": "NO-GO",
+      "categories": {
+        "quality": 0.12371134020618557,
+        "target": null,
+        "coverage": null,
+        "information": null,
+        "temporal": null,
+        "text": null,
+        "other": null
+      },
+      "checks": {
+        "meta.row_count": 0.12371134020618557
+      }
+    }
+  },
+  "tests": {
+    "iris:no_errors": "pass"
+  }
+}
