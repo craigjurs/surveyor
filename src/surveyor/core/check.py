@@ -107,7 +107,7 @@ class Check(ABC):
     blocking: ClassVar[bool] = False
     investigate: ClassVar[tuple[str, ...]] = ()
     config_defaults: ClassVar[Mapping[str, JSONValue]] = {}
-    """Keys allowed under ``[checks."<id>"]`` with their defaults (proposal 0004)."""
+    """Keys allowed under ``[checks."<id>"]`` with their defaults."""
 
     # Severity bands. The runner sets them from the configuration before it calls run().
     _pass_at: float = 0.80

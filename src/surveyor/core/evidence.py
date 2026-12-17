@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Hashable, Mapping
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
@@ -75,7 +75,7 @@ def _clean(value: Any, where: str, problems: list[str]) -> JSONValue:
     raise TypeError(f"evidence cannot hold a value of type {type(value).__name__}")
 
 
-def mask_rare_labels(counts: Mapping[Hashable, int], min_count: int) -> dict[str, int]:
+def mask_rare_labels(counts: Mapping[Any, int], min_count: int) -> dict[str, int]:
     """Counts per category label, with labels seen in fewer than ``min_count`` rows merged into
     ``"<rare>"``. Every check that shows category labels must use this."""
     out: dict[str, int] = {}

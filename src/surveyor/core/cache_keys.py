@@ -7,3 +7,6 @@ from __future__ import annotations
 
 SAMPLE = "sample"
 """Prefix for row positions drawn by ``SurveyContext.sample``: ``sample:<max_rows>:<key>``."""
+
+NUMERIC = "numeric"
+"""Prefix for one column as float64, from ``surveyor.checks._values``: ``numeric:<column>``."""

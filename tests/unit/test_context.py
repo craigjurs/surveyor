@@ -8,6 +8,7 @@ from surveyor.config import SurveyConfig
 from surveyor.core.context import SharedCache, SurveyContext
 from surveyor.core.rng import child_generator, make_rng_for
 from surveyor.core.task import TaskSpec
+from surveyor.profile import infer_schema
 
 
 def context(df: pd.DataFrame, task: TaskSpec | None = None, seed: int = 0) -> SurveyContext:
@@ -15,14 +16,14 @@ def context(df: pd.DataFrame, task: TaskSpec | None = None, seed: int = 0) -> Su
         data=df,
         task=task or TaskSpec(),
         config=SurveyConfig(),
-        schema={},
+        schema=infer_schema(df),
         rng_for=make_rng_for(seed),
     )
 
 
 @pytest.mark.req("R-00.12")
 def test_requirements(small: pd.DataFrame) -> None:
-    df = small.assign(flag=True, when=pd.Timestamp("2026-01-01"))
+    df = small.assign(flag=[True, False] * 2, when=pd.Timestamp("2026-01-01"))
     ctx = context(df, TaskSpec(target="c", text=["c"]))
     met = ["numeric>=2", "categorical>=2", "rows>=4", "target", "text"]
     assert [r for r in met if not ctx.meets(r)] == []

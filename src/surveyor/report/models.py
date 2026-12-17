@@ -18,7 +18,7 @@ from surveyor.core.check import CheckResult
 from surveyor.core.scoring import CategoryScore, OverallScore
 from surveyor.core.task import TaskSpec
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 SCHEMA_DIR = Path(__file__).parent / "schema"
 
 
@@ -27,6 +27,12 @@ class ColumnInfo(BaseModel):
     dtype: str
     inferred: str | None = None
     missing_rate: float = Field(ge=0.0, le=1.0)
+    # Added in 1.1. The defaults let this version read 1.0 reports.
+    n_missing: int | None = Field(default=None, ge=0)
+    n_unique: int | None = Field(default=None, ge=0)
+    unique_ratio: float | None = Field(default=None, ge=0.0, le=1.0)
+    overridden: bool = False
+    notes: list[str] = []
 
 
 class DatasetInfo(BaseModel):
@@ -35,6 +41,8 @@ class DatasetInfo(BaseModel):
     columns: list[ColumnInfo]
     fingerprint: str
     source: str | None = None
+    warnings: list[str] = []
+    schema_overrides: dict[str, str] = {}
 
 
 class Report(BaseModel):
