@@ -5,7 +5,7 @@ logs) goes to stderr. ``SurveyorGroup.main`` turns every failure into the right 
 ``--json``, into an error document. That includes usage errors raised before any command runs.
 """
 
-# typer 0.9 needs real annotations (no "from __future__ import annotations") and Optional[...].
+from __future__ import annotations
 
 import json
 import logging
@@ -13,7 +13,7 @@ import sys
 import traceback
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Annotated, Any, Optional
+from typing import Annotated, Any
 
 import typer
 from typer.core import TyperGroup
@@ -22,7 +22,9 @@ from surveyor.api import run_survey
 from surveyor.config import load_config
 from surveyor.core.check import CheckResult
 from surveyor.core.errors import ErrorCode, InputError, SurveyorError, error_document
+from surveyor.core.scoring import Verdict
 from surveyor.describe import CheckInfo, explain_check, list_checks, list_tasks, version_info
+from surveyor.profile import DataProfile, profile_data
 from surveyor.report.json_io import dumps
 from surveyor.report.models import SCHEMA_VERSION, Report, report_schema
 
@@ -97,15 +99,18 @@ def _root(verbose: VerboseOption = 0) -> None:
 
 @app.command()
 def scan(
-    path: Annotated[Path, typer.Argument(help="The CSV file to survey.")],
-    out: Annotated[Optional[Path], typer.Option(help="Folder for the report files.")] = None,
+    path: Annotated[
+        Path,
+        typer.Argument(help="The data file: CSV, TSV, text, Parquet, Excel, JSON or JSON Lines."),
+    ],
+    out: Annotated[Path | None, typer.Option(help="Folder for the report files.")] = None,
     format_: Annotated[
-        Optional[str], typer.Option("--format", help="Report files to write: json, html or both.")
+        str | None, typer.Option("--format", help="Report files to write: json, html or both.")
     ] = None,
-    config: Annotated[Optional[Path], typer.Option(help="A TOML configuration file.")] = None,
-    seed: Annotated[Optional[int], typer.Option(min=0, help="Random seed.")] = None,
+    config: Annotated[Path | None, typer.Option(help="A TOML configuration file.")] = None,
+    seed: Annotated[int | None, typer.Option(min=0, help="Random seed.")] = None,
     fail_under: Annotated[
-        Optional[float],
+        float | None,
         typer.Option(min=0.0, max=1.0, help="Exit with 1 if the overall score is below this."),
     ] = None,
     quiet: Annotated[bool, typer.Option("--quiet", "-q", help="Do not show progress.")] = False,
@@ -146,9 +151,29 @@ def scan(
         typer.echo(dumps(report), nl=False)
     else:
         _print_summary(report, files)
-    score = report.overall.score
-    if fail_under is not None and (score is None or score < fail_under):
+    overall = report.overall
+    if fail_under is not None and (
+        overall.score is None or overall.score < fail_under or overall.verdict is Verdict.INCOMPLETE
+    ):
         raise typer.Exit(EXIT_BELOW_THRESHOLD)
+
+
+@app.command()
+def profile(
+    path: Annotated[Path, typer.Argument(help="The data file.")],
+    schema_override: Annotated[
+        list[str] | None,
+        typer.Option(help="Set a column's type, as COLUMN=TYPE. Repeat for more columns."),
+    ] = None,
+    config: Annotated[Path | None, typer.Option(help="A TOML configuration file.")] = None,
+    as_json: JsonOption = False,
+) -> None:
+    """Show each column's type and likely role, without running any check."""
+    found = profile_data(path, schema=_parse_overrides(schema_override or []), config=config)
+    if as_json:
+        _print_json(found.model_dump(mode="json"))
+    else:
+        _print_profile(found)
 
 
 @checks_app.command("list")
@@ -160,14 +185,12 @@ def checks_list(as_json: JsonOption = False) -> None:
         return
     rows = [["ID", "VERSION", "CATEGORY", "APPLIES TO"]]
     rows += [[c.id, c.version, c.category, ", ".join(c.applies_to)] for c in found.checks]
-    widths = [max(len(row[i]) for row in rows) for i in range(4)]
-    for row in rows:
-        typer.echo("  ".join(cell.ljust(w) for cell, w in zip(row, widths, strict=True)).rstrip())
+    _print_table(rows)
 
 
 @app.command()
 def explain(
-    check_id: Annotated[str, typer.Argument(help="A check ID, such as meta.row_count.")],
+    check_id: Annotated[str, typer.Argument(help="A check ID, such as quality.missing.")],
     as_json: JsonOption = False,
 ) -> None:
     """Explain one check in plain language."""
@@ -227,6 +250,49 @@ def _parse_formats(value: str) -> list[str]:
     return list(dict.fromkeys(formats))
 
 
+def _parse_overrides(pairs: Sequence[str]) -> dict[str, str]:
+    out = {}
+    for pair in pairs:
+        name, equals, kind = pair.rpartition("=")
+        if not (name and equals and kind):
+            raise typer.BadParameter(f"{pair!r} is not COLUMN=TYPE", param_hint="--schema-override")
+        out[name] = kind.strip()
+    return out
+
+
+def _print_profile(found: DataProfile) -> None:
+    encoding = f", {found.encoding}" if found.encoding else ""
+    typer.echo(
+        f"{found.source}: {found.n_rows:,} rows, {found.n_columns:,} columns "
+        f"({found.loader}{encoding})"
+    )
+    rows = [["COLUMN", "TYPE", "MISSING", "DISTINCT", "NOTES"]]
+    rows += [
+        [
+            c.name,
+            c.inferred.value + ("*" if c.overridden else ""),
+            f"{c.missing_rate:.1%}",
+            f"{c.n_unique:,}",
+            "; ".join(c.notes),
+        ]
+        for c in found.columns
+    ]
+    _print_table(rows)
+    if any(c.overridden for c in found.columns):
+        typer.echo("* set by you")
+    for role, candidates in found.candidates:
+        for c in candidates:
+            typer.echo(f"Possible {role}: {c.name}. {c.reason}")
+    for warning in found.warnings:
+        typer.echo(f"Warning: {warning}")
+
+
+def _print_table(rows: Sequence[Sequence[str]]) -> None:
+    widths = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
+    for row in rows:
+        typer.echo("  ".join(cell.ljust(w) for cell, w in zip(row, widths, strict=True)).rstrip())
+
+
 def _write_reports(report: Report, folder: Path, formats: Sequence[str]) -> list[Path]:
     writers = {"json": report.to_json, "html": report.to_html}
     try:
@@ -251,6 +317,8 @@ def _print_summary(report: Report, files: Sequence[Path]) -> None:
         shown = "   -" if result.score is None else f"{result.score:.2f}"
         detail = result.error or result.summary
         typer.echo(f"  {result.severity.value:<7} {shown}  {result.check_id}: {detail}")
+    for warning in report.dataset.warnings:
+        typer.echo(f"Warning: {warning}")
     for path in files:
         typer.echo(f"Wrote {path}")
 
