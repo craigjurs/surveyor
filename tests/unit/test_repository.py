@@ -134,3 +134,25 @@ def test_concept_docs_exist_and_have_the_headings() -> None:
             "Pitfalls",
             "Further reading",
         ], path.name
+
+
+@pytest.mark.req("R-02.9")
+def test_release_workflow_is_safe() -> None:
+    """Only a version tag starts it, PyPI comes last, and no password is stored."""
+    text = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+    flow = yaml.safe_load(text)
+    assert flow[True] == {"push": {"tags": ["v*"]}}  # YAML 1.1 reads the key "on" as true
+    jobs = flow["jobs"]
+    assert [jobs[j].get("needs") for j in ("build", "testpypi", "try-it", "pypi")] == [
+        None,
+        "build",
+        "testpypi",
+        "try-it",
+    ]
+    for name in ("testpypi", "pypi"):
+        assert jobs[name]["environment"] == name
+        assert jobs[name]["permissions"] == {"id-token": "write"}
+        assert "pypa/gh-action-pypi-publish" in jobs[name]["steps"][-1]["uses"]
+    assert "test.pypi.org" in jobs["testpypi"]["steps"][-1]["with"]["repository-url"]
+    assert "secrets." not in text
+    assert "password" not in "".join(str(job) for job in jobs.values())

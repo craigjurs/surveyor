@@ -167,8 +167,8 @@ def test_tasks() -> None:
     for task in tasks.values():
         assert set(task) == {"type", "description", "required", "optional", "category_weights"}
         assert task["description"]
-        assert task["category_weights"].pop("other") == 0.0
-        assert set(task["category_weights"].values()) == {1.0}
+        assert sum(task["category_weights"].values()) == pytest.approx(1.0)
+    assert tasks["classification"]["category_weights"]["target"] == 0.35
     assert tasks["forecasting"]["required"] == ["target", "time", "horizon"]
 
 
@@ -176,7 +176,7 @@ def test_tasks() -> None:
 def test_schema_and_version() -> None:
     assert call("schema") == report_schema()
     assert call("version") == {
-        "surveyor_version": "0.0.2",
-        "rubric_version": "0.2.0",
-        "report_schema_version": "1.1",
+        "surveyor_version": "0.1.0",
+        "rubric_version": "1.0.0",
+        "report_schema_version": "1.2",
     }
