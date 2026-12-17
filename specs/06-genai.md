@@ -1,9 +1,9 @@
 ---
 spec_id: SPEC-06
 title: Text corpora for fine-tuning and retrieval (RAG)
-version: 1.0.0
+version: 1.1.0
 status: Approved
-depends_on: [SPEC-00@^1, SPEC-01@^1, SPEC-02@^1, SPEC-03@^1, SPEC-04@^1]
+depends_on: [SPEC-00@^2, SPEC-01@^1, SPEC-02@^1, SPEC-03@^1, SPEC-04@^1]
 last_updated: 2026-12-12
 ---
 
@@ -265,7 +265,7 @@ eval_data=None)`. CLI: `--queries FILE`, `--topics FILE`, `--eval FILE`, `--text
 ## 6. Evidence and output schema
 
 `report.dataset` gains `text_stats` (record count, kind counts, token method, token quantiles).
-Report schema 1.3 (additive).
+Report schema 1.4 (additive).
 
 ## 7. Tests
 
@@ -315,3 +315,4 @@ installed, and a degraded copy with 20% near-duplicates and planted secrets (exp
 ## 12. Change log
 
 - 1.0.0 (2026-12-12): initial version.
+- 1.1.0 (2026-12-17): report schema number is 1.4 (proposal 0006).

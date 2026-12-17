@@ -1,9 +1,9 @@
 ---
 spec_id: SPEC-02
 title: Task declaration, scoring rubric and supervised checks
-version: 1.0.0
+version: 1.1.0
 status: Approved
-depends_on: [SPEC-00@^1, SPEC-01@^1]
+depends_on: [SPEC-00@^2, SPEC-01@^1]
 last_updated: 2026-12-12
 ---
 
@@ -298,7 +298,7 @@ Plus per-check keys under `[checks."target.*"]` as listed in 4.4.
 
 ## 6. Evidence and output schema
 
-`report.task` now holds the full `TaskSpec`. No other schema changes.
+Report schema 1.2 (additive): `report.task` holds the full `TaskSpec`.
 
 ## 7. Tests
 
@@ -351,3 +351,4 @@ Expectations in SPEC-CAL.
 ## 12. Change log
 
 - 1.0.0 (2026-12-12): initial version.
+- 1.1.0 (2026-12-17): report schema number is 1.2 (proposal 0006).

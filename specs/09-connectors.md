@@ -1,9 +1,9 @@
 ---
 spec_id: SPEC-09
 title: Agent hosts and data connections
-version: 2.0.0
+version: 3.0.0
 status: Approved
-depends_on: [SPEC-00@^1.2, SPEC-01@^1.1, SPEC-02@^1, SPEC-07@^2.1]
+depends_on: [SPEC-00@^2, SPEC-01@^1.1, SPEC-02@^1, SPEC-07@^2.1]
 last_updated: 2026-12-17
 ---
 
@@ -51,8 +51,8 @@ Unity Catalog functions as tools; any language model call inside the package.
 ### Host-neutral contract (delivered in milestone S1)
 
 - **R-09.21** Every CLI command has a Python function that returns the same content:
-  `surveyor.profile()`, `surveyor.survey()`, `surveyor.digest()`, `surveyor.diff()`,
-  `surveyor.tasks()`, `surveyor.checks()`, `surveyor.explain()`, `surveyor.version_info()`.
+  `surveyor.profile_data()`, `surveyor.survey()`, `surveyor.digest()`, `surveyor.diff()`,
+  `surveyor.tasks()`, `surveyor.list_checks()`, `surveyor.explain()`, `surveyor.version_info()`.
   Each returns a pydantic model whose `model_dump(mode="json")` equals the CLI's `--json`
   output for the same inputs. A parity test covers every pair.
 - **R-09.22** Skills are host-neutral (4.2). A lint test enforces the rules.
@@ -442,3 +442,5 @@ words, with one example session per host).
   Databricks App, HTTP MCP server and background jobs removed; MCP reduced to an optional stdio
   adapter; Python API parity, skill portability rules, skills installer, notebook use and
   report tables added.
+- 3.0.0 (2026-12-17): R-09.21 functions renamed to `profile_data()` and `list_checks()`, because
+  `surveyor.profile` and `surveyor.checks` are modules (proposal 0006).

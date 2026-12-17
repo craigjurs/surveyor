@@ -2,7 +2,7 @@
 proposal: 0004
 title: Redact error messages, and declare per-check settings
 affects: [SPEC-00@1.2.1, R-00.8, R-00.13, R-00.23, R-00.35]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem

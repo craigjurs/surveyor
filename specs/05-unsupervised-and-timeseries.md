@@ -1,9 +1,9 @@
 ---
 spec_id: SPEC-05
 title: Clustering readiness and time series forecasting readiness
-version: 1.0.0
+version: 1.1.0
 status: Approved
-depends_on: [SPEC-00@^1, SPEC-01@^1, SPEC-02@^1, SPEC-03@^1, SPEC-04@^1]
+depends_on: [SPEC-00@^2, SPEC-01@^1, SPEC-02@^1, SPEC-03@^1, SPEC-04@^1]
 last_updated: 2026-12-12
 ---
 
@@ -250,7 +250,7 @@ backtest_folds = 5
 ## 6. Evidence and output schema
 
 As listed. `report.task.frequency` and a new `report.task.season_length` are filled
-(additive; report schema 1.2).
+(additive; report schema 1.3).
 
 ## 7. Tests
 
@@ -308,3 +308,4 @@ short series (expect NO-GO or CAUTION via history). Clustering: `iris` without t
 ## 12. Change log
 
 - 1.0.0 (2026-12-12): initial version.
+- 1.1.0 (2026-12-17): report schema number is 1.3 (proposal 0006).
