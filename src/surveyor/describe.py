@@ -9,9 +9,9 @@ from surveyor.core.check import Check, Explanation
 from surveyor.core.errors import ErrorCode, InputError
 from surveyor.core.evidence import JSONValue
 from surveyor.core.registry import get_registry
-from surveyor.core.scoring import DEFAULT_RUBRIC
 from surveyor.core.task import SUPPORTED_TASKS, TASKS
 from surveyor.report.models import SCHEMA_VERSION
+from surveyor.scoring import load_rubric
 
 
 class CheckInfo(BaseModel):
@@ -66,6 +66,7 @@ def explain_check(check_id: str) -> CheckInfo:
 
 
 def list_tasks() -> TaskList:
+    rubric = load_rubric()
     return TaskList(
         tasks=[
             TaskTypeInfo(
@@ -75,7 +76,7 @@ def list_tasks() -> TaskList:
                 else f"{info.description} Not available in this version.",
                 required=list(info.required),
                 optional=list(info.optional),
-                category_weights=dict(DEFAULT_RUBRIC.categories),
+                category_weights=rubric.for_task(task).categories,
             )
             for task, info in TASKS.items()
         ]
@@ -85,7 +86,7 @@ def list_tasks() -> TaskList:
 def version_info() -> VersionInfo:
     return VersionInfo(
         surveyor_version=__version__,
-        rubric_version=DEFAULT_RUBRIC.rubric_version,
+        rubric_version=load_rubric().rubric_version,
         report_schema_version=SCHEMA_VERSION,
     )
 

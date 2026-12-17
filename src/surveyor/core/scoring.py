@@ -19,6 +19,8 @@ MAX_ERROR_SHARE = 0.25
 GRADES: tuple[tuple[str, float], ...] = (("A", 0.90), ("B", 0.80), ("C", 0.65), ("D", 0.50))
 GO_AT = 0.80
 NO_GO_BELOW = 0.50
+HOLD_BELOW = 0.30
+"""One scored check below this keeps the verdict from being GO (SPEC-00 4.7, rule 7)."""
 
 
 def ramp(x: float, good: float, bad: float, *, higher_is_better: bool = True) -> float:
@@ -86,6 +88,9 @@ class OverallScore(BaseModel):
     grade: str | None
     verdict: Verdict
     blocking_failures: list[str]
+    held_back_by: list[str] = Field(
+        default=[], description="Checks with a very low score that turned a GO into CAUTION."
+    )
 
 
 class Rubric(BaseModel):
@@ -94,21 +99,6 @@ class Rubric(BaseModel):
     rubric_version: str
     categories: dict[str, float]
     checks: dict[str, float] = {}
-
-
-# Equal weights for the six categories in SPEC-02 4.2. SPEC-02 replaces this with rubrics.toml.
-DEFAULT_RUBRIC = Rubric(
-    rubric_version="0.2.0",
-    categories={
-        "quality": 1.0,
-        "target": 1.0,
-        "coverage": 1.0,
-        "information": 1.0,
-        "temporal": 1.0,
-        "text": 1.0,
-        "other": 0.0,
-    },
-)
 
 
 def grade_from_score(score: float) -> str:
@@ -145,6 +135,7 @@ def aggregate(
         score = min(score, BLOCKING_CAP)
 
     n_errors = sum(r.severity is Severity.ERROR for r in results)
+    held_back_by: list[str] = []
     grade: str | None
     if n_errors > MAX_ERROR_SHARE * n_selected:
         grade, verdict = None, Verdict.INCOMPLETE
@@ -155,7 +146,8 @@ def aggregate(
     else:
         grade = grade_from_score(score)
         if score >= GO_AT:
-            verdict = Verdict.GO
+            held_back_by = [r.check_id for r in results if _counts(r, rubric) and _very_low(r)]
+            verdict = Verdict.CAUTION if held_back_by else Verdict.GO
         else:
             verdict = Verdict.NO_GO if score < NO_GO_BELOW else Verdict.CAUTION
 
@@ -165,8 +157,19 @@ def aggregate(
         grade=grade,
         verdict=verdict,
         blocking_failures=blocking,
+        held_back_by=held_back_by,
     )
     return categories, overall
+
+
+def _very_low(result: CheckResult) -> bool:
+    return result.score is not None and result.score < HOLD_BELOW
+
+
+def _counts(result: CheckResult, rubric: Rubric) -> bool:
+    """Whether the score has any weight in the overall score."""
+    in_category = rubric.categories.get(result.category, 0.0)
+    return in_category > 0 and rubric.checks.get(result.check_id, 1.0) > 0
 
 
 def _category_score(

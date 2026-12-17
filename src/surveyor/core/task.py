@@ -1,11 +1,12 @@
-"""Task types and the Phase 0 task declaration (SPEC-00 4.3, 4.4)."""
+"""Task types and the task declaration (SPEC-02 4.1)."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class TaskType(str, Enum):
@@ -20,18 +21,40 @@ class TaskType(str, Enum):
 
 
 class TaskSpec(BaseModel):
-    """What the user plans to build.
+    """What the user plans to build (SPEC-02 4.1)."""
 
-    Phase 0 holds only the fields that the requirement strings ``target``, ``time`` and ``text``
-    need. SPEC-02 adds the rest.
-    """
-
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     type: TaskType = TaskType.ANY
+    subtype: str | None = None
+    """``binary`` or ``multiclass``. Surveyor sets it from the target."""
     target: str | None = None
     time: str | None = None
+    groups: list[str] = []
+    """Columns that say which rows belong together, such as a customer or store ID."""
+    horizon: int | None = Field(default=None, ge=1)
+    """Forecasting: how many steps ahead."""
+    frequency: str | None = None
     text: str | list[str] | None = None
+    positive_label: str | None = None
+    notes: str | None = None
+
+    @field_validator("groups", mode="before")
+    @classmethod
+    def _one_group(cls, value: Any) -> Any:
+        return [value] if isinstance(value, str) else [] if value is None else value
+
+    @field_validator("positive_label", mode="before")
+    @classmethod
+    def _label_as_text(cls, value: Any) -> Any:
+        return value if value is None else str(value)
+
+    def columns(self) -> list[tuple[str, str]]:
+        """``(role, column name)`` for every column the task names."""
+        text = [self.text] if isinstance(self.text, str) else self.text or []
+        named = [("target", self.target), ("time", self.time)]
+        named += [("group", g) for g in self.groups] + [("text", t) for t in text]
+        return [(role, name) for role, name in named if name is not None]
 
 
 @dataclass(frozen=True)
@@ -82,5 +105,7 @@ TASKS: dict[TaskType, TaskInfo] = {
     ),
 }
 
-SUPPORTED_TASKS: frozenset[TaskType] = frozenset({TaskType.ANY})
-"""Task types that `survey()` accepts in this version. SPEC-02 onward widens this."""
+SUPPORTED_TASKS: frozenset[TaskType] = frozenset(
+    {TaskType.ANY, TaskType.CLASSIFICATION, TaskType.REGRESSION}
+)
+"""Task types that `survey()` accepts in this version. SPEC-05 and SPEC-06 add the rest."""

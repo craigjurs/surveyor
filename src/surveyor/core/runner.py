@@ -15,6 +15,9 @@ from surveyor.core.registry import Registry, applies
 
 logger = logging.getLogger("surveyor.runner")
 
+OTHER_TASK = "does not apply to task"
+"""How the reason starts when a check is for another task."""
+
 OnStart = Callable[[str], None]
 OnEnd = Callable[[CheckResult], None]
 
@@ -57,7 +60,7 @@ class Runner:
         check = cls.__new__(cls)  # __init__ runs below, where a failure becomes an ERROR result
         check._pass_at, check._warn_at = ctx.config.pass_at, ctx.config.warn_at
         if not applies(cls, ctx.task.type):
-            return check.skip(f"does not apply to task '{ctx.task.type.value}'")
+            return check.skip(f"{OTHER_TASK} '{ctx.task.type.value}'")
         try:
             check.__init__()  # type: ignore[misc]
             unmet = [r for r in sorted(cls.requires) if not ctx.meets(r)]

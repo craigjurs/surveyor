@@ -1,0 +1,54 @@
+# How much each category and check counts, for each task (SPEC-02 4.3).
+# Changing a default weight here is a MAJOR change of rubric_version.
+rubric_version = "1.0.0"
+
+[tasks.any.categories]
+quality = 0.50
+coverage = 0.25
+information = 0.25
+
+[tasks.classification.categories]
+quality = 0.25
+target = 0.35
+coverage = 0.20
+information = 0.20
+
+[tasks.regression.categories]
+quality = 0.25
+target = 0.35
+coverage = 0.20
+information = 0.20
+
+[tasks.clustering.categories]       # used from SPEC-05
+quality = 0.25
+coverage = 0.25
+information = 0.50
+
+[tasks.representation.categories]   # used from SPEC-05
+quality = 0.30
+coverage = 0.20
+information = 0.50
+
+[tasks.forecasting.categories]      # used from SPEC-05
+quality = 0.20
+temporal = 0.80
+
+[tasks.finetune.categories]         # used from SPEC-06
+quality = 0.10
+text = 0.70
+coverage = 0.20
+
+[tasks.rag.categories]              # used from SPEC-06
+quality = 0.10
+text = 0.60
+coverage = 0.30
+
+# Check weights default to 1.0. Override per task:
+[tasks.classification.checks]
+"target.leakage" = 2.0
+"target.signal" = 2.0
+"target.balance" = 1.5
+
+[tasks.regression.checks]
+"target.leakage" = 2.0
+"target.signal" = 2.0

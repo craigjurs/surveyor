@@ -82,7 +82,7 @@ strict = true
 files = ["src"]
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "scipy.*", "matplotlib.*"]
+module = ["sklearn.*", "scipy.*", "matplotlib.*", "threadpoolctl.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -105,4 +105,4 @@ show_missing = true
 
 # Read by scripts/trace.py: specs whose phase is complete must have no untested requirement.
 [tool.surveyor-trace]
-complete = ["SPEC-00", "SPEC-01", "SPEC-CAL"]
+complete = ["SPEC-00", "SPEC-01", "SPEC-02", "SPEC-CAL"]

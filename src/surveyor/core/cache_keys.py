@@ -10,3 +10,9 @@ SAMPLE = "sample"
 
 NUMERIC = "numeric"
 """Prefix for one column as float64, from ``surveyor.checks._values``: ``numeric:<column>``."""
+
+MODEL_MATRIX = "model_matrix"
+"""The rows and features that models are fitted on: a ``surveyor.models.prep.ModelData``."""
+
+CV_PREDICTIONS = "cv_predictions"
+"""Out-of-fold predictions and folds of ``target.signal``: a ``surveyor.models.cv.CVResult``."""

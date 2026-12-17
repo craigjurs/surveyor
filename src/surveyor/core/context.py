@@ -15,6 +15,7 @@ from surveyor.config import SurveyConfig
 from surveyor.core import cache_keys
 from surveyor.core.schema import ColumnSchema, ColumnType
 from surveyor.core.task import TaskSpec
+from surveyor.profile import hashable
 
 T = TypeVar("T")
 
@@ -57,8 +58,10 @@ class SurveyContext:
     total_rows: int | None = None
     sample_fraction: float = 1.0
 
-    def sample(self, max_rows: int, key: str) -> pd.DataFrame:
+    def sample(self, max_rows: int, key: str, stratify: str | None = None) -> pd.DataFrame:
         """All rows if there are at most ``max_rows``, else a simple random sample in row order.
+
+        With ``stratify``, each value of that column keeps its share of the rows.
 
         A check that samples must put ``sampled``, ``sample_rows`` and ``total_rows`` in evidence.
         """
@@ -67,10 +70,20 @@ class SurveyContext:
             return self.data
 
         def draw() -> npt.NDArray[np.intp]:
-            picked = self.rng_for(f"sample:{key}").choice(n, size=max_rows, replace=False)
+            rng = self.rng_for(f"sample:{key}")
+            if stratify is None:
+                picked = rng.choice(n, size=max_rows, replace=False)
+            else:
+                # Shuffle, group equal values, then take every (n / max_rows)-th row.
+                codes = pd.factorize(hashable(self.data[stratify]))[0]
+                shuffled = rng.permutation(n)
+                grouped = shuffled[np.argsort(codes[shuffled], kind="stable")]
+                steps = (np.arange(max_rows) + rng.random()) * n / max_rows
+                picked = grouped[np.minimum(steps.astype(np.intp), n - 1)]
             return np.sort(picked).astype(np.intp)
 
-        positions = self.cache.get_or_compute(f"{cache_keys.SAMPLE}:{max_rows}:{key}", draw)
+        name = f"{cache_keys.SAMPLE}:{max_rows}:{key}" + (f":{stratify}" if stratify else "")
+        positions = self.cache.get_or_compute(name, draw)
         return self.data.iloc[positions]
 
     def meets(self, requirement: str) -> bool:
@@ -104,10 +117,10 @@ class SurveyContext:
         return [n for n in names if max_levels is None or self.schema[n].n_unique <= max_levels]
 
     def feature_columns(self) -> list[str]:
-        """Every column a model could learn from: not the target, the time column, an identifier,
-        or a column that is constant or empty."""
+        """Every column a model could learn from: not the target, the time column, a group column,
+        an identifier, or a column that is constant or empty."""
         unusable = (ColumnType.IDENTIFIER, ColumnType.CONSTANT, ColumnType.EMPTY)
-        declared = (self.task.target, self.task.time)
+        declared = (self.task.target, self.task.time, *self.task.groups)
         return [
             n for n, c in self.schema.items() if c.inferred not in unusable and n not in declared
         ]
