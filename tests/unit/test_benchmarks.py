@@ -1,0 +1,223 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+import pytest
+
+from benchmarks import run as run_module
+from benchmarks.harness import load_manifest, markdown, run, summarise
+from benchmarks.sources import HashMismatchError, cached, load_source
+from surveyor import survey
+from tests.conftest import ROOT, make_check
+
+MANIFEST = """
+[[dataset]]
+name = "good"
+source = "fake:good"
+offline = true
+expect.verdict = ["GO"]
+expect.min_overall = 0.7
+expect.checks."quality.fake".max_score = {max_score}
+
+[[dataset]]
+name = "remote"
+source = "fake:remote"
+
+[[variant]]
+name = "good+missing"
+base = "good"
+transform = "with_missing"
+args = {{ rate = 0.5 }}
+
+[[ladder]]
+name = "missing"
+base = "good"
+transform = "with_missing"
+param = "rate"
+values = [0.0, 0.2, 0.4]
+checks = ["quality.fake"]
+also_overall = true
+
+[[ladder]]
+name = "backwards"
+base = "good"
+transform = "with_missing"
+param = "rate"
+values = [0.4, 0.2, 0.0]
+checks = ["quality.fake"]
+
+[[ordering]]
+name = "right_way"
+better = "good"
+worse = "good+missing"
+metric = "quality.fake"
+
+[[ordering]]
+name = "wrong_way"
+better = "good+missing"
+worse = "good"
+phase = 3
+"""
+
+
+@pytest.fixture
+def manifest_path(tmp_path: Path) -> Path:
+    # A fake check with a known score: the share of cells that are present.
+    make_check(
+        lambda self, ctx: self.result(
+            score=float(ctx.data.notna().to_numpy().mean()), summary="", evidence={}
+        )
+    )
+    path = tmp_path / "manifest.toml"
+    path.write_text(MANIFEST.format(max_score=1.0))
+    return path
+
+
+def fake_load(source: str, **_: Any) -> pd.DataFrame:
+    return pd.DataFrame({"a": range(1000), "b": range(1000)}) + (source == "fake:remote")
+
+
+def execute(path: Path, **kwargs: Any) -> Any:
+    return run(load_manifest(path), load_fn=fake_load, **kwargs)
+
+
+@pytest.mark.req("R-CAL.1")
+def test_manifest_parsing(manifest_path: Path) -> None:
+    manifest = load_manifest(manifest_path)
+    assert [d.name for d in manifest.dataset] == ["good", "remote"]
+    assert manifest.dataset[0].expect.checks["quality.fake"].max_score == 1.0
+    assert manifest.variant[0].args == {"rate": 0.5}
+    shipped = load_manifest(ROOT / "benchmarks" / "manifest.toml")
+    assert "iris" in [d.name for d in shipped.dataset]
+
+
+@pytest.mark.req("R-CAL.1")
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        ('[[dataset]]\nname="good"\nsource="x"', "used twice"),
+        ('[[variant]]\nname="v"\nbase="gone"\ntransform="t"', "unknown base"),
+        ('[[ordering]]\nname="o"\nbetter="good"\nworse="gone"', "unknown dataset"),
+        ('[[dataset]]\nname="n"\nsource="x"\nofline=true', "ofline"),
+    ],
+)
+def test_bad_manifests(manifest_path: Path, extra: str, message: str) -> None:
+    manifest_path.write_text(manifest_path.read_text() + "\n" + extra)
+    with pytest.raises(ValueError, match=message):
+        load_manifest(manifest_path)
+
+
+@pytest.mark.req("R-CAL.3")
+def test_each_kind_of_test_can_pass_and_fail(manifest_path: Path) -> None:
+    outcome = execute(manifest_path)
+    assert outcome.tests == {
+        "good:no_errors": True,
+        "good:verdict": True,
+        "good:overall": True,
+        "good:quality.fake": True,
+        "remote:no_errors": True,
+        "good+missing:no_errors": True,
+        "missing:quality.fake": True,
+        "missing:overall": True,
+        "backwards:quality.fake": False,
+        "right_way": True,
+        "wrong_way": False,
+    }
+    assert outcome.ladders["missing"]["quality.fake"] == [1.0, 0.8, 0.6]
+    manifest_path.write_text(MANIFEST.format(max_score=0.5))
+    assert execute(manifest_path).tests["good:quality.fake"] is False
+
+
+@pytest.mark.req("R-CAL.3")
+def test_errors_fail_the_run(manifest_path: Path) -> None:
+    make_check(lambda self, ctx: 1 / 0, id="quality.broken")
+    assert execute(manifest_path).tests["good:no_errors"] is False
+
+
+@pytest.mark.req("R-CAL.2")
+def test_filters(manifest_path: Path) -> None:
+    offline = execute(manifest_path, offline=True)
+    assert offline.skipped == ["remote"]
+    assert "wrong_way" not in execute(manifest_path, phase=2).tests
+    assert list(execute(manifest_path, only="good").reports) == ["good"]
+    assert set(execute(manifest_path, only="right_way").reports) == {"good", "good+missing"}
+    with pytest.raises(ValueError, match="nothing in the manifest"):
+        execute(manifest_path, only="gone")
+
+
+@pytest.mark.req("R-CAL.2")
+def test_command_writes_the_results(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert run_module.main(["--offline", "--update-summary"], tmp_path) == 0
+    [folder] = [p for p in tmp_path.iterdir() if p.is_dir()]
+    assert {p.name for p in folder.iterdir()} == {
+        "iris.json",
+        "iris.html",
+        "calibration.md",
+        "summary.json",
+    }
+    latest = json.loads((tmp_path / "latest-summary.json").read_text())
+    assert set(latest) == {"git_sha", "surveyor_version", "rubric_version", "results", "tests"}
+    assert set(latest["results"]["iris"]) == {"overall", "verdict", "categories", "checks"}
+    assert latest["tests"] == {"iris:no_errors": "pass"}
+    assert "Calibration report" in capsys.readouterr().out
+
+
+@pytest.mark.req("R-CAL.6")
+def test_report_has_a_summary_and_the_changes(manifest_path: Path) -> None:
+    before = summarise(execute(manifest_path, only="good"), "aaa")
+    make_check(lambda self, ctx: self.result(score=0.2, summary="", evidence={}), id="quality.low")
+    outcome = execute(manifest_path, offline=True)
+    after = summarise(outcome, "bbb")
+    text = markdown(outcome, after, before)
+    assert "| good | 0.733 | CAUTION | 0.733 |" in text
+    assert "- good verdict: GO -> CAUTION" in text
+    assert "- good quality.low: n/a -> 0.200" in text
+    assert "- test good:verdict: pass -> fail" in text
+    assert "- good+missing: new" in text
+    assert "## Ladder: missing" in text
+    assert "No changes." in markdown(outcome, after, after)
+
+
+@pytest.mark.req("R-CAL.5")
+def test_cache_checks_the_hash(tmp_path: Path) -> None:
+    calls: list[int] = []
+
+    def fetch() -> pd.DataFrame:
+        calls.append(1)
+        return pd.DataFrame({"a": [1, 2]})
+
+    for _ in range(2):
+        assert cached("d", fetch, cache_dir=tmp_path)["a"].tolist() == [1, 2]
+    assert calls == [1]
+    with pytest.raises(HashMismatchError, match="expected 00"):
+        cached("d", fetch, sha256="00", cache_dir=tmp_path)
+    (tmp_path / "d.csv").write_text("a\n1\n3\n")
+    with pytest.raises(HashMismatchError, match="expected"):
+        cached("d", fetch, cache_dir=tmp_path)
+    (tmp_path / "d.sha256").unlink()
+    with pytest.raises(HashMismatchError, match="no recorded"):
+        cached("d", fetch, cache_dir=tmp_path)
+
+
+def test_sources(tmp_path: Path) -> None:
+    assert load_source("sklearn:load_iris").shape == (150, 5)
+    assert load_source("synth:make_tabular").shape == (1000, 8)
+    with pytest.raises(ValueError, match="unknown source"):
+        load_source("ftp:x")
+
+
+@pytest.mark.network
+def test_openml_source(tmp_path: Path) -> None:
+    assert load_source("openml:31", cache_dir=tmp_path).shape == (1000, 21)
+
+
+@pytest.mark.req("R-00.30")
+def test_committed_summary_matches_this_version() -> None:
+    summary = json.loads((ROOT / "benchmarks/results/latest-summary.json").read_text())
+    iris = survey(load_source("sklearn:load_iris"))
+    assert summary["surveyor_version"] == iris.surveyor_version
+    assert summary["results"]["iris"]["overall"] == pytest.approx(iris.overall.score)
+    assert set(summary["tests"].values()) == {"pass"}

@@ -1,0 +1,9 @@
+# Calibration benchmark (SPEC-CAL 4.2). Each phase adds the entries listed in SPEC-CAL 4.4.
+# Every dataset and variant also gets an automatic "no errors" test.
+
+[[dataset]]
+name = "iris"
+source = "sklearn:load_iris"
+task = "any"
+offline = true
+phase = 0

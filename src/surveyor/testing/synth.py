@@ -1,0 +1,300 @@
+"""Seeded synthetic data and planted flaws (SPEC-00 4.10).
+
+Every function returns a new DataFrame and never changes its input. Functions that belong to a
+later phase have their signature here and raise ``NotImplementedError``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import Any, Literal, NoReturn
+
+import numpy as np
+import numpy.typing as npt
+import pandas as pd
+
+from surveyor.core.rng import child_generator
+
+Floats = npt.NDArray[np.float64]
+
+TARGET = "target"
+_MECHANISM_SLOPE = 4.0
+"""How strongly MAR and MNAR missingness follow the driving column."""
+
+
+def make_tabular(
+    n: int = 1000,
+    n_numeric: int = 5,
+    n_categorical: int = 2,
+    n_classes: int = 2,
+    task: str = "classification",
+    signal: float = 1.0,
+    seed: int = 0,
+) -> tuple[pd.DataFrame, str]:
+    """Clean tabular data. Returns the frame and the name of its target column.
+
+    Numeric features ``x0, x1, ...`` are correlated standard normals. Categorical features
+    ``c0, c1, ...`` have 3 to 5 levels and do not affect the target.
+    """
+    if task not in ("classification", "regression"):
+        raise ValueError(f"task must be 'classification' or 'regression', not {task!r}")
+    rng = child_generator(seed, "synth:make_tabular")
+    x = rng.standard_normal((n, n_numeric)) @ _correlation_root(n_numeric, rng).T
+    columns: dict[str, Any] = {f"x{i}": x[:, i] for i in range(n_numeric)}
+    for i in range(n_categorical):
+        n_levels = int(rng.integers(3, 6))
+        shares = rng.dirichlet(np.full(n_levels, 5.0))
+        levels = np.array([f"level_{chr(ord('a') + k)}" for k in range(n_levels)])
+        columns[f"c{i}"] = levels[rng.choice(n_levels, size=n, p=shares)]
+
+    weights = rng.standard_normal(n_numeric)
+    score = x @ weights * signal + rng.standard_normal(n)
+    if task == "regression":
+        columns[TARGET] = score
+    else:
+        inner = np.linspace(0, 1, n_classes + 1)[1:-1]
+        cuts = np.quantile(score, inner) if n else np.zeros(len(inner))
+        columns[TARGET] = np.searchsorted(cuts, score, side="right").astype(np.int64)
+    return pd.DataFrame(columns), TARGET
+
+
+def _correlation_root(p: int, rng: np.random.Generator) -> Floats:
+    """A matrix ``L`` with ``L @ L.T`` a random correlation matrix.
+
+    Eigenvalues come from Uniform(0.5, 1.5) and the rotation is random. The rows are then scaled to
+    unit length, so each feature keeps variance 1.
+    """
+    if p == 0:
+        return np.zeros((0, 0))
+    q, r = np.linalg.qr(rng.standard_normal((p, p)))
+    rotation = q * np.sign(np.diag(r))
+    root = rotation * np.sqrt(rng.uniform(0.5, 1.5, size=p))
+    scaled: Floats = root / np.linalg.norm(root, axis=1, keepdims=True)
+    return scaled
+
+
+def with_missing(
+    df: pd.DataFrame,
+    rate: float,
+    cols: Sequence[str] | None = None,
+    pattern: Literal["mcar", "mar", "mnar"] = "mcar",
+    driver: str | None = None,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """Blank ``round(rate * rows)`` cells in each of ``cols`` (default: every column).
+
+    - ``mcar``: cells are picked at random.
+    - ``mar``: rows with a high ``driver`` value are more likely to lose cells. The driver itself
+      stays complete. It defaults to the first numeric column.
+    - ``mnar``: high values of a column are the ones more likely to go missing from it.
+    """
+    _check_rate(rate)
+    if pattern not in ("mcar", "mar", "mnar"):
+        raise ValueError(f"pattern must be 'mcar', 'mar' or 'mnar', not {pattern!r}")
+    if pattern == "mar" and driver is None:
+        numeric = df.select_dtypes("number").columns
+        if len(numeric) == 0:
+            raise ValueError("pattern 'mar' needs a driver column")
+        driver = str(numeric[0])
+    rng = child_generator(seed, "synth:with_missing")
+    out = df.copy()
+    n_blank = round(rate * len(df))
+    for col in df.columns if cols is None else cols:
+        if pattern == "mar" and col == driver:
+            continue
+        # Adding Gumbel noise to log-weights and taking the top k draws k rows without
+        # replacement in proportion to the weights, so the rate is exact.
+        keys = rng.gumbel(size=len(df))
+        if pattern != "mcar":
+            keys += _MECHANISM_SLOPE * _rank_position(df[driver if pattern == "mar" else col])
+        blank = np.zeros(len(df), dtype=bool)
+        blank[np.argsort(-keys, kind="stable")[:n_blank]] = True
+        out[col] = df[col].mask(blank)
+    return out
+
+
+def _rank_position(column: pd.Series[Any]) -> Floats:
+    """Ranks spread over [-1, 1]. Text is ranked by its sorted order."""
+    values = column
+    if not pd.api.types.is_numeric_dtype(column.dtype):
+        values = pd.Series(pd.factorize(column, sort=True)[0], index=column.index)
+    ranks = values.rank(method="average", na_option="keep").fillna(0).to_numpy(dtype=float)
+    top = max(float(ranks.max()), 1.0) if len(ranks) else 1.0
+    position: Floats = 2.0 * ranks / top - 1.0
+    return position
+
+
+def with_duplicates(
+    df: pd.DataFrame, rate: float, ignore_cols: Sequence[str] | None = None, seed: int = 0
+) -> pd.DataFrame:
+    """Overwrite ``round(rate * rows)`` rows with copies of the rows that stay.
+
+    The number of rows does not change, so ``df.duplicated().mean()`` equals ``rate`` when the
+    input has no duplicates. ``ignore_cols`` keep their own values, for copies that differ only by
+    an ID.
+    """
+    _check_rate(rate)
+    n_copies = round(rate * len(df))
+    if n_copies >= len(df) and n_copies > 0:
+        raise ValueError("rate leaves no original row to copy")
+    rng = child_generator(seed, "synth:with_duplicates")
+    order = rng.permutation(len(df))
+    copies, originals = order[:n_copies], order[n_copies:]
+    source = np.arange(len(df))
+    if n_copies:
+        source[copies] = rng.choice(originals, size=n_copies)
+    out = df.iloc[source].set_axis(df.index, axis=0)
+    for col in ignore_cols or ():
+        out[col] = df[col].array
+    return out
+
+
+def _check_rate(rate: float) -> None:
+    if not 0.0 <= rate <= 1.0:
+        raise ValueError(f"rate must be between 0 and 1, not {rate}")
+
+
+def _later(phase: int) -> NoReturn:
+    raise NotImplementedError(f"planned for Phase {phase} (SPEC-00 4.10)")
+
+
+# Phase 1
+
+
+def with_outliers(
+    df: pd.DataFrame,
+    rate: float,
+    cols: Sequence[str] | None = None,
+    magnitude: float = 8.0,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """Extreme values."""
+    _later(1)
+
+
+def with_constant(
+    df: pd.DataFrame, n_cols: int = 1, quasi: bool = False, seed: int = 0
+) -> pd.DataFrame:
+    """Constant or 99% constant columns."""
+    _later(1)
+
+
+def with_mixed_types(df: pd.DataFrame, col: str, rate: float, seed: int = 0) -> pd.DataFrame:
+    """Numbers stored as strings, mixed with text."""
+    _later(1)
+
+
+# Phase 2
+
+
+def with_leakage(
+    df: pd.DataFrame,
+    target: str,
+    kind: Literal["copy", "noisy_copy", "post_event"] = "copy",
+    seed: int = 0,
+) -> pd.DataFrame:
+    """Target leakage."""
+    _later(2)
+
+
+def with_imbalance(
+    df: pd.DataFrame, target: str, minority_share: float, seed: int = 0
+) -> pd.DataFrame:
+    """Class imbalance."""
+    _later(2)
+
+
+def with_label_noise(df: pd.DataFrame, target: str, rate: float, seed: int = 0) -> pd.DataFrame:
+    """Flipped labels."""
+    _later(2)
+
+
+def with_random_labels(df: pd.DataFrame, target: str, seed: int = 0) -> pd.DataFrame:
+    """No signal at all."""
+    _later(2)
+
+
+# Phase 3
+
+
+def with_hole(
+    df: pd.DataFrame, cols: Sequence[str], center: Sequence[float], radius: float, seed: int = 0
+) -> pd.DataFrame:
+    """An empty region inside the data."""
+    _later(3)
+
+
+def with_cluster(
+    df: pd.DataFrame, cols: Sequence[str], center: Sequence[float], share: float, seed: int = 0
+) -> pd.DataFrame:
+    """An over-dense region."""
+    _later(3)
+
+
+# Phase 4
+
+
+def with_redundant(df: pd.DataFrame, n: int, noise: float = 0.01, seed: int = 0) -> pd.DataFrame:
+    """Near-copies of existing columns."""
+    _later(4)
+
+
+def with_noise_features(df: pd.DataFrame, n: int, seed: int = 0) -> pd.DataFrame:
+    """Pure noise columns."""
+    _later(4)
+
+
+# Phases 5 and 6. SPEC-00 gives these as "(...)", so their parameters are provisional.
+
+
+def make_blobs_frame(
+    n: int = 1000, n_features: int = 5, centers: int = 4, cluster_std: float = 0.5, seed: int = 0
+) -> pd.DataFrame:
+    """Clustered data."""
+    _later(5)
+
+
+def make_uniform_frame(n: int = 1000, n_features: int = 5, seed: int = 0) -> pd.DataFrame:
+    """Data with no structure."""
+    _later(5)
+
+
+def make_series(
+    n: int, freq: str, season: int | None, trend: float, noise: float, seed: int = 0
+) -> pd.DataFrame:
+    """A time series."""
+    _later(5)
+
+
+def with_ts_gaps(df: pd.DataFrame, share: float, seed: int = 0) -> pd.DataFrame:
+    """Missing time steps."""
+    _later(5)
+
+
+def with_breaks(df: pd.DataFrame, at: float = 0.9, seed: int = 0) -> pd.DataFrame:
+    """A sudden change of level."""
+    _later(5)
+
+
+def make_corpus(
+    n: int, topics: Mapping[str, Sequence[str]] | int = 5, seed: int = 0
+) -> pd.DataFrame:
+    """Text records."""
+    _later(6)
+
+
+def with_near_dups(
+    df: pd.DataFrame, share: float, edit_rate: float = 0.05, seed: int = 0
+) -> pd.DataFrame:
+    """Records copied with small edits."""
+    _later(6)
+
+
+def with_pii(df: pd.DataFrame, share: float, seed: int = 0) -> pd.DataFrame:
+    """Planted fake personal data."""
+    _later(6)
+
+
+def with_boilerplate(df: pd.DataFrame, share: float, seed: int = 0) -> pd.DataFrame:
+    """The same header or footer on many records."""
+    _later(6)

@@ -1,0 +1,111 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "data-surveyor"
+description = "Survey a dataset before you build a model on it."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Craig Jurs" }]
+keywords = ["data quality", "machine learning", "feasibility", "dataset"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Typing :: Typed",
+]
+dynamic = ["version"]
+dependencies = [
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "scipy>=1.11",
+  "scikit-learn>=1.3",
+  "pydantic>=2.5",
+  "typer>=0.9",
+  "jinja2>=3.1",
+  "tomli>=2.0; python_version<'3.11'",
+]
+
+[project.optional-dependencies]
+io = ["pyarrow>=14", "openpyxl>=3.1"]
+viz = ["matplotlib>=3.7"]
+ts = ["statsmodels>=0.14"]
+genai = ["sentence-transformers>=2.2", "pypdf>=4"]
+pii = ["presidio-analyzer>=2.2"]
+# Pins for the next two are chosen under SPEC-09 R-09.1 (milestones C1 and C2).
+databricks = ["databricks-sql-connector", "databricks-sdk"]
+mcp = ["mcp"]
+app = ["streamlit>=1.35"]
+all = ["data-surveyor[io,viz,ts,genai,pii,databricks,mcp,app]"]
+dev = [
+  "pytest>=8",
+  "pytest-cov",
+  "hypothesis>=6",
+  "ruff",
+  "mypy",
+  "pandas-stubs",
+  "pre-commit",
+  "jsonschema>=4",  # validates reports against the shipped schema (ADR 0009)
+]
+
+[project.urls]
+Repository = "https://github.com/craigjurs/surveyor"
+
+[project.scripts]
+surveyor = "surveyor.cli.main:main"
+
+[tool.hatch.version]
+path = "src/surveyor/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/surveyor"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["*.md"]  # ruff would otherwise reformat the code blocks in specs/
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "NPY", "PD"]
+ignore = ["PD901"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/surveyor/cli/main.py" = ["UP007", "UP045"]  # typer 0.9 does not accept "X | None"
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "scipy.*", "matplotlib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "req(id): the spec requirement this test covers",
+  "slow: takes more than a few seconds",
+  "network: needs network access",
+]
+
+[tool.coverage.run]
+source = ["surveyor"]
+omit = ["*/surveyor/cli/*", "*/surveyor/app/*"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+
+# Read by scripts/trace.py: specs whose phase is complete must have no untested requirement.
+[tool.surveyor-trace]
+complete = ["SPEC-00", "SPEC-CAL"]

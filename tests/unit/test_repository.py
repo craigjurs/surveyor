@@ -1,0 +1,135 @@
+"""Requirements about the repository itself: packaging, tooling and CI."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from typing import Any
+
+import pytest
+import yaml
+
+from tests.conftest import ROOT
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
+
+PYPROJECT: dict[str, Any] = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+PROJECT = PYPROJECT["project"]
+CI = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+
+
+def steps(job: str) -> str:
+    return "\n".join(step.get("run", "") for step in CI["jobs"][job]["steps"])
+
+
+@pytest.mark.req("R-00.1")
+def test_src_layout() -> None:
+    import surveyor
+
+    assert (ROOT / "src" / "surveyor" / "__init__.py").samefile(str(surveyor.__file__))
+
+
+@pytest.mark.req("R-00.2")
+def test_distribution_name_and_command() -> None:
+    assert PROJECT["name"] == "data-surveyor"
+    assert PROJECT["scripts"] == {"surveyor": "surveyor.cli.main:main"}
+
+
+@pytest.mark.req("R-00.3")
+def test_python_versions_and_backend() -> None:
+    assert PROJECT["requires-python"] == ">=3.10"
+    assert PYPROJECT["build-system"]["build-backend"] == "hatchling.build"
+
+
+@pytest.mark.req("R-00.4")
+def test_core_dependencies() -> None:
+    assert {d.replace("'", '"') for d in PROJECT["dependencies"]} == {
+        "numpy>=1.24",
+        "pandas>=2.0",
+        "scipy>=1.11",
+        "scikit-learn>=1.3",
+        "pydantic>=2.5",
+        "typer>=0.9",
+        "jinja2>=3.1",
+        'tomli>=2.0; python_version<"3.11"',
+    }
+    extras = {"io", "viz", "ts", "genai", "pii", "databricks", "mcp", "app", "all", "dev"}
+    assert set(PROJECT["optional-dependencies"]) == extras
+
+
+@pytest.mark.req("R-00.4")
+def test_import_needs_no_extra() -> None:
+    code = (
+        "import sys\n"
+        "for m in ('matplotlib', 'pyarrow', 'statsmodels', 'streamlit'): sys.modules[m] = None\n"
+        "import pandas as pd, surveyor, surveyor.testing.synth, surveyor.cli.main\n"
+        "surveyor.survey(pd.DataFrame({'a': [1]})).to_html('r.html')\n"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)
+
+
+@pytest.mark.slow
+@pytest.mark.req("R-00.5")
+def test_types() -> None:
+    assert (ROOT / "src" / "surveyor" / "py.typed").exists()
+    assert PYPROJECT["tool"]["mypy"]["strict"] is True
+    done = subprocess.run(
+        [sys.executable, "-m", "mypy", "src"], cwd=ROOT, capture_output=True, text=True
+    )
+    assert done.returncode == 0, done.stdout
+
+
+@pytest.mark.req("R-00.6")
+def test_lint() -> None:
+    lint = PYPROJECT["tool"]["ruff"]["lint"]
+    assert lint["select"] == ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "NPY", "PD"]
+    for command in (["check", "."], ["format", "--check", "."]):
+        done = subprocess.run(
+            [sys.executable, "-m", "ruff", *command], cwd=ROOT, capture_output=True, text=True
+        )
+        assert done.returncode == 0, done.stdout
+
+
+@pytest.mark.req("R-00.7")
+def test_ci_covers_the_matrix() -> None:
+    matrix = CI["jobs"]["test"]["strategy"]["matrix"]
+    assert matrix == {"os": ["ubuntu-latest", "macos-latest"], "python": ["3.10", "3.11", "3.12"]}
+    for command in ("ruff check .", "ruff format --check .", "mypy src", "scripts/trace.py"):
+        assert command in steps("lint")
+    assert "not network" in CI["jobs"]["test"]["env"]["MARKERS"]
+
+
+@pytest.mark.req("R-CAL.4")
+def test_ci_runs_the_offline_benchmark() -> None:
+    assert "python -m benchmarks.run --offline" in steps("calibration")
+    assert CI["jobs"]["calibration"]["timeout-minutes"] == 15
+
+
+def test_no_global_randomness() -> None:
+    """Build rule 3: no np.random.seed, no random module, no hash() for anything that lasts."""
+    banned = re.compile(r"np\.random\.seed|^\s*import random|^\s*from random|(?<![\w.])hash\(")
+    for path in (ROOT / "src").rglob("*.py"):
+        code = re.sub(r"``.*?``", "", path.read_text(encoding="utf-8"))
+        assert not banned.search(code), path
+
+
+def test_concept_docs_exist_and_have_the_headings() -> None:
+    from surveyor.core.registry import get_registry
+
+    concepts = ROOT / "docs" / "concepts"
+    slugs = {slug for cls in get_registry() for slug in cls.explanation.learn_more}
+    assert slugs <= {p.stem for p in concepts.glob("*.md")}
+    for path in concepts.glob("*.md"):
+        headings = re.findall(r"^## (.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
+        assert headings == [
+            "In one sentence",
+            "Analogy",
+            "How Surveyor uses it",
+            "How to read the number",
+            "Pitfalls",
+            "Further reading",
+        ], path.name
