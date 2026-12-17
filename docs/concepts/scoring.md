@@ -22,7 +22,16 @@ beyond them stay at 1 or 0. `quality.duplicates` uses `good = 1%` and `bad = 20%
 FAIL. INFO, SKIPPED and ERROR results have no score and don't count.
 
 **Categories.** A category score is the weighted mean of its check scores. The overall score is
-the weighted mean of the categories that have a score. The weights come from the rubric.
+the weighted mean of the categories that have a score. The weights come from the rubric,
+`src/surveyor/scoring/rubrics.toml`, and differ by task:
+
+| Task | quality | target | coverage | information |
+|---|---|---|---|---|
+| any | 0.50 | | 0.25 | 0.25 |
+| classification, regression | 0.25 | 0.35 | 0.20 | 0.20 |
+
+Within the target category, leakage and signal count double, and class balance counts one and a half
+times. To use your own weights, copy that file, change it, and pass it with `rubric=` or `--rubric`.
 
 **Confidence.** Each check says how far to trust its score, also from 0 to 1. Overall confidence is
 multiplied by the share of the rubric that was measured.
@@ -37,8 +46,9 @@ multiplied by the share of the rubric that was measured.
 | 0.50 to 0.65 | D | CAUTION |
 | below 0.50 | F | NO-GO |
 
-Two rules override the table. If a blocking check fails, the overall score is capped at 0.49 and
-the verdict is NO-GO. If more than 25% of the selected checks end in an error, the verdict is
+Three rules override the table. If a blocking check fails, the overall score is capped at 0.49 and
+the verdict is NO-GO. If one check scores below 0.30, a GO becomes CAUTION, and the report names the
+check. If more than 25% of the selected checks end in an error, the verdict is
 INCOMPLETE and there is no grade.
 
 **A worked example.** Suppose a rubric has three categories: quality (weight 1), target (weight 2)
@@ -61,11 +71,11 @@ NO-GO.
 ## How to read the number
 
 Read the verdict, then the blocking failures, then the lowest category. Look at confidence before
-you compare two scores: a 0.85 at confidence 0.17 says one area was fine and five were never
+you compare two scores: a 0.85 at confidence 0.30 says that one area was fine and others were never
 looked at.
 
-This version is in exactly that position. Its seven checks are all in one of the six categories, so
-confidence can't rise above 1/6, or 0.17.
+This version has no coverage or information checks yet. So confidence can't rise above 0.50 for the
+task `any`, or 0.60 for classification and regression.
 
 ## Pitfalls
 

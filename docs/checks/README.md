@@ -10,3 +10,11 @@
 | [`quality.outliers`](quality.outliers.md) | Outliers | quality |
 | [`quality.size`](quality.size.md) | Number of rows | quality |
 | [`quality.types`](quality.types.md) | Type problems | quality |
+| [`target.balance`](target.balance.md) | Class balance | target |
+| [`target.distribution`](target.distribution.md) | Target distribution | target |
+| [`target.label_consistency`](target.label_consistency.md) | Consistent answers | target |
+| [`target.leakage`](target.leakage.md) | Target leakage | target |
+| [`target.learning_curve`](target.learning_curve.md) | Learning curve | target |
+| [`target.sample_sufficiency`](target.sample_sufficiency.md) | Rows for each feature | target |
+| [`target.signal`](target.signal.md) | Learnable signal | target |
+| [`target.validity`](target.validity.md) | Usable target | target |

@@ -5,6 +5,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-17
+
+Phase 2, tasks and scoring. Not published to PyPI yet.
+
+### Added
+
+- Tasks: `classification` and `regression`, with `target`, `time`, `groups` and more, from Python
+  (`survey(..., task=..., target=...)`) and the command line (`--task`, `--target`).
+- Eight checks on the target: `target.validity`, `balance`, `distribution`, `leakage`,
+  `label_consistency`, `signal`, `learning_curve` and `sample_sufficiency`.
+- Weights for each task in `scoring/rubrics.toml`, and your own with `rubric=` or `--rubric`.
+- `surveyor.testing`: `with_leakage`, `with_imbalance`, `with_label_noise` and `with_random_labels`.
+- Report schema 1.2: the full task, and `overall.held_back_by`. Older reports still load.
+- A release workflow. It has not been used.
+
+### Changed
+
+- One check below 0.30 turns a GO into CAUTION, and the report names it.
+- Rubric 1.0.0: weights differ by task.
+- More text counts as missing, such as `?` and `#N/A`, also with spaces around it. A custom
+  `io.na_values` still replaces the list.
+- Columns named `Unnamed: 0` that count the rows are identifiers.
+- The command line no longer lists checks that are for another task. The report still does.
+
+### Fixed
+
+- `quality.outliers` failed on a numeric column with nothing but infinity.
+
 ## [0.0.2] - 2026-12-17
 
 Phase 1, profile and quality. Not published to PyPI.

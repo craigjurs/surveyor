@@ -17,7 +17,8 @@ shows which values are out of range, and each line can be traced to a measuremen
 From top to bottom, the HTML report has:
 
 1. **Blocking failures**, in a red panel. The panel is there only when something blocks.
-2. **The header**: file name, task, overall score, grade, verdict and confidence.
+2. **The header**: file name, task, target, overall score, grade, verdict and confidence. If one very
+   low check kept the verdict from being GO, its name is here.
 3. **The category table**: one row for each category in the rubric. "Not measured" means that no
    check in it produced a score.
 4. **The checks**, grouped by category. Open one to see what it measures, why that matters, what a
@@ -39,27 +40,36 @@ Each check has one of six severities:
 
 ## How to read the number
 
-Scan the bundled iris file and you get this:
+Scan the bundled iris file with `--task classification --target species` and you get this:
 
 ```
-GO  score 0.92  grade A  confidence 0.17
+GO  score 0.82  grade B  confidence 0.55
   pass    1.00  quality.cardinality: 0 of 1 category column with too many levels; on average 0.0% of the rows are in rare levels.
   pass    1.00  quality.constant: Every column varies.
   pass    1.00  quality.duplicates: 1 exact duplicate of an earlier row (0.7%), and 1 (0.7%) if you ignore IDs and time.
   pass    1.00  quality.missing: No values are missing.
   pass    1.00  quality.outliers: 0.0% of the values in 4 continuous columns are outliers, on average.
-  warn    0.44  quality.size: The dataset has 150 rows and 5 usable features, or 30 rows for each feature.
+  warn    0.49  quality.size: The dataset has 150 rows and 4 usable features, or 38 rows for each feature.
   pass    1.00  quality.types: No column has a type problem.
+  warn    0.58  target.balance: 3 classes; the smallest has 50 rows (33.3%).
+  pass    1.00  target.label_consistency: 0 rows (0.0%) share all features with a row that has a different target.
+  warn    0.33  target.leakage: 2 features to check. The best single feature, petal length (cm), reaches AUC 0.988.
+  skipped    -  target.learning_curve: Skipped: needs at least 200 rows with a target
+  warn    0.80  target.sample_sufficiency: The smallest class has 50 rows for 4 encoded features: 12.5 for each. 20 or more is comfortable.
+  pass    1.00  target.signal: A quick model reaches AUC 0.98, where 0.50 is guessing.
+  pass    1.00  target.validity: 150 rows with a target; 0.0% have none.
+  1 more for other tasks: see 'surveyor tasks' and --task.
 ```
 
-The score is the mean of seven checks: six at 1.00 and one at 0.44. Confidence is 0.17 because one
-category of six was measured. The sound conclusion is "clean, and small". Whether iris can predict
-the species is a question for checks that arrive in later phases.
+The measurements predict the species very well, and the data is clean. The warnings say two things.
+First, the dataset is small. Second, two petal measurements are almost good enough on their own, so ask
+whether they were taken before the species was known. For iris they were. Confidence is 0.55 because the
+coverage and information checks don't exist yet.
 
 ## Pitfalls
 
 - **Skipped is neither good nor bad.** Read the reason. It often means you didn't declare a target
-  or a time column.
+  or a time column, or that the check is for another task.
 - **An ERROR is a hole in the report.** It doesn't lower the score, so check for errors before you
   trust a GO.
 - **`<rare>` and `<redacted>` are deliberate.** Reports hold totals and rates, never rows. Labels
