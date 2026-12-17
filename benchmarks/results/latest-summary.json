@@ -1,19 +1,16 @@
 {
-  "git_sha": "5e6a081",
-  "surveyor_version": "0.0.2",
-  "rubric_version": "0.2.0",
+  "git_sha": "3105fd2-dirty",
+  "surveyor_version": "0.1.0",
+  "rubric_version": "1.0.0",
   "results": {
     "iris": {
-      "overall": 0.906951200689865,
+      "overall": 0.8161909390208953,
       "verdict": "GO",
       "categories": {
-        "quality": 0.906951200689865,
-        "target": null,
+        "quality": 0.9150270351072031,
+        "target": 0.7455937275306755,
         "coverage": null,
-        "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "information": null
       },
       "checks": {
         "quality.cardinality": null,
@@ -21,21 +18,26 @@
         "quality.duplicates": 1.0,
         "quality.missing": 1.0,
         "quality.outliers": 1.0,
-        "quality.size": 0.44170720413919023,
-        "quality.types": 1.0
+        "quality.size": 0.49016221064321847,
+        "quality.types": 1.0,
+        "target.balance": 0.5833333333333334,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 0.3333333333333333,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": 0.7958800173440752,
+        "target.signal": 1.0,
+        "target.validity": 1.0
       }
     },
     "wine": {
-      "overall": 0.8783382336999916,
-      "verdict": "GO",
+      "overall": 0.8566069043629747,
+      "verdict": "CAUTION",
       "categories": {
-        "quality": 0.8783382336999916,
-        "target": null,
+        "quality": 0.8810202906476085,
+        "target": 0.8391687713025219,
         "coverage": null,
-        "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "information": null
       },
       "checks": {
         "quality.cardinality": null,
@@ -43,21 +45,26 @@
         "quality.duplicates": 1.0,
         "quality.missing": 1.0,
         "quality.outliers": 1.0,
-        "quality.size": 0.2700294021999501,
-        "quality.types": 1.0
+        "quality.size": 0.2861217438856507,
+        "quality.types": 1.0,
+        "target.balance": 0.5777777777777777,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 1.0,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": 0.26626788940476925,
+        "target.signal": 1.0,
+        "target.validity": 1.0
       }
     },
     "breast_cancer": {
-      "overall": 0.8892239652808778,
-      "verdict": "GO",
+      "overall": 0.8037877107849658,
+      "verdict": "CAUTION",
       "categories": {
-        "quality": 0.8892239652808778,
-        "target": null,
+        "quality": 0.8904106685404286,
+        "target": 0.7419141695310639,
         "coverage": null,
-        "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "information": null
       },
       "checks": {
         "quality.cardinality": null,
@@ -65,21 +72,26 @@
         "quality.duplicates": 1.0,
         "quality.missing": 1.0,
         "quality.outliers": 0.7797956128360346,
-        "quality.size": 0.555548178849232,
-        "quality.types": 1.0
+        "quality.size": 0.562668398406537,
+        "quality.types": 1.0,
+        "target.balance": 1.0,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 0.0,
+        "target.learning_curve": 1.0,
+        "target.sample_sufficiency": 0.5481846105451078,
+        "target.signal": 1.0,
+        "target.validity": 1.0
       }
     },
     "diabetes": {
-      "overall": 0.9431409299001846,
-      "verdict": "GO",
+      "overall": 0.8627710590478659,
+      "verdict": "CAUTION",
       "categories": {
-        "quality": 0.9431409299001846,
-        "target": null,
+        "quality": 0.9465903203300368,
+        "target": 0.8029001581320296,
         "coverage": null,
-        "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "information": null
       },
       "checks": {
         "quality.cardinality": null,
@@ -87,21 +99,26 @@
         "quality.duplicates": 1.0,
         "quality.missing": 1.0,
         "quality.outliers": 1.0,
-        "quality.size": 0.6588455794011083,
-        "quality.types": 1.0
+        "quality.size": 0.6795419219802208,
+        "quality.types": 1.0,
+        "target.balance": null,
+        "target.distribution": 1.0,
+        "target.label_consistency": 1.0,
+        "target.leakage": 1.0,
+        "target.learning_curve": 0.0,
+        "target.sample_sufficiency": 0.9464522650130731,
+        "target.signal": 0.6398245790875966,
+        "target.validity": 1.0
       }
     },
     "adult": {
-      "overall": 0.996373794866895,
+      "overall": 0.9885173109797546,
       "verdict": "GO",
       "categories": {
         "quality": 0.996373794866895,
-        "target": null,
+        "target": 0.9829055367746544,
         "coverage": null,
-        "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "information": null
       },
       "checks": {
         "quality.cardinality": 1.0,
@@ -110,7 +127,15 @@
         "quality.missing": 1.0,
         "quality.outliers": 0.9746165640682655,
         "quality.size": 1.0,
-        "quality.types": 1.0
+        "quality.types": 1.0,
+        "target.balance": 0.8938438393644257,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 1.0,
+        "target.learning_curve": 0.9968368403125775,
+        "target.sample_sufficiency": 1.0,
+        "target.signal": 1.0,
+        "target.validity": 1.0
       }
     },
     "hospital_dirty": {
@@ -118,12 +143,9 @@
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7533438910271025,
-        "target": null,
         "coverage": null,
         "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "target": null
       },
       "checks": {
         "quality.cardinality": 0.373489010989011,
@@ -132,7 +154,15 @@
         "quality.missing": 1.0,
         "quality.outliers": 0.7332515595340399,
         "quality.size": 1.0,
-        "quality.types": 0.5
+        "quality.types": 0.5,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null
       }
     },
     "hospital_clean": {
@@ -140,12 +170,9 @@
       "verdict": "GO",
       "categories": {
         "quality": 0.8689935064935065,
-        "target": null,
         "coverage": null,
         "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "target": null
       },
       "checks": {
         "quality.cardinality": 0.7139610389610389,
@@ -154,7 +181,15 @@
         "quality.missing": 1.0,
         "quality.outliers": null,
         "quality.size": 1.0,
-        "quality.types": 1.0
+        "quality.types": 1.0,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null
       }
     },
     "flights_dirty": {
@@ -162,12 +197,9 @@
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7031906365239698,
-        "target": null,
         "coverage": null,
         "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "target": null
       },
       "checks": {
         "quality.cardinality": 0.0,
@@ -176,7 +208,15 @@
         "quality.missing": 0.6953342953342954,
         "quality.outliers": null,
         "quality.size": 1.0,
-        "quality.types": 0.5238095238095238
+        "quality.types": 0.5238095238095238,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null
       }
     },
     "flights_clean": {
@@ -184,12 +224,9 @@
       "verdict": "GO",
       "categories": {
         "quality": 0.9377480158730158,
-        "target": null,
         "coverage": null,
         "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "target": null
       },
       "checks": {
         "quality.cardinality": 0.6264880952380952,
@@ -198,7 +235,15 @@
         "quality.missing": 1.0,
         "quality.outliers": null,
         "quality.size": 1.0,
-        "quality.types": 1.0
+        "quality.types": 1.0,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null
       }
     },
     "beers_dirty": {
@@ -206,12 +251,9 @@
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7164730547066054,
-        "target": null,
         "coverage": null,
         "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "target": null
       },
       "checks": {
         "quality.cardinality": 0.0,
@@ -220,20 +262,25 @@
         "quality.missing": 0.9244022920371469,
         "quality.outliers": 1.0,
         "quality.size": 1.0,
-        "quality.types": 0.09090909090909094
+        "quality.types": 0.09090909090909094,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null
       }
     },
     "beers_clean": {
       "overall": 0.80484555949879,
-      "verdict": "GO",
+      "verdict": "CAUTION",
       "categories": {
         "quality": 0.80484555949879,
-        "target": null,
         "coverage": null,
         "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "target": null
       },
       "checks": {
         "quality.cardinality": 0.0,
@@ -242,7 +289,15 @@
         "quality.missing": 0.9369492195218336,
         "quality.outliers": 1.0,
         "quality.size": 1.0,
-        "quality.types": 0.6969696969696969
+        "quality.types": 0.6969696969696969,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null
       }
     },
     "tax_dirty": {
@@ -250,12 +305,9 @@
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7777777777777778,
-        "target": null,
         "coverage": null,
         "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "target": null
       },
       "checks": {
         "quality.cardinality": 0.33333333333333337,
@@ -264,7 +316,15 @@
         "quality.missing": 1.0,
         "quality.outliers": 1.0,
         "quality.size": 1.0,
-        "quality.types": 0.11111111111111109
+        "quality.types": 0.11111111111111109,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null
       }
     },
     "tax_clean": {
@@ -272,12 +332,9 @@
       "verdict": "GO",
       "categories": {
         "quality": 0.8412698412698413,
-        "target": null,
         "coverage": null,
         "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "target": null
       },
       "checks": {
         "quality.cardinality": 0.33333333333333337,
@@ -286,7 +343,15 @@
         "quality.missing": 1.0,
         "quality.outliers": 1.0,
         "quality.size": 1.0,
-        "quality.types": 0.5555555555555556
+        "quality.types": 0.5555555555555556,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null
       }
     },
     "movies_dirty": {
@@ -294,12 +359,9 @@
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7695473578752974,
-        "target": null,
         "coverage": null,
         "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "target": null
       },
       "checks": {
         "quality.cardinality": 0.0,
@@ -308,7 +370,15 @@
         "quality.missing": 0.9866863660213748,
         "quality.outliers": 0.9883804332233538,
         "quality.size": 1.0,
-        "quality.types": 0.41176470588235287
+        "quality.types": 0.41176470588235287,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null
       }
     },
     "movies_clean": {
@@ -316,12 +386,9 @@
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7127003633465758,
-        "target": null,
         "coverage": null,
         "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "target": null
       },
       "checks": {
         "quality.cardinality": 0.0,
@@ -330,42 +397,52 @@
         "quality.missing": 0.9889025434260308,
         "quality.outliers": 0.0,
         "quality.size": 1.0,
-        "quality.types": 1.0
+        "quality.types": 1.0,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null
       }
     },
     "titanic": {
-      "overall": 0.5757026925788687,
+      "overall": 0.7443253652960595,
       "verdict": "CAUTION",
       "categories": {
-        "quality": 0.5757026925788687,
-        "target": null,
+        "quality": 0.567725855490387,
+        "target": 0.8704678723001112,
         "coverage": null,
-        "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "information": null
       },
       "checks": {
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
         "quality.duplicates": 0.96819589079651,
-        "quality.missing": 0.3728028274246762,
+        "quality.missing": 0.3169649678053039,
         "quality.outliers": 0.4032058441166094,
         "quality.size": 1.0,
-        "quality.types": 0.28571428571428575
+        "quality.types": 0.28571428571428575,
+        "target.balance": 1.0,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 0.6666666666666666,
+        "target.learning_curve": 0.9875614514905992,
+        "target.sample_sufficiency": 0.44855000202712486,
+        "target.signal": 1.0,
+        "target.validity": 1.0
       }
     },
     "adult_raw": {
-      "overall": 0.9956911155277298,
+      "overall": 0.9871497141538373,
       "verdict": "GO",
       "categories": {
         "quality": 0.9956911155277298,
-        "target": null,
+        "target": 0.9810487131724854,
         "coverage": null,
-        "information": null,
-        "temporal": null,
-        "text": null,
-        "other": null
+        "information": null
       },
       "checks": {
         "quality.cardinality": 1.0,
@@ -374,20 +451,170 @@
         "quality.missing": 1.0,
         "quality.outliers": 0.9698378086941092,
         "quality.size": 1.0,
-        "quality.types": 1.0
+        "quality.types": 1.0,
+        "target.balance": 0.8963839552022131,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 1.0,
+        "target.learning_curve": 0.9753868423352922,
+        "target.sample_sufficiency": 1.0,
+        "target.signal": 1.0,
+        "target.validity": 1.0
+      }
+    },
+    "breast_cancer+copy_leak": {
+      "overall": 0.49,
+      "verdict": "NO-GO",
+      "categories": {
+        "quality": 0.8892239652808778,
+        "target": 0.7404151759400524,
+        "coverage": null,
+        "information": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 0.7797956128360346,
+        "quality.size": 0.555548178849232,
+        "quality.types": 1.0,
+        "target.balance": 1.0,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 0.0,
+        "target.learning_curve": 1.0,
+        "target.sample_sufficiency": 0.5339441714304975,
+        "target.signal": 1.0,
+        "target.validity": 1.0
+      }
+    },
+    "diabetes+copy_leak": {
+      "overall": 0.49,
+      "verdict": "NO-GO",
+      "categories": {
+        "quality": 0.9431409299001846,
+        "target": 0.7548142592356268,
+        "coverage": null,
+        "information": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 0.6588455794011083,
+        "quality.types": 1.0,
+        "target.balance": null,
+        "target.distribution": 1.0,
+        "target.label_consistency": 1.0,
+        "target.leakage": 0.0,
+        "target.learning_curve": 0.8882687532657939,
+        "target.sample_sufficiency": 0.9050595798548482,
+        "target.signal": 1.0,
+        "target.validity": 1.0
+      }
+    },
+    "wine+random_labels": {
+      "overall": 0.7193520024021903,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": 0.8810202906476085,
+        "target": 0.603874653655463,
+        "coverage": null,
+        "information": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 0.2861217438856507,
+        "quality.types": 1.0,
+        "target.balance": 0.5777777777777777,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 1.0,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": 0.26626788940476925,
+        "target.signal": 0.0,
+        "target.validity": 1.0
+      }
+    },
+    "iris+minority_1pct": {
+      "overall": 0.7439605014945065,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": 0.8964146323870814,
+        "target": 0.635064693714096,
+        "coverage": null,
+        "information": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 0.3784877943224886,
+        "quality.types": 1.0,
+        "target.balance": 0.27524314092308777,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 1.0,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": 0.0,
+        "target.signal": 0.49259259259259236,
+        "target.validity": 1.0
+      }
+    },
+    "adult+minority_1pct": {
+      "overall": 0.8833441271176942,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.9648408257520967,
+        "target": 0.8251321995216924,
+        "coverage": null,
+        "information": null
+      },
+      "checks": {
+        "quality.cardinality": 1.0,
+        "quality.constant": 0.7777777777777778,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 0.9761080024868993,
+        "quality.size": 1.0,
+        "quality.types": 1.0,
+        "target.balance": 0.5,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 1.0,
+        "target.learning_curve": 0.7022453485648218,
+        "target.sample_sufficiency": 0.3865105468912558,
+        "target.signal": 1.0,
+        "target.validity": 1.0
       }
     }
   },
   "tests": {
     "iris:no_errors": "pass",
+    "iris:verdict": "pass",
     "iris:quality": "pass",
     "wine:no_errors": "pass",
+    "wine:verdict": "pass",
     "wine:quality": "pass",
+    "wine:target.signal": "pass",
     "breast_cancer:no_errors": "pass",
+    "breast_cancer:verdict": "pass",
+    "breast_cancer:overall": "pass",
     "breast_cancer:quality": "pass",
     "diabetes:no_errors": "pass",
+    "diabetes:verdict": "pass",
     "diabetes:quality": "pass",
     "adult:no_errors": "pass",
+    "adult:verdict": "pass",
     "hospital_dirty:no_errors": "pass",
     "hospital_clean:no_errors": "pass",
     "flights_dirty:no_errors": "pass",
@@ -399,17 +626,35 @@
     "movies_dirty:no_errors": "pass",
     "movies_clean:no_errors": "pass",
     "titanic:no_errors": "pass",
+    "titanic:target.leakage": "pass",
     "adult_raw:no_errors": "pass",
+    "adult_raw:verdict": "pass",
+    "breast_cancer+copy_leak:no_errors": "pass",
+    "breast_cancer+copy_leak:verdict": "pass",
+    "diabetes+copy_leak:no_errors": "pass",
+    "diabetes+copy_leak:verdict": "pass",
+    "wine+random_labels:no_errors": "pass",
+    "wine+random_labels:verdict": "pass",
+    "wine+random_labels:target.signal": "pass",
+    "iris+minority_1pct:no_errors": "pass",
+    "iris+minority_1pct:verdict": "pass",
+    "iris+minority_1pct:target.balance": "pass",
+    "adult+minority_1pct:no_errors": "pass",
+    "adult+minority_1pct:target.balance": "pass",
     "wine_missing:quality.missing": "pass",
     "wine_missing:overall": "pass",
     "wine_duplicates:quality.duplicates": "pass",
     "wine_duplicates:overall": "pass",
     "wine_outliers:quality.outliers": "pass",
     "wine_outliers:overall": "pass",
+    "wine_label_noise:target.signal": "pass",
+    "wine_label_noise:overall": "pass",
+    "breast_cancer_minority:target.balance": "pass",
     "hospital_clean_over_dirty": "pass",
     "flights_clean_over_dirty": "pass",
     "beers_clean_over_dirty": "pass",
     "tax_clean_over_dirty": "pass",
-    "movies_clean_over_dirty": "pass"
+    "movies_clean_over_dirty": "pass",
+    "signal_over_noise": "pass"
   }
 }
