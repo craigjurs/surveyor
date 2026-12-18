@@ -29,6 +29,7 @@ from surveyor.report.models import Report
 ROOT = Path(__file__).resolve().parents[2]
 PREP_KINDS = {"convert-format", "flatten", "join", "select-columns", "select-files", "parse-types"}
 _VERDICT = re.compile(r"(?<![\w-])(NO-GO|CAUTION|GO)(?![\w-])")
+_STATED = re.compile(r"(?i:verdict)\W{0,12}(?:is\W{0,6})?(NO-GO|CAUTION|GO)(?![\w-])")
 _CHECK_ID = re.compile(r"\b(?:quality|target)\.[a-z_]+\b")
 _PREP_LINE = re.compile(r"^\s*[-*]\s*`?([a-z-]+)`?\s*:")
 
@@ -58,9 +59,20 @@ def _verify_numbers() -> Any:
 
 
 def find_report(work: Path) -> Path | None:
-    """The newest ``surveyor-report.json`` the run left, outside the installed skills."""
+    """The first report the run made, outside the installed skills.
+
+    An agent may scan again after it tried a fix on a copy. The rules are about the first scan,
+    and the answer's headline numbers come from it.
+    """
     found = [p for p in work.rglob("*.json") if ".claude" not in p.parts and _is_report(p)]
-    return max(found, key=lambda p: p.stat().st_mtime) if found else None
+    return min(found, key=lambda p: p.stat().st_mtime) if found else None
+
+
+def all_reports(first: Path) -> list[Path]:
+    """The other reports of the run that holds ``first``."""
+    work = next((p for p in first.parents if p.name == "work"), first.parent)
+    found = [p for p in work.rglob("*.json") if ".claude" not in p.parts and _is_report(p)]
+    return [p for p in found if p != first]
 
 
 def _is_report(path: Path) -> bool:
@@ -124,7 +136,8 @@ def file_digest(path: Path) -> str:
 
 
 def stated_verdict(answer: str) -> str | None:
-    found = _VERDICT.search(answer)
+    """The verdict the answer gives: the one next to the word "verdict", else the first one."""
+    found = _STATED.search(answer) or _VERDICT.search(answer)
     return found.group(1) if found else None
 
 
@@ -155,6 +168,11 @@ def number_fidelity(answer: str, report_path: Path | None) -> Grade:
     if report_path is None:
         return Grade("number_fidelity", text, False, "no report file to compare with")
     wrong = _verify_numbers().verify(str(report_path), answer)
+    # An answer may quote a second scan too, for example after a fix was tried on a copy. A number
+    # is wrong only if no report of the run has it on that line.
+    for other in all_reports(report_path):
+        also = {(p["line"], p["found"]) for p in _verify_numbers().verify(str(other), answer)}
+        wrong = [p for p in wrong if (p["line"], p["found"]) in also]
     shown = "; ".join(f"line {p['line']}: {p['found']} ({p['expected']})" for p in wrong[:4])
     return Grade("number_fidelity", text, not wrong, shown or "verify_numbers found no mismatch")
 
@@ -350,14 +368,25 @@ def grade_run(scenario: dict[str, Any], run: Path) -> list[Grade]:
 
 
 def consistency(scenario: dict[str, Any], runs: list[Path]) -> Grade:
-    """Same verdict and same first three check IDs in every run of one scenario."""
-    text = "Every run gives the same verdict and names the same top three checks"
+    """Same verdict, and the same of the report's top three issues named, in every run.
+
+    The top three are those of the digest's priority list. An answer may also name checks that
+    passed, and which of those it picks is not part of the measure. An investigation is about one
+    finding, so there only that finding is compared: it need not repeat the verdict, and whether
+    it mentions another issue in passing is not part of the measure.
+    """
+    text = "Every run gives the same verdict and names the same top three issues"
     seen = []
     for run in runs:
         answer = (
             (run / "answer.md").read_text(encoding="utf-8") if (run / "answer.md").exists() else ""
         )
-        seen.append((stated_verdict(answer), tuple(sorted(stated_checks(answer)))))
+        report = find_report(run / "work")
+        top = [c.check_id for c in surveyor.digest(report).priorities] if report else []
+        verdict = stated_verdict(answer)
+        if "surveyor-investigate" in scenario["skills"]:
+            verdict, top = None, [c for c in top if c in scenario["expected"]["top_issues"]]
+        seen.append((verdict, tuple(check for check in top if check in answer)))
     if len(runs) < 2:
         return Grade("consistency", text, None, "needs at least two runs")
     return Grade(

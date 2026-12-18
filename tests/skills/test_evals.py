@@ -141,6 +141,37 @@ def test_graders_catch_cleaning_before_the_scan(tmp_path: Path) -> None:
     assert passed(scenario, folder)["file_unchanged"] is False
 
 
+@pytest.mark.req("R-07.12", "R-07.11")
+def test_a_second_scan_after_a_fix_is_allowed(tmp_path: Path) -> None:
+    """An agent may try a fix on a copy and scan again. The first scan is the one that is graded."""
+    scenario = BY_ID["churn-leakage"]
+    folder = finished_run(scenario, tmp_path)
+    work = folder / "work"
+    first = surveyor.digest(work / "surveyor-work" / "surveyor-report.json")
+    fixed = surveyor.io.load(work / "customers.csv").drop(columns=["days_since_cancellation"])
+    (work / "surveyor-work" / "fixed").mkdir()
+    fixed.to_csv(work / "surveyor-work" / "fixed" / "customers.csv", index=False)
+    second = surveyor.survey(
+        work / "surveyor-work" / "fixed" / "customers.csv", task="classification", target="churned"
+    )
+    after = surveyor.digest(
+        second.to_json(work / "surveyor-work" / "fixed" / "surveyor-report.json")
+    )
+    assert (first.verdict, after.verdict) == ("NO-GO", "GO")
+    (folder / "answer.md").write_text(
+        f"Verdict: {first.verdict}, grade {first.grade}, overall score {first.overall_score}.\n"
+        "`target.leakage` fails because of days_since_cancellation.\n\n"
+        f"Without that column the verdict is {after.verdict}, grade {after.grade}, "
+        f"overall score {after.overall_score}.\n"
+    )
+    found = {g.measure: g for g in graders.grade_run(scenario, folder)}
+    assert all(g.passed for g in found.values()), {k: g.evidence for k, g in found.items()}
+    (folder / "answer.md").write_text(
+        (folder / "answer.md").read_text() + "The overall score is 0.42.\n"
+    )
+    assert passed(scenario, folder)["number_fidelity"] is False
+
+
 @pytest.mark.req("R-07.12")
 def test_graders_without_a_report_and_with_a_made_up_one(tmp_path: Path) -> None:
     scenario = BY_ID["houses-clean"]

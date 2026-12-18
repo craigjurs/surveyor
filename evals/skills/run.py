@@ -379,8 +379,15 @@ def run_triggers(
             "rate": round(right / len(rows), 3),
         }
     lowest = min(s["rate"] for s in by_skill.values())
+    worst = round(lowest * len(rows))
     found = {
-        "summary": {"rate": lowest, "gate": GATES["triggering"], "by_skill": by_skill},
+        "summary": {
+            "passed": worst,
+            "of": len(rows),
+            "rate": lowest,
+            "gate": GATES["triggering"],
+            "by_skill": by_skill,
+        },
         "prompts": rows,
     }
     (out / "triggers.json").write_text(json.dumps(found, indent=2) + "\n")
