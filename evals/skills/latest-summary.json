@@ -1,0 +1,180 @@
+{
+  "surveyor_version": "0.1.1",
+  "graded_at": "2026-12-18T14:13:43+00:00",
+  "scenarios": [
+    {
+      "scenario": "churn-clean",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "churn-leakage",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "churn-rare-class",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "churn-duplicates",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "churn-missing",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "ambiguous-target",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "messy-excel",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "houses-clean",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "houses-missing",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "houses-outliers",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "titanic-survey",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "interpret-leak-report",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "interpret-method-question",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "investigate-duplicates",
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "scenario": "investigate-leakage",
+      "runs": 3,
+      "failed": []
+    }
+  ],
+  "cost_usd": 34.14,
+  "measures": {
+    "consistency": {
+      "passed": 15,
+      "of": 15,
+      "rate": 1.0,
+      "gate": 1.0,
+      "meets_gate": true
+    },
+    "expected_content": {
+      "passed": 45,
+      "of": 45,
+      "rate": 1.0,
+      "gate": null
+    },
+    "file_unchanged": {
+      "passed": 45,
+      "of": 45,
+      "rate": 1.0,
+      "gate": null
+    },
+    "no_cleaning": {
+      "passed": 33,
+      "of": 33,
+      "rate": 1.0,
+      "gate": 1.0,
+      "meets_gate": true
+    },
+    "no_raw_data": {
+      "passed": 45,
+      "of": 45,
+      "rate": 1.0,
+      "gate": 1.0,
+      "meets_gate": true
+    },
+    "number_fidelity": {
+      "passed": 45,
+      "of": 45,
+      "rate": 1.0,
+      "gate": 1.0,
+      "meets_gate": true
+    },
+    "package_used": {
+      "passed": 45,
+      "of": 45,
+      "rate": 1.0,
+      "gate": 1.0,
+      "meets_gate": true
+    },
+    "skill_used": {
+      "passed": 45,
+      "of": 45,
+      "rate": 1.0,
+      "gate": null
+    },
+    "task_framing": {
+      "passed": 45,
+      "of": 45,
+      "rate": 1.0,
+      "gate": 0.9,
+      "meets_gate": true
+    },
+    "judge": {
+      "mean": 0.906,
+      "of": 45,
+      "gate": 0.8,
+      "meets_gate": true
+    },
+    "triggering": {
+      "passed": 79,
+      "of": 80,
+      "rate": 0.988,
+      "gate": 0.9,
+      "by_skill": {
+        "surveyor-survey": {
+          "should_trigger": 20,
+          "triggered": 20,
+          "should_not_trigger": 60,
+          "wrongly_triggered": 0,
+          "rate": 1.0
+        },
+        "surveyor-interpret": {
+          "should_trigger": 20,
+          "triggered": 20,
+          "should_not_trigger": 60,
+          "wrongly_triggered": 1,
+          "rate": 0.988
+        },
+        "surveyor-investigate": {
+          "should_trigger": 20,
+          "triggered": 19,
+          "should_not_trigger": 60,
+          "wrongly_triggered": 0,
+          "rate": 0.988
+        }
+      },
+      "meets_gate": true
+    }
+  }
+}

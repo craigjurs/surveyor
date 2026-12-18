@@ -19,7 +19,8 @@ QUANTILES = (0.01, 0.05, 0.25, 0.50, 0.75, 0.95, 0.99)
 @register_check
 class Distribution(Check):
     id = "target.distribution"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("signal-diagnosis",)
     category = "target"
     title = "Target distribution"
     applies_to = frozenset({TaskType.REGRESSION})

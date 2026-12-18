@@ -27,6 +27,7 @@ jobs:
       - run: mypy src
       - run: python scripts/trace.py
       - run: python scripts/gen_check_docs.py --check
+      - run: python scripts/sync_skills.py --check
 
   test:
     strategy:

@@ -73,10 +73,44 @@ counting.
 | `surveyor tasks` | List task types and their fields |
 | `surveyor schema` | Show the report's JSON Schema |
 | `surveyor version` | Show versions |
+| `surveyor digest REPORT` | Summarise a report, most important findings first |
+| `surveyor diff A B` | Compare two reports, for example before and after a fix |
+| `surveyor skills install` | Install the agent skills (see below) |
 
 Every command takes `--json` and then prints one JSON document to stdout. `scan` exits with 0 on
 success, 1 if the score is below `--fail-under`, 2 for a usage or input error, and 3 for an
 internal error.
+
+Each command has a Python function that returns the same content: `surveyor.survey()`,
+`profile_data()`, `list_checks()`, `explain()`, `tasks()`, `report_schema()`, `version_info()`,
+`digest()`, `diff()`, and `surveyor.skills.install()`, `list_skills()`, `path()` and
+`instructions()`.
+
+## Use it with an AI assistant
+
+Surveyor measures. Three skills teach an assistant how to use those measurements:
+
+| Skill | What the assistant does with it |
+|---|---|
+| `surveyor-survey` | Works out the task with you, runs the survey on the data as it is |
+| `surveyor-interpret` | Explains the report in plain language, and checks every number it quotes |
+| `surveyor-investigate` | Follows up one finding, such as leakage or duplicates, with a playbook |
+
+The skills come with the package, so they always match its version.
+
+```bash
+surveyor skills install --host claude-code              # for you, in ~/.claude/skills
+surveyor skills install --host codex --scope project    # for this repository
+surveyor skills install --host genie-code               # your Databricks user folder
+surveyor skills install --dest some/folder              # anywhere else
+```
+
+`--dry-run` shows what would be written. Installing into Databricks from a laptop needs
+`pip install "data-surveyor[databricks]"` and a sign-in (`databricks auth login`).
+If your assistant doesn't load skills, `surveyor skills instructions` prints the same guidance as
+one file for its instruction file, for example `AGENTS.md`.
+
+Then ask in your own words: "Is customers.csv good enough to predict churn?"
 
 ## Privacy
 
@@ -90,6 +124,7 @@ uv venv && source .venv/bin/activate && uv pip install -e ".[dev,io,viz]"
 pytest -m "not network"
 ruff check . && ruff format --check . && mypy src
 python scripts/trace.py
+python scripts/sync_skills.py --check
 python -m benchmarks.run --offline
 ```
 

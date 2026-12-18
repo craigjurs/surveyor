@@ -65,8 +65,14 @@ path = "src/surveyor/_version.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/surveyor"]
 
+# The skills ship inside the wheel (SPEC-09 R-09.23). skills/ is the one source.
+[tool.hatch.build.targets.wheel.force-include]
+"skills/surveyor-survey" = "surveyor/_skills/surveyor-survey"
+"skills/surveyor-interpret" = "surveyor/_skills/surveyor-interpret"
+"skills/surveyor-investigate" = "surveyor/_skills/surveyor-investigate"
+
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+include = ["src", "skills", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
 
 [tool.ruff]
 line-length = 100
@@ -82,7 +88,7 @@ strict = true
 files = ["src"]
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "scipy.*", "matplotlib.*", "threadpoolctl.*"]
+module = ["sklearn.*", "scipy.*", "matplotlib.*", "threadpoolctl.*", "databricks.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

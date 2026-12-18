@@ -25,9 +25,15 @@ from surveyor.core.runner import Runner
 from surveyor.core.scoring import aggregate
 from surveyor.core.task import TaskSpec
 from surveyor.profile import infer_schema, named_frame
-from surveyor.report.models import SCHEMA_VERSION, ColumnInfo, DatasetInfo, Report
+from surveyor.report.models import (
+    SCHEMA_VERSION,
+    ColumnInfo,
+    DatasetInfo,
+    Report,
+    ReportRubric,
+)
 from surveyor.scoring import load_rubric
-from surveyor.tasks import build_task, check_checked_columns, check_columns, check_task
+from surveyor.task_setup import build_task, check_checked_columns, check_columns, check_task
 
 
 def survey(
@@ -127,6 +133,10 @@ def run_survey(
         category_scores=categories,
         overall=overall,
         environment=_environment(),
+        rubric=ReportRubric(
+            categories=dict(rubric.categories),
+            checks={r.check_id: rubric.checks.get(r.check_id, 1.0) for r in outcome.results},
+        ),
     )
 
 

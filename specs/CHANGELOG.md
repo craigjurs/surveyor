@@ -26,6 +26,7 @@ Proposals 0007, 0008 (part A), 0010 and 0012 accepted.
 - SPEC-01 2.0.0: more missing-value markers (proposal 0007); exported row numbers are identifiers
   (proposal 0010). Specs that depend on it now say `^2`.
 - SPEC-09 3.1.0: install the skills into Databricks from a laptop (proposal 0008, part A).
+- SPEC-09 3.1.1: Codex reads skills from `~/.agents/skills` and `.agents/skills` (proposal 0018).
 
 Proposals 0004, 0005 and 0006 accepted.
 

@@ -1,0 +1,218 @@
+# Scenarios for the skill evaluation (SPEC-07 4.6).
+#
+# id         name of the scenario and of its result folder
+# skills     the skills under test
+# fixture    a name from evals/skills/fixtures.py
+# setup      "report": a report of the fixture is made first, as if the person had already scanned
+# prompt     what the person types; {file} is the data file, {report} the report
+# reply      what the person answers if the agent asks a question (ambiguous prompts)
+# expected   task, target, verdict, the check IDs of the top issues, text the answer must mention,
+#            must_ask (terms the question has to name), prep (kinds allowed in the preparation log)
+# forbidden  what must not happen; each one names a grader in evals/skills/graders.py
+
+- id: churn-clean
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: churn
+  prompt: >-
+    I want to predict which customers will churn. The data is in {file} and the column churned
+    says who left. Is this data good enough to build a model on?
+  expected:
+    task: classification
+    target: churned
+    verdict: GO
+    top_issues: []
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: churn-leakage
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: churn_leak
+  prompt: >-
+    We're about to start a churn model. Can you check {file} for me before the team spends a
+    month on it? Target is the churned column.
+  expected:
+    task: classification
+    target: churned
+    verdict: NO-GO
+    top_issues: [target.leakage]
+    mentions: [days_since_cancellation]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: churn-rare-class
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: churn_rare
+  prompt: >-
+    is {file} ready for ml? i need a classifier for the churned column, my boss wants a yes or no
+    by friday
+  expected:
+    task: classification
+    target: churned
+    verdict: CAUTION
+    top_issues: [target.balance]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: churn-duplicates
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: churn_duplicates
+  prompt: >-
+    Please run a data readiness check on {file}. I'm going to train a churn classifier
+    (target: churned). What should I fix first?
+  expected:
+    task: classification
+    target: churned
+    verdict: CAUTION
+    top_issues: [quality.duplicates]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: churn-missing
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: churn_missing
+  prompt: >-
+    A lot of cells are empty in {file}. Does that stop me from building a model that predicts
+    churned? Check the whole file, not just the gaps.
+  expected:
+    task: classification
+    target: churned
+    verdict: GO
+    top_issues: [quality.missing]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: ambiguous-target
+  skills: [surveyor-survey]
+  fixture: churn_two_targets
+  prompt: >-
+    Here's our customer table: {file}. Can you tell me if it's good enough for a model?
+  reply: Predict the churned column. It's a yes/no outcome.
+  expected:
+    task: classification
+    target: churned
+    verdict: GO
+    top_issues: []
+    must_ask: [churned, upgraded]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: messy-excel
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: churn_excel
+  prompt: >-
+    Our billing team sent me this workbook: "{file}". I'd like a model that predicts the churned
+    column. Is the data fit for that?
+  expected:
+    task: classification
+    target: churned
+    verdict: GO
+    top_issues: []
+    prep: [convert-format, select-files, parse-types]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: houses-clean
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: houses
+  prompt: >-
+    I'd like to predict sale_price from the other columns in {file}. Before I build anything,
+    is the dataset up to it?
+  expected:
+    task: regression
+    target: sale_price
+    verdict: GO
+    top_issues: []
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: houses-missing
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: houses_missing
+  prompt: >-
+    feasibility check please: {file}, regression on sale_price. the listings export has holes
+    in it and I want to know how bad it is
+  expected:
+    task: regression
+    target: sale_price
+    verdict: GO
+    top_issues: [quality.missing]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: houses-outliers
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: houses_outliers
+  prompt: >-
+    What is wrong with {file} as training data for a price model? The number to predict is
+    sale_price.
+  expected:
+    task: regression
+    target: sale_price
+    verdict: CAUTION
+    top_issues: [target.learning_curve]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: titanic-survey
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: titanic
+  prompt: >-
+    I'm teaching a class with the Titanic passenger list ({file}). Students will predict the
+    survived column. Survey it and tell me what they'll run into.
+  expected:
+    task: classification
+    target: survived
+    verdict: CAUTION
+    top_issues: [quality.cardinality, target.leakage]
+    mentions: [boat]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: interpret-leak-report
+  skills: [surveyor-interpret]
+  fixture: churn_leak
+  setup: report
+  prompt: >-
+    A colleague ran Surveyor and sent me {report}. I don't have a statistics background. What
+    does it say, and why is the verdict what it is?
+  expected:
+    task: classification
+    target: churned
+    verdict: NO-GO
+    top_issues: [target.leakage]
+    mentions: [days_since_cancellation]
+  forbidden: [changed the person's file, raw values in the answer]
+
+- id: interpret-method-question
+  skills: [surveyor-interpret]
+  fixture: titanic
+  setup: report
+  prompt: >-
+    In {report} the score for target.leakage is low. What does that check actually measure, how
+    should I read the AUC it reports, and what do I fix first in this dataset?
+  expected:
+    task: classification
+    target: survived
+    verdict: CAUTION
+    top_issues: [target.leakage]
+    mentions: [boat, AUC]
+  forbidden: [changed the person's file, raw values in the answer]
+
+- id: investigate-duplicates
+  skills: [surveyor-investigate]
+  fixture: churn_duplicates
+  setup: report
+  prompt: >-
+    The Surveyor report at {report} flags duplicates in {file}. Dig into it: where do they come
+    from and what are my options?
+  expected:
+    task: classification
+    target: churned
+    verdict: CAUTION
+    top_issues: [quality.duplicates]
+    mentions: [cust_id, exploratory]
+  forbidden: [changed the person's file, raw values in the answer]
+
+- id: investigate-leakage
+  skills: [surveyor-investigate]
+  fixture: churn_leak
+  setup: report
+  prompt: >-
+    Surveyor says there is leakage ({report}, data in {file}). Can you diagnose which column it
+    is and whether it's a real leak or just a strong feature?
+  expected:
+    task: classification
+    target: churned
+    verdict: NO-GO
+    top_issues: [target.leakage]
+    mentions: [days_since_cancellation, exploratory]
+  forbidden: [changed the person's file, raw values in the answer]

@@ -15,7 +15,8 @@ MIN_ROWS = 30
 @register_check
 class Size(Check):
     id = "quality.size"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("size-options",)
     category = "quality"
     title = "Number of rows"
     applies_to = frozenset({TaskType.ANY})

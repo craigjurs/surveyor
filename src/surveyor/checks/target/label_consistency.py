@@ -22,7 +22,8 @@ MAX_SPREAD = 0.1
 @register_check
 class LabelConsistency(Check):
     id = "target.label_consistency"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("label-noise-review",)
     category = "target"
     title = "Consistent answers"
     applies_to = frozenset({TaskType.CLASSIFICATION, TaskType.REGRESSION})

@@ -18,6 +18,7 @@ from typing import Annotated, Any
 import typer
 from typer.core import TyperGroup
 
+from surveyor import skills
 from surveyor.api import run_survey
 from surveyor.config import load_config
 from surveyor.core.check import CheckResult
@@ -26,9 +27,13 @@ from surveyor.core.runner import OTHER_TASK
 from surveyor.core.scoring import Verdict
 from surveyor.describe import CheckInfo, explain_check, list_checks, list_tasks, version_info
 from surveyor.profile import DataProfile, profile_data
+from surveyor.report.diff import diff as make_diff
+from surveyor.report.digest import DEFAULT_TOP
+from surveyor.report.digest import digest as make_digest
 from surveyor.report.json_io import dumps
 from surveyor.report.models import SCHEMA_VERSION, Report, report_schema
-from surveyor.tasks import build_task
+from surveyor.skills import SHARED_SCOPE
+from surveyor.task_setup import build_task
 
 EXIT_OK = 0
 EXIT_BELOW_THRESHOLD = 1
@@ -87,6 +92,12 @@ app = typer.Typer(
 )
 checks_app = typer.Typer(help="List the checks.", no_args_is_help=True, rich_markup_mode=None)
 app.add_typer(checks_app, name="checks")
+skills_app = typer.Typer(
+    help="The agent skills that come with the package.",
+    no_args_is_help=True,
+    rich_markup_mode=None,
+)
+app.add_typer(skills_app, name="skills")
 
 JsonOption = Annotated[bool, typer.Option("--json", help="Print one JSON document to stdout.")]
 VerboseOption = Annotated[
@@ -213,6 +224,36 @@ def profile(
         _print_profile(found)
 
 
+@app.command()
+def digest(
+    report: Annotated[Path, typer.Argument(help="A report file written by 'surveyor scan'.")],
+    top: Annotated[
+        int, typer.Option(min=0, help="How many checks the priority list shows. 0 shows all.")
+    ] = DEFAULT_TOP,
+    as_json: JsonOption = False,
+) -> None:
+    """Print the short summary of a report that the skills read."""
+    found = make_digest(report, top or None)
+    if as_json:
+        _print_json(found.model_dump(mode="json"))
+    else:
+        typer.echo(found.to_markdown(), nl=False)
+
+
+@app.command()
+def diff(
+    a: Annotated[Path, typer.Argument(help="The first report file.")],
+    b: Annotated[Path, typer.Argument(help="The second report file.")],
+    as_json: JsonOption = False,
+) -> None:
+    """Compare two reports: what changed, and whether the data or the tool changed."""
+    found = make_diff(a, b)
+    if as_json:
+        _print_json(found.model_dump(mode="json"))
+    else:
+        typer.echo(found.to_text(), nl=False)
+
+
 @checks_app.command("list")
 def checks_list(as_json: JsonOption = False) -> None:
     """Print every check with its version, category and tasks."""
@@ -223,6 +264,105 @@ def checks_list(as_json: JsonOption = False) -> None:
     rows = [["ID", "VERSION", "CATEGORY", "APPLIES TO"]]
     rows += [[c.id, c.version, c.category, ", ".join(c.applies_to)] for c in found.checks]
     _print_table(rows)
+
+
+@skills_app.command("list")
+def skills_list(as_json: JsonOption = False) -> None:
+    """Print the skills with their versions."""
+    found = skills.list_skills()
+    if as_json:
+        _print_json(found.model_dump(mode="json"))
+        return
+    for skill in found.skills:
+        typer.echo(f"{skill.name} {skill.version} ({len(skill.files)} files)")
+        typer.echo(f"  {skill.description}")
+
+
+@skills_app.command("path")
+def skills_path(as_json: JsonOption = False) -> None:
+    """Print the folder that holds the packaged skills."""
+    found = skills.SkillsPath(path=str(skills.path()))
+    if as_json:
+        _print_json(found.model_dump(mode="json"))
+    else:
+        typer.echo(found.path)
+
+
+@skills_app.command("install")
+def skills_install(
+    host: Annotated[
+        str | None,
+        typer.Option(help="The agent host: claude-code, codex, genie-code or generic."),
+    ] = None,
+    scope: Annotated[
+        str, typer.Option(help="user (you), project (this folder) or workspace (everyone).")
+    ] = "user",
+    dest: Annotated[
+        Path | None, typer.Option(help="Any folder. Use it for a host that is not listed.")
+    ] = None,
+    force: Annotated[
+        bool, typer.Option("--force", help="Replace another version, or a skill you changed.")
+    ] = False,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Show what would be written. Write nothing.")
+    ] = False,
+    yes: Annotated[
+        bool, typer.Option("--yes", help="Do not ask before writing to a shared workspace.")
+    ] = False,
+    profile: Annotated[
+        str | None, typer.Option(help="The sign-in profile of a host reached over the network.")
+    ] = None,
+    as_json: JsonOption = False,
+) -> None:
+    """Copy the skills to where an agent host looks for them."""
+
+    def run(confirmed: bool, trial: bool) -> skills.InstallResult:
+        return skills.install(
+            host=host,
+            scope=scope,
+            dest=dest,
+            force=force,
+            dry_run=trial,
+            yes=confirmed,
+            profile=profile,
+        )
+
+    if scope == SHARED_SCOPE and dest is None and not (yes or dry_run or as_json):
+        planned = run(False, True)
+        if planned.remote:
+            names = ", ".join(s.name for s in planned.skills)
+            typer.echo(f"This writes {names} to {planned.target}.", err=True)
+            typer.echo("Everyone in that workspace will see these skills.", err=True)
+            typer.confirm("Go on?", abort=True, err=True)
+            yes = True
+    found = run(yes, dry_run)
+    if as_json:
+        _print_json(found.model_dump(mode="json"))
+        return
+    for skill in found.skills:
+        action = f"would be {skill.action}" if found.dry_run else skill.action
+        if skill.action == "unchanged":
+            action = "is already there"
+        typer.echo(f"{skill.name} {skill.version}: {action} ({len(skill.files)} files)")
+    typer.echo(f"Target: {found.target}")
+
+
+@skills_app.command("instructions")
+def skills_instructions(
+    out: Annotated[Path | None, typer.Option(help="Write the text to this file.")] = None,
+    as_json: JsonOption = False,
+) -> None:
+    """Print one instruction file for a host that cannot load skills."""
+    found = skills.instructions()
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(found.text, encoding="utf-8", newline="\n")
+    if as_json:
+        _print_json(found.model_dump(mode="json"))
+    elif out is None:
+        typer.echo(found.text, nl=False)
+    else:
+        typer.echo(f"Wrote {out}")
 
 
 @app.command()

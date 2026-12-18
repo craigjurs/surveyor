@@ -1,0 +1,322 @@
+[
+  {
+    "prompt": "we have about 40k rows of loan applications in data/loans_2023.parquet and my manager wants to know if it's even worth trying a default model on it. can you check whether the data is good enough?",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "Before I spend a sprint on a churn model: is customers.csv ready for machine learning? The target column is called churned.",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "Can you do a data readiness check on warehouse_export.csv? We'd like to predict delivery_delay_days from the other columns.",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "is this dataset fit for an ML project?? its in ~/work/claims/claims_q3.xlsx, we want to flag fraudulent claims (column is_fraud)",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "I inherited a table of 12,000 patient visits (visits.csv). Someone wants a readmission classifier. What is wrong with this dataset before I start modelling?",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "feasibility check pls. sales_leads.csv, target = converted. just tell me go or no go",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "My team lead asked for a data quality assessment of telemetry.parquet before we build the failure prediction model on it. Target is failed_within_30d.",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "Could you survey housing_listings.csv for me? I want to know if I can predict price from it or if I need more data first.",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "We're scoping a project to predict employee attrition. HR sent hr_dump.xlsx. Is there enough here and is it clean enough to model?",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "I have a csv of sensor readings with a label column 'defect'. how do i know if it's good enough to train on? file is line4_sensors.csv",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "Run surveyor on data/train.csv with target y and tell me what comes out",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "Do we have enough rows in subscriptions.csv to build a model that predicts cancellation? There are only about 900 customers and 60 columns.",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "Kickoff is Monday for the credit scoring model. Can you look at applications.parquet (label: defaulted) and tell me if there are any showstoppers in the data?",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "I want a second opinion on whether this data can support a regression model for energy use. File: meters_2022.csv, target kwh. Please check it properly, not just df.describe().",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "the data science team says our crm export isn't 'model ready'. can you check crm_export.csv yourself and tell me if that's true? we want to predict upsell (yes/no)",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "Assess the readiness of retail_baskets.csv for a model that predicts whether a customer returns within 90 days (returned_90d).",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "Here is the dataset for my thesis: survey_responses.csv. I plan to classify respondents by the column segment. Is the data suitable for that, and what are its weak points?",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "quick one - can I trust tickets.csv enough to train a priority classifier on it (target: priority)? want a sanity check on the data before I start",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "We got a data dump from a vendor (vendor_feed.json, one record per line). Before we pay for more, is what we have good enough to predict the field 'label'?",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "Check my data before modelling please. Path is /data/projects/pricing/quotes.csv and the thing to predict is won.",
+    "skill": "surveyor-survey"
+  },
+  {
+    "prompt": "I ran the scan and got surveyor-report.json back. Verdict says CAUTION with grade C. What does that actually mean for my project?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "can you explain this surveyor report to me like i'm not a statistician? it's in surveyor-work/surveyor-report.json",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "Why is the target.leakage score so low in my Surveyor report? The report is at out/surveyor-report.json.",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "My colleague sent me surveyor-report.html and I need to summarise it for our director by 3pm. What are the main points?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "In the Surveyor report, what does 'confidence 0.55' mean and how is it different from the overall score?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "The report says quality.cardinality failed. What is cardinality and why does Surveyor care about it?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "What should I fix first according to surveyor-work/surveyor-report.json? There are six warnings and I don't know where to start.",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "Surveyor gave my dataset a NO-GO. Can you read the report (reports/run3/surveyor-report.json) and tell me why?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "How does Surveyor's learning curve check work? My report shows target.learning_curve at 0.39 and I don't understand what it measured.",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "what's the difference between a 'warn' and a 'fail' in the surveyor report, and what does 'blocking' mean?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "I have two numbers in the report I can't interpret: AUC 0.97 for one column under leakage, and 12.5 rows per feature under sample sufficiency. Help me read surveyor-report.json.",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "Write me a short plain-English summary of the Surveyor report in surveyor-work/ that I can paste into our project wiki.",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "The Surveyor report scores target.signal at 0.72. Is that good? What does the signal check measure?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "Can you walk me through the data readiness report Surveyor produced for claims.csv? I want to understand each section.",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "What does grade B mean in Surveyor, and how is the overall score computed from the category scores in my report?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "surveyor says target.balance is a problem (score 0.00). explain what class imbalance is and why that matters for my churn model. report is surveyor-report.json",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "My Surveyor report lists 'events per variable'. What is that method and how should I read the number?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "Explain the verdict in this report to a product manager: surveyor-work/surveyor-report.json. Keep it to what matters.",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "I don't understand why the report says GO when there are still three warnings. Can you interpret surveyor-report.json for me?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "What do the category scores 'quality' and 'target' mean in the Surveyor report I just generated, and which one is dragging my score down?",
+    "skill": "surveyor-interpret"
+  },
+  {
+    "prompt": "The Surveyor report flagged leakage in my churn data. Can you dig into which column is leaking and whether it's real? Report: surveyor-work/surveyor-report.json, data: customers.csv",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Surveyor says 20% of my rows are duplicates (quality.duplicates). Investigate where they come from please. Data is orders.csv.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "quality.missing got flagged in my surveyor report. can you diagnose the missingness pattern in visits.csv - is it random or tied to something?",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Dig into the outlier finding from Surveyor. The report (surveyor-report.json) says quality.outliers is a warning for meters_2022.csv and I want to know which columns and why.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Surveyor flagged class imbalance on is_fraud. What are my options for fixing it? Please investigate using the report in surveyor-work/.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "The report says target.label_consistency failed: rows with the same features have different labels. Can you investigate that finding in tickets.csv?",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Why does Surveyor think I need more data? target.learning_curve and target.sample_sufficiency are both low. Find out how much more I'd need. Report is in surveyor-work.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Investigate the target.signal warning from my Surveyor report. Is there really no signal in housing_listings.csv or is something off with the features?",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "surveyor flagged quality.types on my dataset. can you find the cause - which columns have type problems and what to do about them? file: crm_export.csv",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Follow up on the Surveyor finding quality.cardinality for loans_2023.parquet: which columns have too many levels and what are the options to fix it?",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "I fixed the leak column and rescanned. Can you confirm with a diff of the two Surveyor reports that the leakage finding is gone? before.json and after.json are in surveyor-work/",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Surveyor's report says quality.size is blocking. Diagnose it: how many rows and features do I have and what are the ways out?",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Look into the duplicates Surveyor found. I suspect our ETL double-loads some days. Report at out/surveyor-report.json, data at out/events.parquet.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "The leakage check in my Surveyor report names 'days_since_cancellation'. Run the leakage playbook and tell me if I should drop it.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Can you find the root cause of the missing data warning Surveyor raised? It says two columns are 45% empty in customers.csv.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Surveyor flagged target.balance for my defect data (1% positives). Investigate and lay out the fix options with their trade-offs.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "My Surveyor report has a target.validity warning. Dig into what is wrong with the target column in applications.parquet.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Diagnose the target.distribution finding from Surveyor for my regression target kwh. The report says the target is heavily skewed.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Surveyor says some rows are probably mislabelled. Investigate the label noise finding and show me how big the problem is, without printing customer rows.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "There's a quality.constant finding in my Surveyor report. Find out which columns never vary and whether that's a pipeline bug.",
+    "skill": "surveyor-investigate"
+  },
+  {
+    "prompt": "Write a SQL query that returns monthly churn rate by plan from the subscriptions table in our Snowflake warehouse.",
+    "skill": null
+  },
+  {
+    "prompt": "Train an XGBoost classifier on customers.csv with target churned and give me the ROC AUC on a 20% holdout.",
+    "skill": null
+  },
+  {
+    "prompt": "Can you make a bar chart of average order value by region from orders.csv? Use matplotlib.",
+    "skill": null
+  },
+  {
+    "prompt": "my pandas merge is giving me duplicate rows when I join orders and customers on customer_id, can you debug it? code is in etl/join.py",
+    "skill": null
+  },
+  {
+    "prompt": "Clean up customers.csv for me: drop the duplicate rows, fill missing ages with the median and save it as customers_clean.csv.",
+    "skill": null
+  },
+  {
+    "prompt": "Explain the difference between precision and recall, with an example from spam filtering.",
+    "skill": null
+  },
+  {
+    "prompt": "Convert the Excel workbook q3_numbers.xlsx to one CSV file per sheet.",
+    "skill": null
+  },
+  {
+    "prompt": "What's a good way to handle class imbalance in general? SMOTE vs class weights, for a talk I'm giving next week.",
+    "skill": null
+  },
+  {
+    "prompt": "Write unit tests for the function load_dataset in src/data/io.py.",
+    "skill": null
+  },
+  {
+    "prompt": "Summarise the pull request I just opened and suggest a better title.",
+    "skill": null
+  },
+  {
+    "prompt": "I have a trained model in model.pkl. Evaluate it on test.csv and print a confusion matrix.",
+    "skill": null
+  },
+  {
+    "prompt": "Set up a dbt model that deduplicates the raw_events table by event_id, keeping the latest row.",
+    "skill": null
+  },
+  {
+    "prompt": "Read report_q3.pdf and give me the three main findings for the board deck.",
+    "skill": null
+  },
+  {
+    "prompt": "how do I read a parquet file with pyarrow and only load two columns?",
+    "skill": null
+  },
+  {
+    "prompt": "Forecast next month's revenue from revenue_by_month.csv with a simple exponential smoothing model and plot it.",
+    "skill": null
+  },
+  {
+    "prompt": "Refactor the feature engineering in features.py so the one-hot encoding is done by a scikit-learn pipeline.",
+    "skill": null
+  },
+  {
+    "prompt": "Our Great Expectations suite is failing on the column order_total. Can you look at the expectation config in gx/expectations/orders.json?",
+    "skill": null
+  },
+  {
+    "prompt": "Compute the correlation matrix for the numeric columns of housing_listings.csv and show the top five pairs.",
+    "skill": null
+  },
+  {
+    "prompt": "Write a README for this repository that explains how to install and run the pipeline.",
+    "skill": null
+  },
+  {
+    "prompt": "What does AUC mean? I keep seeing it in papers about medical classifiers.",
+    "skill": null
+  }
+]

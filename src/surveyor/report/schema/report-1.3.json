@@ -1,0 +1,686 @@
+{
+  "$defs": {
+    "CategoryScore": {
+      "properties": {
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "n_checks": {
+          "description": "Checks with a score; only these count.",
+          "minimum": 0,
+          "title": "N Checks",
+          "type": "integer"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "weight": {
+          "minimum": 0.0,
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "score",
+        "confidence",
+        "n_checks",
+        "weight"
+      ],
+      "title": "CategoryScore",
+      "type": "object"
+    },
+    "CheckResult": {
+      "properties": {
+        "blocking": {
+          "title": "Blocking",
+          "type": "boolean"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "check_id": {
+          "title": "Check Id",
+          "type": "string"
+        },
+        "check_version": {
+          "title": "Check Version",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "evidence": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Evidence",
+          "type": "object"
+        },
+        "explanation": {
+          "$ref": "#/$defs/Explanation"
+        },
+        "investigate": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Investigate",
+          "type": "array"
+        },
+        "recommendations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recommendations",
+          "type": "array"
+        },
+        "runtime_s": {
+          "default": 0.0,
+          "title": "Runtime S",
+          "type": "number"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "skipped_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Skipped Reason"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check_id",
+        "check_version",
+        "category",
+        "title",
+        "score",
+        "severity",
+        "confidence",
+        "blocking",
+        "summary",
+        "evidence",
+        "recommendations",
+        "explanation"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "ColumnInfo": {
+      "properties": {
+        "dtype": {
+          "title": "Dtype",
+          "type": "string"
+        },
+        "inferred": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inferred"
+        },
+        "missing_rate": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Missing Rate",
+          "type": "number"
+        },
+        "n_missing": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "N Missing"
+        },
+        "n_unique": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "N Unique"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "overridden": {
+          "default": false,
+          "title": "Overridden",
+          "type": "boolean"
+        },
+        "unique_ratio": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unique Ratio"
+        }
+      },
+      "required": [
+        "name",
+        "dtype",
+        "missing_rate"
+      ],
+      "title": "ColumnInfo",
+      "type": "object"
+    },
+    "DatasetInfo": {
+      "properties": {
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/ColumnInfo"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "fingerprint": {
+          "title": "Fingerprint",
+          "type": "string"
+        },
+        "n_columns": {
+          "minimum": 0,
+          "title": "N Columns",
+          "type": "integer"
+        },
+        "n_rows": {
+          "minimum": 0,
+          "title": "N Rows",
+          "type": "integer"
+        },
+        "schema_overrides": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Schema Overrides",
+          "type": "object"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "n_rows",
+        "n_columns",
+        "columns",
+        "fingerprint"
+      ],
+      "title": "DatasetInfo",
+      "type": "object"
+    },
+    "Explanation": {
+      "description": "Plain-language text shown next to every result.",
+      "properties": {
+        "analogy": {
+          "title": "Analogy",
+          "type": "string"
+        },
+        "bad_means": {
+          "title": "Bad Means",
+          "type": "string"
+        },
+        "learn_more": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Learn More",
+          "type": "array"
+        },
+        "what": {
+          "title": "What",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "what",
+        "why",
+        "bad_means",
+        "analogy"
+      ],
+      "title": "Explanation",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "OverallScore": {
+      "properties": {
+        "blocking_failures": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Blocking Failures",
+          "type": "array"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "grade": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Grade"
+        },
+        "held_back_by": {
+          "default": [],
+          "description": "Checks with a very low score that turned a GO into CAUTION.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Held Back By",
+          "type": "array"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        }
+      },
+      "required": [
+        "score",
+        "confidence",
+        "grade",
+        "verdict",
+        "blocking_failures"
+      ],
+      "title": "OverallScore",
+      "type": "object"
+    },
+    "ReportRubric": {
+      "description": "The weights that applied to this run (SPEC-07 R-07.14).",
+      "properties": {
+        "categories": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Categories",
+          "type": "object"
+        },
+        "checks": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Checks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "categories",
+        "checks"
+      ],
+      "title": "ReportRubric",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "pass",
+        "warn",
+        "fail",
+        "info",
+        "skipped",
+        "error"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "TaskSpec": {
+      "additionalProperties": false,
+      "description": "What the user plans to build (SPEC-02 4.1).",
+      "properties": {
+        "frequency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frequency"
+        },
+        "groups": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Groups",
+          "type": "array"
+        },
+        "horizon": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Horizon"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "positive_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Positive Label"
+        },
+        "subtype": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtype"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        },
+        "time": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time"
+        },
+        "type": {
+          "$ref": "#/$defs/TaskType",
+          "default": "any"
+        }
+      },
+      "title": "TaskSpec",
+      "type": "object"
+    },
+    "TaskType": {
+      "enum": [
+        "any",
+        "classification",
+        "regression",
+        "clustering",
+        "representation",
+        "forecasting",
+        "finetune",
+        "rag"
+      ],
+      "title": "TaskType",
+      "type": "string"
+    },
+    "Verdict": {
+      "enum": [
+        "GO",
+        "CAUTION",
+        "NO-GO",
+        "INCOMPLETE"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "category_scores": {
+      "additionalProperties": {
+        "$ref": "#/$defs/CategoryScore"
+      },
+      "title": "Category Scores",
+      "type": "object"
+    },
+    "config_digest": {
+      "title": "Config Digest",
+      "type": "string"
+    },
+    "dataset": {
+      "$ref": "#/$defs/DatasetInfo"
+    },
+    "environment": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Environment",
+      "type": "object"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "overall": {
+      "$ref": "#/$defs/OverallScore"
+    },
+    "results": {
+      "items": {
+        "$ref": "#/$defs/CheckResult"
+      },
+      "title": "Results",
+      "type": "array"
+    },
+    "rubric": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportRubric"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "rubric_version": {
+      "title": "Rubric Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "seed": {
+      "title": "Seed",
+      "type": "integer"
+    },
+    "surveyor_version": {
+      "title": "Surveyor Version",
+      "type": "string"
+    },
+    "task": {
+      "$ref": "#/$defs/TaskSpec"
+    }
+  },
+  "required": [
+    "schema_version",
+    "surveyor_version",
+    "rubric_version",
+    "generated_at",
+    "seed",
+    "task",
+    "config_digest",
+    "dataset",
+    "results",
+    "category_scores",
+    "overall",
+    "environment"
+  ],
+  "title": "Surveyor report 1.3",
+  "type": "object"
+}

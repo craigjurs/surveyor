@@ -15,7 +15,8 @@ from surveyor.profile import hashable
 @register_check
 class Constant(Check):
     id = "quality.constant"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("type-cleanup",)
     category = "quality"
     title = "Constant columns"
     applies_to = frozenset({TaskType.ANY})

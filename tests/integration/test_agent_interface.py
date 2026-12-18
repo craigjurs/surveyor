@@ -55,7 +55,7 @@ def test_every_command_takes_json() -> None:
         return [leaf for c in children.values() for leaf in leaves(c)] if children else [command]
 
     commands = leaves(typer.main.get_command(app))
-    assert len(commands) == 7
+    assert len(commands) == 13
     for command in commands:
         assert any("--json" in p.opts for p in command.params), command.name
 
@@ -176,7 +176,7 @@ def test_tasks() -> None:
 def test_schema_and_version() -> None:
     assert call("schema") == report_schema()
     assert call("version") == {
-        "surveyor_version": "0.1.0",
+        "surveyor_version": "0.1.1",
         "rubric_version": "1.0.0",
-        "report_schema_version": "1.2",
+        "report_schema_version": "1.3",
     }

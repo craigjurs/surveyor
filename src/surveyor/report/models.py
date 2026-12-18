@@ -18,7 +18,7 @@ from surveyor.core.check import CheckResult
 from surveyor.core.scoring import CategoryScore, OverallScore
 from surveyor.core.task import TaskSpec
 
-SCHEMA_VERSION = "1.2"
+SCHEMA_VERSION = "1.3"
 SCHEMA_DIR = Path(__file__).parent / "schema"
 
 
@@ -45,6 +45,13 @@ class DatasetInfo(BaseModel):
     schema_overrides: dict[str, str] = {}
 
 
+class ReportRubric(BaseModel):
+    """The weights that applied to this run (SPEC-07 R-07.14)."""
+
+    categories: dict[str, float]
+    checks: dict[str, float]
+
+
 class Report(BaseModel):
     schema_version: str
     surveyor_version: str
@@ -58,6 +65,8 @@ class Report(BaseModel):
     category_scores: dict[str, CategoryScore]
     overall: OverallScore
     environment: dict[str, str]
+    # Added in 1.3. A report from an older version has none.
+    rubric: ReportRubric | None = None
 
     def to_json(self, path: str | Path) -> Path:
         """Write the report as JSON and return the path."""
@@ -74,6 +83,7 @@ class Report(BaseModel):
 
 def _write(path: str | Path, text: str) -> Path:
     path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")
     return path
 

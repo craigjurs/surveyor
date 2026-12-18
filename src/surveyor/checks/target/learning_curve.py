@@ -32,7 +32,8 @@ CLEAR_GAIN = 0.02
 @register_check
 class LearningCurve(Check):
     id = "target.learning_curve"
-    version = "2.0.0"
+    version = "2.0.1"
+    investigate = ("more-data-estimate",)
     category = "target"
     title = "Learning curve"
     applies_to = frozenset({TaskType.CLASSIFICATION, TaskType.REGRESSION})

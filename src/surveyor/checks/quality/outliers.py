@@ -37,7 +37,8 @@ class Fences:
 @register_check
 class Outliers(Check):
     id = "quality.outliers"
-    version = "3.0.0"
+    version = "3.0.1"
+    investigate = ("outlier-review",)
     category = "quality"
     title = "Outliers"
     applies_to = frozenset({TaskType.ANY})

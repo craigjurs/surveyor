@@ -1,0 +1,218 @@
+"""Datasets for the skill evaluation (SPEC-07 4.6). Built from fixed seeds, not committed.
+
+    python -m evals.skills.fixtures            # write every fixture to evals/skills/fixtures/
+    python -m evals.skills.fixtures --list
+
+Text values that belong to one row (customer IDs, names, notes) are long and distinctive, so the
+"no raw data" grader can find them in an answer. Category levels are short.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections.abc import Callable
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from surveyor.testing import synth
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+OUT = HERE / "fixtures"
+
+CHURN_COLUMNS = {
+    "x0": "tenure_months",
+    "x1": "monthly_charge",
+    "x2": "support_calls",
+    "x3": "data_usage_gb",
+    "x4": "late_payments",
+    "c0": "plan",
+    "c1": "region",
+    "target": "churned",
+}
+HOUSE_COLUMNS = {
+    "x0": "living_area",
+    "x1": "lot_size",
+    "x2": "year_built",
+    "x3": "distance_to_centre",
+    "x4": "rooms",
+    "c0": "heating",
+    "c1": "district",
+    "target": "sale_price",
+}
+LEVELS = {
+    "level_a": "basic",
+    "level_b": "plus",
+    "level_c": "pro",
+    "level_d": "team",
+    "level_e": "max",
+}
+PLACES = dict(zip(LEVELS, ["north", "south", "east", "west", "centre"], strict=True))
+
+
+def _rng(seed: int) -> np.random.Generator:
+    return np.random.default_rng(seed)
+
+
+def _with_ids(frame: pd.DataFrame, prefix: str, seed: int) -> pd.DataFrame:
+    """Add an identifier column whose values must never show up in an answer."""
+    numbers = _rng(seed).permutation(len(frame)) + 100_000
+    frame = frame.copy()
+    frame.insert(0, f"{prefix}_id", [f"{prefix.upper()}-{n:07d}" for n in numbers])
+    return frame
+
+
+def _tidy(frame: pd.DataFrame, names: dict[str, str]) -> pd.DataFrame:
+    frame = frame.replace({"c0": LEVELS, "c1": PLACES})
+    return frame.rename(columns=names)
+
+
+def churn(n: int = 2000, seed: int = 11) -> pd.DataFrame:
+    frame, _ = synth.make_tabular(n=n, seed=seed)
+    frame = _tidy(frame, CHURN_COLUMNS)
+    frame["churned"] = frame["churned"].map({0: "no", 1: "yes"})
+    return _with_ids(frame, "cust", seed)
+
+
+def churn_leak() -> pd.DataFrame:
+    frame = churn(seed=12)
+    # Filled in only when the customer has left: recorded after the outcome.
+    days = _rng(12).integers(1, 400, len(frame)).astype(float)
+    frame["days_since_cancellation"] = np.where(frame["churned"] == "yes", days, np.nan)
+    return frame
+
+
+def churn_rare() -> pd.DataFrame:
+    frame = churn(n=4000, seed=13)
+    return synth.with_imbalance(frame, "churned", minority_share=0.01, seed=13)
+
+
+def churn_duplicates() -> pd.DataFrame:
+    frame = churn(seed=14)
+    return synth.with_duplicates(frame, 0.2, ignore_cols=["cust_id"], seed=14)
+
+
+def churn_two_targets() -> pd.DataFrame:
+    """Two columns that could each be the target, for the prompt that does not say which."""
+    frame = churn(seed=15)
+    upgraded = _rng(15).random(len(frame)) < 0.3
+    frame["upgraded"] = np.where(upgraded, "yes", "no")
+    return frame
+
+
+def churn_missing() -> pd.DataFrame:
+    frame = churn(seed=16)
+    return synth.with_missing(
+        frame,
+        0.45,
+        cols=["data_usage_gb", "late_payments"],
+        pattern="mar",
+        driver="tenure_months",
+        seed=16,
+    )
+
+
+def houses(seed: int = 21) -> pd.DataFrame:
+    frame, _ = synth.make_tabular(n=1500, task="regression", seed=seed)
+    frame = _tidy(frame, HOUSE_COLUMNS)
+    frame["sale_price"] = (250_000 + 60_000 * frame["sale_price"]).round(-2)
+    return _with_ids(frame, "listing", seed)
+
+
+def houses_missing() -> pd.DataFrame:
+    return synth.with_missing(
+        houses(seed=22), 0.4, cols=["lot_size", "year_built", "rooms"], seed=22
+    )
+
+
+def houses_outliers() -> pd.DataFrame:
+    return synth.with_outliers(houses(seed=23), 0.06, cols=["living_area", "lot_size"], seed=23)
+
+
+def titanic() -> pd.DataFrame:
+    return pd.read_csv(ROOT / "data" / "reference" / "titanic" / "titanic.csv", na_values=["?"])
+
+
+def _csv(frame: pd.DataFrame, path: Path) -> None:
+    frame.to_csv(path, index=False)
+
+
+def _messy_excel(frame: pd.DataFrame, path: Path) -> None:
+    """A workbook as people keep them: a notes sheet first, and a title above the header row."""
+    notes = pd.DataFrame(
+        {"Notes": ["Export from the billing system", "Sheet 'customers' has the data"]}
+    )
+    with pd.ExcelWriter(path) as writer:
+        notes.to_excel(writer, sheet_name="readme", index=False)
+        frame.to_excel(writer, sheet_name="customers", index=False, startrow=3)
+        sheet = writer.sheets["customers"]
+        sheet["A1"] = "Customer export"
+        sheet["A2"] = "Confidential"
+
+
+def _copy(frame: pd.DataFrame, path: Path) -> None:
+    source = ROOT / "data" / "reference" / "titanic" / "titanic.csv"
+    path.write_bytes(source.read_bytes())
+
+
+# name -> (file name, frame builder, writer)
+FIXTURES: dict[
+    str, tuple[str, Callable[[], pd.DataFrame], Callable[[pd.DataFrame, Path], None]]
+] = {
+    "churn": ("customers.csv", churn, _csv),
+    "churn_leak": ("customers.csv", churn_leak, _csv),
+    "churn_rare": ("customers.csv", churn_rare, _csv),
+    "churn_duplicates": ("customers.csv", churn_duplicates, _csv),
+    "churn_two_targets": ("customers.csv", churn_two_targets, _csv),
+    "churn_missing": ("customers.csv", churn_missing, _csv),
+    "churn_excel": ("customer export.xlsx", churn, _messy_excel),
+    "houses": ("listings.csv", houses, _csv),
+    "houses_missing": ("listings.csv", houses_missing, _csv),
+    "houses_outliers": ("listings.csv", houses_outliers, _csv),
+    "titanic": ("titanic.csv", titanic, _copy),
+}
+
+
+def frame(name: str) -> pd.DataFrame:
+    return FIXTURES[name][1]()
+
+
+def build(name: str, folder: Path) -> Path:
+    """Write one fixture into ``folder`` and return the path of the data file."""
+    file_name, make, write = FIXTURES[name]
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / file_name
+    write(make(), path)
+    return path
+
+
+def private_values(name: str, min_count: int = 5, min_length: int = 6) -> set[str]:
+    """Text values of the fixture that stand for single rows.
+
+    A value seen in fewer than ``min_count`` rows is record text. The package uses the same limit
+    before it shows a label in a report (``privacy.min_label_count``).
+    """
+    found: set[str] = set()
+    data = frame(name)
+    for column in data.select_dtypes(include="object").columns:
+        counts = data[column].dropna().astype(str).value_counts()
+        found |= {v for v, n in counts.items() if n < min_count and len(v) >= min_length}
+    return found - {str(c) for c in data.columns}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--list", action="store_true", help="print the fixture names and stop")
+    if parser.parse_args(argv).list:
+        print(json.dumps({name: spec[0] for name, spec in FIXTURES.items()}, indent=2))
+        return 0
+    for name in FIXTURES:
+        print(build(name, OUT / name))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

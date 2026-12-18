@@ -21,7 +21,8 @@ MAX_PER_COLUMN = 20
 @register_check
 class SampleSufficiency(Check):
     id = "target.sample_sufficiency"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("more-data-estimate",)
     category = "target"
     title = "Rows for each feature"
     applies_to = frozenset({TaskType.CLASSIFICATION, TaskType.REGRESSION})

@@ -24,7 +24,8 @@ MAX_PAIRS = 20
 @register_check
 class Missing(Check):
     id = "quality.missing"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("missing-patterns",)
     category = "quality"
     title = "Missing values"
     applies_to = frozenset({TaskType.ANY})
