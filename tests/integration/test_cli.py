@@ -62,7 +62,7 @@ def test_checks_list() -> None:
         (check_id, "quality", "any") for check_id in sorted([*QUALITY, "quality.fake"])
     ]
     assert {row[0]: row[1] for row in quality}["quality.outliers"] == "3.0.1"
-    assert lines[9].split() == ["target.balance", "1.0.1", "target", "classification"]
+    assert lines[9].split() == ["target.balance", "1.1.0", "target", "classification"]
 
 
 @pytest.mark.req("R-00.27")
