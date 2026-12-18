@@ -105,7 +105,11 @@ def agent_env(python_only: bool = False) -> dict[str, str]:
     if not python_only:
         env["PATH"] = f"{here}{os.pathsep}{env.get('PATH', '')}"
         return env
-    others = [p for p in env.get("PATH", "").split(os.pathsep) if p and Path(p) != here]
+    # The same folder can be on the PATH under a second name, through a link.
+    ours = {here.resolve(), Path(sys.executable).resolve().parent}
+    others = [
+        p for p in env.get("PATH", "").split(os.pathsep) if p and Path(p).resolve() not in ours
+    ]
     if found := [p for p in others if (Path(p) / "surveyor").exists()]:
         raise SystemExit(f"A surveyor command outside this environment is on the PATH: {found}")
     env["PATH"] = os.pathsep.join([str(python_shims()), *others])

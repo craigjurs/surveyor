@@ -8,13 +8,13 @@ with more than 1,000,000 rows is sampled the same way every time, and the report
 can be saved to two tables, so that runs can be compared later. A report shows itself inside a
 notebook.
 
-TEST_SUMMARY_LINE
+All 718 tests pass here (one file of Spark tests is skipped on this Mac and passes in CI), calibration passes 58 of 58, and every C1 requirement has a test.
 
 **What has not been proven.** I have no Databricks workspace, and this Mac has no Java. So:
 
 - Everything that talks to Databricks was tested against stand-ins that I wrote.
 - The Spark path has tests that use a real local Spark session. They can't run on this Mac. A new
-  CI job runs them on the pull request.
+  CI job runs them, and they passed there on the first run.
 - Of the three host checklists, I ran Claude Code (6 of 6 steps passed). Codex and Genie Code are
   yours to run.
 - The second skill evaluation of the spec (the agent restricted to Python) is built and piloted on
@@ -154,23 +154,40 @@ number.
 
 ## Test results
 
-TEST_RESULTS_TABLE
+| Environment | Result |
+|---|---|
+| Python 3.12, newest packages, with slow and network tests | 718 passed, 1 skipped (the Spark file), in 22 min, coverage 98% |
+| Python 3.10, newest packages | 694 passed, 1 skipped |
+| Python 3.11, newest packages | 696 passed, 1 skipped |
+| Python 3.10, oldest allowed packages | 691 passed, 5 skipped. The lint test failed, because ruff isn't installed there, as in earlier phases |
+| CI job "spark": real Spark on Ubuntu, Java 25 | 5 passed on the first run |
+
+The first run on Python 3.10 and 3.11 had two failures: two older tests pinned the old version
+numbers of the three changed checks. I updated them and ran them again in both environments. The
+first CI run failed on macOS in one new test of the evaluation runner, which compared two names of
+the same folder. That is fixed too.
 
 - `ruff`, `mypy --strict`, `scripts/trace.py`, `scripts/gen_check_docs.py --check` and
   `scripts/sync_skills.py --check` are clean.
-- 6 tests in `tests/integration/test_spark.py` are skipped here, because pyspark and Java are
+- The 5 tests in `tests/integration/test_spark.py` are skipped here, because pyspark and Java are
   missing. The new CI job "spark" installs pyspark and runs them.
 
 ## Calibration
 
-CALIBRATION_LINE
+58 of 58 calibration tests pass: the 57 of before and the new sampling ladder. No score, grade or verdict of an existing dataset moved.
 
 The new sampling ladder (SPEC-09 section 8) surveys a 400,000-row table with a rare class, missing
 values and copies, whole and from four samples:
 
-LADDER_TABLE
+| Share asked for | Share loaded | Overall score |
+|---|---|---|
+| 100% | 100% | 0.861 |
+| 50% | 50.0% | 0.867 |
+| 20% | 20.0% | 0.863 |
+| 10% | 10.0% | 0.863 |
+| 5% | 5.0% | 0.847 |
 
-The largest shift is LADDER_SHIFT. The spec allows 0.05.
+The largest shift is 0.014. The spec allows 0.05.
 
 ## Reference data through the table path
 
@@ -280,9 +297,8 @@ Recorded in [ADR 0019](../docs/adr/0019-unity-catalog-and-report-tables.md):
   rest on documentation and stand-ins. The most likely places for a surprise are the sign-in
   through `databricks-sdk`, the `?` placeholders of `INSERT`, and how error messages are worded,
   since errors are sorted by keywords.
-- **The real-Spark tests have never run.** I wrote them without being able to run them. If the CI
-  job fails, the fault may be in the test and not in the loader. I'll fix whichever it is on this
-  branch.
+- **Real Spark is tested only in CI,** on a local session with a plain table. A Delta table with
+  a history, and a cluster with many workers, have not been tried.
 - **The count and the read are two statements.** If a table changes between them, `total_rows`
   can be slightly off for that run. A Delta version is recorded but the read is not pinned to it.
 - **A view has no version.** For a view or a table that isn't Delta, `table_version` is empty, and
