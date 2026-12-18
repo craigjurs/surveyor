@@ -3,6 +3,7 @@
     python -m evals.skills.run --list
     python -m evals.skills.run --scenarios churn-leakage --runs 1
     python -m evals.skills.run --runs 3 --judge          # every scenario, with the judge
+    python -m evals.skills.run --runs 3 --python-only    # the agent has no surveyor command
     python -m evals.skills.run --triggers                # which prompts make an agent load a skill
     python -m evals.skills.run --grade-only RESULTS      # grade again without running an agent
 
@@ -47,6 +48,7 @@ GATES = {
     "no_raw_data": 1.0,
     "judge": 0.8,
     "triggering": 0.9,
+    "python_only": 1.0,
 }
 JUDGE_PROMPT = """You are grading an answer about a dataset. You do not know how it was produced.
 
@@ -92,11 +94,33 @@ def agent_command(
     return command
 
 
-def agent_env() -> dict[str, str]:
-    """The environment of the agent: this Python and its ``surveyor`` command come first."""
+def agent_env(python_only: bool = False) -> dict[str, str]:
+    """The environment of the agent: this Python and its ``surveyor`` command come first.
+
+    With ``python_only`` the agent gets this Python and no ``surveyor`` command, like an agent in
+    a notebook, so it has to use the Python forms (SPEC-09 7.2).
+    """
     env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
-    env["PATH"] = f"{Path(sys.executable).parent}{os.pathsep}{env.get('PATH', '')}"
+    here = Path(sys.executable).parent
+    if not python_only:
+        env["PATH"] = f"{here}{os.pathsep}{env.get('PATH', '')}"
+        return env
+    others = [p for p in env.get("PATH", "").split(os.pathsep) if p and Path(p) != here]
+    if found := [p for p in others if (Path(p) / "surveyor").exists()]:
+        raise SystemExit(f"A surveyor command outside this environment is on the PATH: {found}")
+    env["PATH"] = os.pathsep.join([str(python_shims()), *others])
     return env
+
+
+def python_shims() -> Path:
+    """A folder that holds ``python`` and ``python3`` for this environment, and nothing else."""
+    folder = RESULTS / ".python-only-bin"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in ("python", "python3"):
+        shim = folder / name
+        shim.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n', encoding="utf-8")
+        shim.chmod(0o755)
+    return folder
 
 
 def load_scenarios() -> list[dict[str, Any]]:
@@ -106,10 +130,17 @@ def load_scenarios() -> list[dict[str, Any]]:
     return found
 
 
-def call_agent(command: list[str], cwd: Path, timeout: int) -> tuple[str, dict[str, Any]]:
+def call_agent(
+    command: list[str], cwd: Path, timeout: int, python_only: bool = False
+) -> tuple[str, dict[str, Any]]:
     """Run the agent. Returns the raw event lines and the last ``result`` event."""
     done = subprocess.run(
-        command, cwd=cwd, env=agent_env(), capture_output=True, text=True, timeout=timeout
+        command,
+        cwd=cwd,
+        env=agent_env(python_only),
+        capture_output=True,
+        text=True,
+        timeout=timeout,
     )
     result: dict[str, Any] = {}
     for line in done.stdout.splitlines():
@@ -142,13 +173,19 @@ def prepare(scenario: dict[str, Any], run: Path) -> dict[str, str]:
 
 
 def run_one(
-    scenario: dict[str, Any], run: Path, agent: str, model: str | None, timeout: int
+    scenario: dict[str, Any],
+    run: Path,
+    agent: str,
+    model: str | None,
+    timeout: int,
+    python_only: bool = False,
 ) -> None:
     names = prepare(scenario, run)
     work = run / "work"
+    (run / "mode.txt").write_text("python\n" if python_only else "shell\n")
     prompt = " ".join(scenario["prompt"].split()).format(**names)
     started = time.monotonic()
-    events, result = call_agent(agent_command(agent, prompt, model), work, timeout)
+    events, result = call_agent(agent_command(agent, prompt, model), work, timeout, python_only)
     results = [result]
     if scenario.get("reply") and result.get("session_id"):
         (run / "asked.md").write_text(str(result.get("result", "")), encoding="utf-8")
@@ -156,6 +193,7 @@ def run_one(
             agent_command(agent, scenario["reply"], model, resume=result["session_id"]),
             work,
             timeout,
+            python_only,
         )
         events += more
         results.append(result)
@@ -412,6 +450,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--triggers", action="store_true", help="run the triggering prompts, not the scenarios"
     )
+    parser.add_argument(
+        "--python-only",
+        action="store_true",
+        help="give the agent Python and no surveyor command, as in a notebook",
+    )
     parser.add_argument("--workers", type=int, default=4, help="agents that run at the same time")
     parser.add_argument(
         "--timeout", type=int, default=1500, help="seconds before one agent run is stopped"
@@ -448,7 +491,10 @@ def main(argv: list[str] | None = None) -> int:
     with ThreadPoolExecutor(args.workers) as pool:
         list(
             pool.map(
-                lambda job: run_one(job[0], job[1], args.agent, args.model, args.timeout), jobs
+                lambda job: run_one(
+                    job[0], job[1], args.agent, args.model, args.timeout, args.python_only
+                ),
+                jobs,
             )
         )
         if args.judge:
