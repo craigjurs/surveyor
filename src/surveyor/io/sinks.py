@@ -256,8 +256,10 @@ class UnityCatalogSink:
         with uc.guarded(self.ref, "write to"):
             stored = self.read(run_id, missing_table_ok=True) is not None
             if not stored:
-                self._append(self.runs, RUNS_COLUMNS, runs)
+                # The run row goes last. It is what "stored" looks for, so a write that failed
+                # halfway is tried again in full and is never taken for a finished one.
                 self._append(self.checks, CHECKS_COLUMNS, checks)
+                self._append(self.runs, RUNS_COLUMNS, runs)
         return WriteResult(
             sink=self.ref,
             run_id=run_id,
