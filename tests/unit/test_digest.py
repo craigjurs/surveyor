@@ -227,6 +227,23 @@ def test_diff_of_clean_and_degraded_data(tmp_path: Path) -> None:
 
 
 @pytest.mark.req("R-07.11")
+def test_diff_text_shows_the_change_of_the_shown_scores() -> None:
+    from surveyor.report.diff import CheckChange, _text
+
+    report = surveyor.survey(synth.make_tabular(n=300, seed=2)[0], task="any")
+    found = surveyor.diff(report, report)
+    change = {
+        "a": 0.9651,
+        "b": 0.9649,
+        "delta": -0.0002,
+        "severity_a": "pass",
+        "severity_b": "pass",
+    }
+    found.checks["quality.duplicates"] = CheckChange(**change)
+    assert "quality.duplicates: 0.97 -> 0.96 (-0.01), pass -> pass" in _text(found)
+
+
+@pytest.mark.req("R-07.11")
 def test_diff_says_when_the_tool_changed(tmp_path: Path) -> None:
     a = surveyor.survey(IRIS)
     other_rubric = a.model_copy(update={"rubric_version": "9.9.9"})

@@ -107,7 +107,13 @@ def _text(d: ReportDiff) -> str:
     from surveyor.report.digest import format_score
 
     def row(name: str, change: ScoreChange, more: str = "") -> str:
-        delta = "n/a" if change.delta is None else f"{change.delta:+.2f}"
+        # The change of the two numbers as shown, so that 0.97 -> 0.96 never reads "-0.00".
+        shown = (
+            None
+            if change.a is None or change.b is None
+            else float(format_score(change.b)) - float(format_score(change.a))
+        )
+        delta = "n/a" if shown is None else f"{shown:+.2f}"
         return f"  {name}: {format_score(change.a)} -> {format_score(change.b)} ({delta}){more}"
 
     lines = [
