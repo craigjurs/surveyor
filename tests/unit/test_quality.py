@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -9,11 +10,12 @@ from scipy import stats
 
 from surveyor import TaskSpec, survey
 from surveyor.checks.quality.missing import cramers_v, pairwise_correlation
-from surveyor.checks.quality.outliers import find_fences
+from surveyor.checks.quality.outliers import find_fences, quartile_skewness, tail_ratio
 from surveyor.core.check import CheckResult
 from surveyor.core.registry import get_registry
 from surveyor.testing import assert_detects, assert_monotone, assert_no_false_alarm, synth
 
+ROOT = Path(__file__).parents[2]
 CHECKS = [
     "quality.cardinality",
     "quality.constant",
@@ -232,9 +234,21 @@ def test_a_long_tail_is_not_a_column_full_of_outliers() -> None:
     below_zero = find_fences(np.append(prices, -1.0))
     assert below_zero.method == "modified_z"
     assert below_zero.rate > 0.05
-    # Ages lean a little to the right, and their logarithms lean more to the left.
-    ages = find_fences(np.clip(rng.normal(30, 14, 5000), 1, 80))
-    assert ages.method == "modified_z"
+
+
+def test_small_values_are_not_outliers_on_a_log_scale() -> None:
+    """Ages lean a little to the right, but a baby is not an outlier (proposal 0016)."""
+    titanic = pd.read_csv(ROOT / "data/reference/titanic/titanic.csv", na_values=["?"])
+    ages = titanic["age"].dropna().to_numpy(dtype=float)
+    assert quartile_skewness(ages) > 0.2
+    assert abs(quartile_skewness(np.log(ages))) < quartile_skewness(ages)  # the rule of 0013
+    found = find_fences(ages)
+    assert found.method == "modified_z"
+    assert found.rate < 0.02
+    assert find_fences(titanic["fare"].dropna().to_numpy(dtype=float)).method.endswith("_log")
+    assert tail_ratio(np.array([1.0, 2, 3, 4, 5])) == pytest.approx(1.0)
+    assert tail_ratio(np.array([1.0, 1, 1, 9])) == float("inf")
+    assert tail_ratio(np.array([])) == float("inf")
 
 
 def test_outliers_edges() -> None:

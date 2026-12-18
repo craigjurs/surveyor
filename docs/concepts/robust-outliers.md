@@ -31,7 +31,8 @@ the report says which method each column used.
 
 Prices, counts and incomes have a long tail: most values are small and a few are large. That is their
 shape, and nothing is wrong with the large ones. When a column has no negative values and leans to
-the right, and its logarithms are more even, the same steps run on the logarithms. The report then
+the right, and the two tails of its logarithms are more alike in length, the same steps run on the
+logarithms. The report then
 shows a method that ends in `_log`. Zeros count as normal values.
 
 The score comes from the average share of outliers over the continuous columns. At 1% or less it's
@@ -50,8 +51,8 @@ height of 190 cm with a weight of 40 kg. It's there for information and doesn't 
 ## Pitfalls
 
 - **An outlier isn't an error.** In fraud detection, the outliers are what you came for.
-- **The log scale can flag very small values.** In the Titanic data, the ages of babies become
-  outliers this way. `specs/proposals/0016-long-tails-by-their-tails.md` would fix that.
+- **The scale is chosen for each column.** Fares in the Titanic data are judged on a log scale. Ages
+  aren't, because on a log scale the babies would be far below everyone else.
 - **Columns with negative values stay on the plain scale,** so a long tail there still gets flagged.
 - **Two clusters can hide an outlier.** The method assumes one hump.
 

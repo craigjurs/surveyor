@@ -37,7 +37,7 @@ class Fences:
 @register_check
 class Outliers(Check):
     id = "quality.outliers"
-    version = "2.0.0"
+    version = "3.0.0"
     category = "quality"
     title = "Outliers"
     applies_to = frozenset({TaskType.ANY})
@@ -115,9 +115,9 @@ def find_fences(values: Floats) -> Fences:
     finite = values[np.isfinite(values)]
     positive = values[values > 0]
     if len(finite) and finite.min() >= 0 and len(positive):
-        skew = quartile_skewness(finite)
         logs = np.log(positive)
-        if skew > LONG_TAIL and abs(quartile_skewness(logs[np.isfinite(logs)])) < skew:
+        more_even = tail_ratio(logs[np.isfinite(logs)]) < tail_ratio(finite)
+        if quartile_skewness(finite) > LONG_TAIL and more_even:
             found = _fences(logs)
             return Fences(
                 found.rate * len(positive) / len(values),  # zeros count as normal values
@@ -135,6 +135,16 @@ def quartile_skewness(values: Floats) -> float:
         return 0.0
     q1, middle, q3 = (float(q) for q in np.quantile(values, [0.25, 0.5, 0.75]))
     return (q1 + q3 - 2 * middle) / (q3 - q1) if q3 > q1 else 0.0
+
+
+def tail_ratio(values: Floats) -> float:
+    """How much longer one tail is than the other: 1 for even tails. The tails run from the median
+    to the 5th and the 95th percentile, so unlike the quartiles they see a tail of small values."""
+    if not len(values):
+        return float("inf")
+    low, middle, high = (float(q) for q in np.quantile(values, [0.05, 0.5, 0.95]))
+    up, down = high - middle, middle - low
+    return float("inf") if min(up, down) <= 0 else max(up / down, down / up)
 
 
 def _fences(values: Floats) -> Fences:
