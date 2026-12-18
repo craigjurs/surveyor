@@ -1,5 +1,5 @@
 {
-  "git_sha": "50e03f5-dirty",
+  "git_sha": "ff4bc84-dirty",
   "surveyor_version": "0.1.0",
   "rubric_version": "1.0.0",
   "results": {
@@ -409,10 +409,10 @@
       }
     },
     "titanic": {
-      "overall": 0.7739856459878899,
+      "overall": 0.7798488269557851,
       "verdict": "CAUTION",
       "categories": {
-        "quality": 0.6389105291507801,
+        "quality": 0.6529821634737285,
         "target": 0.8704678723001112,
         "coverage": null,
         "information": null
@@ -422,7 +422,7 @@
         "quality.constant": 1.0,
         "quality.duplicates": 0.96819589079651,
         "quality.missing": 0.3169649678053039,
-        "quality.outliers": 0.9014985597393605,
+        "quality.outliers": 1.0,
         "quality.size": 1.0,
         "quality.types": 0.28571428571428575,
         "target.balance": 1.0,
