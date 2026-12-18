@@ -7,8 +7,8 @@ a pattern to learn, does another column give the answer away, are the classes ba
 rows help? All 524 tests pass, coverage is 99%, every SPEC-02 requirement has a test, and all 57
 calibration tests pass. Nothing has been published.
 
-The main weakness: the check that should stop you when a column is a copy of the answer misses copies of
-numbers with a long tail, such as prices. That is the spec's rule, and proposal 0014 would fix it.
+The review found one main weakness: the leakage check missed copies of numbers with a long tail, such as
+prices. You accepted the fix, and it is built. See [Changes after review](#changes-after-review).
 
 ## What to check and why
 
@@ -32,14 +32,14 @@ can't judge.
 4. **Look at the verdicts under [Calibration](#calibration).** Would you have made the same call? Look at
    `breast_cancer`, which gets CAUTION, and `adult+minority_1pct`, which gets GO. *Why:* what GO should
    mean is your decision.
-5. **Answer the questions at the end.** *Why:* four proposals and the first release wait for you.
+5. **Answer the questions at the end.** *Why:* two decisions and the first release wait for you.
 
 On the pull request page, also check that the CI checks are green.
 
 ## Spec versions implemented
 
-SPEC-02@1.1.0, SPEC-00@3.0.0, SPEC-01@2.0.0 and the Phase 2 entries of SPEC-CAL@1.0.0. The specs now
-hold the proposals you accepted: 0007, 0008 (laptop upload, built in S1), 0010 and 0012.
+SPEC-02@2.0.0, SPEC-00@3.0.0, SPEC-01@3.0.0 and the Phase 2 entries of SPEC-CAL@1.1.0. The specs now
+hold the proposals you accepted: 0007, 0008 (laptop upload, built in S1) and 0010 to 0015, except 0009.
 
 ## Requirements
 
@@ -59,7 +59,8 @@ From `python scripts/trace.py`: 141 requirements in `specs/`, 65 in finished spe
 
 ## Checks added or changed
 
-All are version 1.0.0.
+New checks are version 1.0.0. After the review, `target.leakage`, `target.signal`, `target.learning_curve`
+and `quality.outliers` are 2.0.0.
 
 | Check ID | What it measures | Score mapping (good → bad) |
 |---|---|---|
@@ -99,10 +100,10 @@ correlation of exactly −0.9, which is the limit. It first failed, because the 
 |---|---|---|---|---|
 | iris | 0.816 | GO | 0.907 GO | Small, and two strong petal measurements |
 | wine | 0.857 | CAUTION | 0.878 GO | Two checks below 0.30: too few rows for 13 features |
-| breast_cancer | 0.804 | CAUTION | 0.889 GO | Five features are suspects, so leakage scores 0. They're honest measurements |
+| breast_cancer | 0.818 | CAUTION | 0.889 GO | Five features are suspects, so leakage scores 0. They're honest measurements |
 | diabetes | 0.863 | CAUTION | 0.943 GO | The learning curve still rises steeply, so more rows would help |
 | adult | 0.989 | GO | 0.996 GO | |
-| titanic | 0.744 | CAUTION | 0.576 CAUTION | See the walkthrough |
+| titanic | 0.774 | CAUTION | 0.576 CAUTION | See the walkthrough |
 
 Data that I broke on purpose:
 
@@ -198,24 +199,20 @@ No score formula, threshold or default differs from SPEC-02.
 
 ## Proposals
 
-New in this phase. The code follows the specs as they are, without these changes.
+Accepted in the review and built: [0011](../specs/proposals/0011-reference-datasets.md),
+[0013](../specs/proposals/0013-outliers-on-a-log-scale.md),
+[0014](../specs/proposals/0014-leakage-by-rank.md) and
+[0015](../specs/proposals/0015-many-classes.md).
 
-- [0014](../specs/proposals/0014-leakage-by-rank.md): compare ranks as well, so that a copy of a number
-  with a long tail is found. Today an exact copy of such a target gets R² of 0.05 with 1,000 rows, where
-  0.98 is the limit.
-- [0015](../specs/proposals/0015-many-classes.md): grow fewer trees when there are many classes. With 30
-  classes and 3,000 rows, two checks take 192 seconds.
-- [0013](../specs/proposals/0013-outliers-on-a-log-scale.md): look for outliers on a log scale when a
-  column has a long tail. This is the fix you wanted before 0009.
+Open:
 
-Still open from Phase 1: [0009](../specs/proposals/0009-outliers-skip-whole-numbers.md), on hold until
-0013 is done, and [0011](../specs/proposals/0011-reference-datasets.md), the spec text for the reference
-datasets.
+- [0016](../specs/proposals/0016-long-tails-by-their-tails.md): decide on the log scale by the tails of a
+  column. Under the rule of 0013, the ages of babies in Titanic become outliers. Not built.
+- [0009](../specs/proposals/0009-outliers-skip-whole-numbers.md): check whole-number columns for
+  outliers too. It waited for 0013, so it can be decided now. Not built.
 
 ## Known limitations and risks
 
-- **Copies of the target can be missed** in regression, with a long tail or with fewer than about 600
-  rows (proposal 0014).
 - **Leakage is checked one column at a time.** Two columns that only give the answer together get
   through, and so does one that covers few rows, like `body`.
 - **Strong, honest features look like leakage.** Three suspects bring the check to 0, and then the
@@ -223,7 +220,9 @@ datasets.
 - **Shuffled labels still get 0.719 overall.** The signal check says 0.00 and the verdict is CAUTION, but
   the number alone looks fine, because clean data and balanced classes count too.
 - **A flat learning curve scores 1.00 even when there's nothing to learn.**
-- **Many classes are slow** (proposal 0015). I stopped a run with 200 classes before it finished.
+- **Many classes are still slower than two.** 100 classes on 5,000 rows take 37 s for two checks. The
+  leakage check isn't covered by the new limit.
+- **The log scale flags very small values in some columns**, such as the ages of babies (proposal 0016).
 - **The 60-second limit holds on this machine, an Apple M1 with 8 cores.** I haven't timed a slower
   laptop. The model checks now use every processor while they run.
 - **Rows are split at random, not by time.** For data with a time order, the signal looks better than it
@@ -239,12 +238,40 @@ SPEC-02 asks for `0.1.0` on TestPyPI and then PyPI. That waits for you. The step
 
 ## Questions for the reviewer
 
-1. Proposal 0014: also compare ranks when looking for a copy? I recommend yes. Missing a copy is the
-   most expensive mistake this check can make.
-2. Proposal 0015: fewer trees with many classes? I recommend yes. I'd compare scores on real data with
-   many classes first.
-3. Proposal 0013: outliers on a log scale? I recommend yes.
-4. Proposal 0011: accept the spec text for the reference datasets? I recommend yes. They're in place
-   already, because you asked for them.
-5. Publish 0.1.0? I recommend waiting until 0014 is in. If you agree, I'd build 0014 first, and you'd
-   set up the two accounts in the meantime.
+Questions 1 to 5 are answered: yes to proposals 0014, 0015, 0013 and 0011, and 0.1.0 waits for the
+leakage fix, which is now in.
+
+6. Strong, honest features keep `breast_cancer` at CAUTION. Leave it (A), let you mark columns as
+   checked (B), or stop suspects from holding back a GO (C)? I recommend B.
+7. Proposal 0016: decide on the log scale by the tails? I recommend yes.
+8. Proposal 0009: check whole-number columns for outliers too? I'd measure it again first, now that
+   long tails are handled.
+9. Publish 0.1.0 now? The steps in [docs/releasing.md](../docs/releasing.md) need your accounts first.
+
+## Changes after review
+
+You answered yes to proposals 0011, 0013, 0014 and 0015. All four are in the specs and built.
+
+- **Leakage compares ranks (0014).** An exact copy of a numeric target is now found with 60 rows, and
+  with a long tail. Before, such a copy got R² of 0.05 with 1,000 rows, where 0.98 is the limit. A
+  noisy copy is now a suspect at any size. No calibration score moved.
+- **Fewer rounds with many classes (0015).** I compared before and after on real data first:
+
+  | Data | Time for two checks | AUC | Signal score | Learning curve score |
+  |---|---|---|---|---|
+  | digits, 10 classes | 33 s to 23 s | 0.9996, unchanged | 1.00, unchanged | 1.00, unchanged |
+  | letter, 26 classes | 109 s to 36 s | 0.998 to 0.997 | 1.00, unchanged | 1.00, unchanged |
+  | synthetic, 30 classes | 134 s to 33 s | 0.703 to 0.695 | 0.51 to 0.48 | 0.53 to 0.56 |
+
+- **Outliers on a log scale (0013).** The clean `movies` file now scores above the dirty one overall,
+  0.856 to 0.770. It was the wrong way round. `titanic` goes from 0.744 to 0.774 and `breast_cancer`
+  from 0.804 to 0.818. The outlier ladder still passes at −0.986.
+- **A side effect that 0013 didn't predict.** In Titanic, the ages of babies become outliers on the log
+  scale: 5.4% of the ages, where it was 0.8%. Proposal 0016 fixes that and changes no other dataset I
+  tried.
+- **Reference datasets (0011)** are in SPEC-CAL 1.1.0 and in rule 10 of the build instructions.
+
+Results after these changes: 533 tests pass on Python 3.12 with slow and network tests, coverage
+99%. 527 pass on 3.10 and 3.11, and 522 with the oldest packages (4 skipped, and the lint test fails
+because ruff isn't installed there). 57 of 57 calibration tests pass. 50,000 rows take 46 s and 42 s
+inside the full test run. The test counts in the tables above are from before the review.
