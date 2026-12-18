@@ -42,7 +42,8 @@ def run(check: str, df: pd.DataFrame, **options: Any) -> CheckResult:
 def test_registered_checks() -> None:
     found = [c for c in get_registry() if c.category == "quality"]
     assert [c.id for c in found] == CHECKS
-    assert {c.id for c in found if c.version != "1.0.0"} == {"quality.outliers"}
+    assert {c.id for c in found if c.version != "1.0.1"} == {"quality.outliers"}
+    assert all(c.investigate for c in found)
     assert [c.id for c in found if c.blocking] == ["quality.size"]
 
 
