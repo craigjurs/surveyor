@@ -219,7 +219,7 @@ Recorded in `docs/adr/0018-agent-hosts.md`:
 
 ## Proposals
 
-- **0018, Proposed:** change the Codex folders in SPEC-09 4.3 to `~/.agents/skills` and
+- **0018, Accepted on 2026-12-18 and written into SPEC-09 3.1.1:** change the Codex folders in SPEC-09 4.3 to `~/.agents/skills` and
   `.agents/skills`. The spec marks its own values as unverified, and Codex's documentation no
   longer lists them.
 - **0009, still Proposed** from Phase 1 (outliers and whole numbers). Not touched here.
@@ -253,4 +253,4 @@ Recorded in `docs/adr/0018-agent-hosts.md`:
 2. **Will you sign in the command-line Claude** (`claude`, then `/login`)? The trigger prompts need
    it. Without it I can run the scenarios from this session, as in the pilot, but not the trigger
    prompts.
-3. **Do you accept proposal 0018** (the Codex folders)?
+3. ~~Do you accept proposal 0018 (the Codex folders)?~~ Accepted.

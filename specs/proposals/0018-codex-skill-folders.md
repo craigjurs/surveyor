@@ -2,7 +2,7 @@
 proposal: 0018
 title: Codex reads skills from .agents/skills
 affects: [SPEC-09@3.1.0, section 4.3]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem

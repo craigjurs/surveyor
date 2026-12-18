@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-09
 title: Agent hosts and data connections
-version: 3.1.0
+version: 3.1.1
 status: Approved
 depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2, SPEC-07@^2.1]
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # SPEC-09 Agent hosts and data connections
@@ -215,8 +215,8 @@ project = ".claude/skills"
 instruction_file = "CLAUDE.md"
 
 [codex]
-user = "~/.codex/skills"            # unverified at time of writing
-project = ".codex/skills"           # unverified at time of writing
+user = "~/.agents/skills"
+project = ".agents/skills"
 instruction_file = "AGENTS.md"
 
 [genie-code]
@@ -469,3 +469,5 @@ words, with one example session per host).
   `surveyor.profile` and `surveyor.checks` are modules (proposal 0006).
 - 3.1.0 (2026-12-17): install the skills into Databricks from a laptop, R-09.29 (proposal 0008,
   part A).
+- 3.1.1 (2026-12-18): Codex reads skills from `~/.agents/skills` and `.agents/skills`, as its
+  documentation says (proposal 0018).
