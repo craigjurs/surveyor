@@ -22,3 +22,6 @@ benchmarks/results/*
 /data/reference/adult/
 /data/reference/movies/
 /data/reference/tax/
+# Skill evaluation: generated data and the results of agent runs
+/evals/skills/fixtures/
+/evals/skills/results/

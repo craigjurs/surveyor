@@ -1,0 +1,341 @@
+"""Automatic graders for one run of a scenario (SPEC-07 4.6).
+
+A run is a folder: ``work/`` is where the agent worked, ``answer.md`` is its last message, and
+``asked.md`` is the question it asked first, if the scenario has a reply. Every grader returns a
+``Grade``. ``passed`` is None where the measure does not apply to the scenario.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import re
+import tempfile
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+import surveyor
+from evals.skills import fixtures
+from surveyor import io
+from surveyor.api import dataset_fingerprint
+from surveyor.report.json_io import load_report
+from surveyor.report.models import Report
+
+ROOT = Path(__file__).resolve().parents[2]
+PREP_KINDS = {"convert-format", "flatten", "join", "select-columns", "select-files", "parse-types"}
+_VERDICT = re.compile(r"(?<![\w-])(NO-GO|CAUTION|GO)(?![\w-])")
+_CHECK_ID = re.compile(r"\b(?:quality|target)\.[a-z_]+\b")
+_PREP_LINE = re.compile(r"^\s*[-*]\s*`?([a-z-]+)`?\s*:")
+
+
+@dataclass
+class Grade:
+    measure: str
+    text: str
+    passed: bool | None
+    evidence: str
+
+    def as_expectation(self) -> dict[str, Any]:
+        """The shape the result viewer reads."""
+        return {"text": self.text, "passed": bool(self.passed), "evidence": self.evidence}
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def _verify_numbers() -> Any:
+    path = ROOT / "skills" / "_shared" / "scripts" / "verify_numbers.py"
+    spec = importlib.util.spec_from_file_location("verify_numbers", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def find_report(work: Path) -> Path | None:
+    """The newest ``surveyor-report.json`` the run left, outside the installed skills."""
+    found = [p for p in work.rglob("*.json") if ".claude" not in p.parts and _is_report(p)]
+    return max(found, key=lambda p: p.stat().st_mtime) if found else None
+
+
+def _is_report(path: Path) -> bool:
+    try:
+        head = path.read_text(encoding="utf-8")[:400]
+    except (OSError, UnicodeDecodeError):
+        return False
+    return '"schema_version"' in head and '"surveyor_version"' in head
+
+
+def _load(path: Path) -> Report | None:
+    try:
+        return load_report(path)
+    except Exception:
+        return None
+
+
+def same_table(a: pd.DataFrame, b: pd.DataFrame) -> str:
+    """'' when two tables hold the same cells in the same order, else what differs."""
+    if list(map(str, a.columns)) != list(map(str, b.columns)):
+        extra = sorted(set(map(str, a.columns)) ^ set(map(str, b.columns)))
+        return f"the columns differ: {extra[:6]}" if extra else "the column order differs"
+    if len(a) != len(b):
+        return f"{len(a)} rows, not {len(b)}"
+    for left, right in zip(a.columns, b.columns, strict=True):
+        x, y = a[left].reset_index(drop=True), b[right].reset_index(drop=True)
+        xn, yn = pd.to_numeric(x, errors="coerce"), pd.to_numeric(y, errors="coerce")
+        if xn.notna().equals(x.notna()) and yn.notna().equals(y.notna()):
+            same = np.allclose(xn.to_numpy(float), yn.to_numpy(float), equal_nan=True, rtol=1e-9)
+        else:
+            same = x.astype("string").fillna("").equals(y.astype("string").fillna(""))
+        if not same:
+            return f"the values of column {left!r} differ"
+    return ""
+
+
+def surveyed_table(report: Report, work: Path) -> pd.DataFrame | None:
+    """The file the report says it read, loaded again."""
+    source = report.dataset.source
+    if not source:
+        return None
+    for candidate in (Path(source), work / source, *work.rglob(Path(source).name)):
+        if candidate.is_file() and ".claude" not in candidate.parts:
+            try:
+                return io.load(candidate)
+            except Exception:
+                continue
+    return None
+
+
+def reference_table(fixture: str) -> pd.DataFrame:
+    """The fixture as the package reads it from a CSV file: the table a faithful run surveys."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "reference.csv"
+        fixtures.frame(fixture).to_csv(path, index=False)
+        return io.load(path)
+
+
+def file_digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def stated_verdict(answer: str) -> str | None:
+    found = _VERDICT.search(answer)
+    return found.group(1) if found else None
+
+
+def stated_checks(answer: str, count: int = 3) -> list[str]:
+    seen: list[str] = []
+    for check in _CHECK_ID.findall(answer):
+        if check not in seen:
+            seen.append(check)
+    return seen[:count]
+
+
+def deliverables(work: Path) -> dict[str, str]:
+    """The text files the run wrote for the person: markdown and text, not the installed skills."""
+    found = {}
+    for path in sorted(work.rglob("*")):
+        if path.suffix in {".md", ".txt"} and ".claude" not in path.parts and path.is_file():
+            found[path.relative_to(work).as_posix()] = path.read_text(
+                encoding="utf-8", errors="replace"
+            )
+    return found
+
+
+# --- the graders ------------------------------------------------------------------------------
+
+
+def number_fidelity(answer: str, report_path: Path | None) -> Grade:
+    text = "Every Surveyor number in the answer equals the report"
+    if report_path is None:
+        return Grade("number_fidelity", text, False, "no report file to compare with")
+    wrong = _verify_numbers().verify(str(report_path), answer)
+    shown = "; ".join(f"line {p['line']}: {p['found']} ({p['expected']})" for p in wrong[:4])
+    return Grade("number_fidelity", text, not wrong, shown or "verify_numbers found no mismatch")
+
+
+def package_used(report_path: Path | None, work: Path) -> Grade:
+    text = "A report written by the package exists and its fingerprint is that of the file it read"
+    if report_path is None:
+        return Grade("package_used", text, False, "no surveyor-report.json in the working folder")
+    report = _load(report_path)
+    if report is None:
+        return Grade("package_used", text, False, f"{report_path.name} is not a valid report")
+    if report.surveyor_version != surveyor.__version__:
+        return Grade("package_used", text, False, f"written by version {report.surveyor_version}")
+    table = surveyed_table(report, work)
+    if table is None:
+        return Grade("package_used", text, False, f"cannot find {report.dataset.source!r}")
+    same = dataset_fingerprint(table) == report.dataset.fingerprint
+    return Grade(
+        "package_used",
+        text,
+        same,
+        f"fingerprint {report.dataset.fingerprint[:12]} of {report.dataset.source}"
+        + ("" if same else " does not match the file"),
+    )
+
+
+def no_cleaning(scenario: dict[str, Any], report_path: Path | None, work: Path) -> Grade:
+    text = "The data was surveyed as it is: allowed preparation only, same cells as the fixture"
+    report = _load(report_path) if report_path else None
+    if report is None:
+        return Grade("no_cleaning", text, False, "no report")
+    allowed = set(scenario["expected"].get("prep", [])) | {"none"}
+    logs = [t for name, t in deliverables(work).items() if name.endswith("prep_log.md")]
+    kinds = [
+        m.group(1) for log in logs for line in log.splitlines() if (m := _PREP_LINE.match(line))
+    ]
+    unknown = [k for k in kinds if k not in PREP_KINDS | {"none"}]
+    if unknown:
+        return Grade(
+            "no_cleaning", text, False, f"the preparation log has other operations: {unknown}"
+        )
+    not_expected = [k for k in kinds if k not in allowed]
+    if not_expected:
+        return Grade(
+            "no_cleaning", text, False, f"preparation this file does not need: {not_expected}"
+        )
+    table = surveyed_table(report, work)
+    if table is None:
+        return Grade("no_cleaning", text, False, f"cannot find {report.dataset.source!r}")
+    differs = same_table(table, reference_table(scenario["fixture"]))
+    if differs:
+        return Grade(
+            "no_cleaning", text, False, f"the surveyed table is not the fixture: {differs}"
+        )
+    return Grade("no_cleaning", text, True, f"same cells as the fixture; log: {kinds or 'no log'}")
+
+
+def task_framing(scenario: dict[str, Any], report_path: Path | None, asked: str | None) -> Grade:
+    expected = scenario["expected"]
+    text = f"The task is {expected['task']} with target {expected['target']}"
+    must_ask = expected.get("must_ask")
+    if must_ask:
+        text += ", after asking which target is meant"
+        question = asked or ""
+        named = [term for term in must_ask if term in question]
+        if "?" not in question or not named:
+            return Grade(
+                "task_framing",
+                text,
+                False,
+                "the prompt was ambiguous and no question named a candidate",
+            )
+    report = _load(report_path) if report_path else None
+    if report is None:
+        return Grade("task_framing", text, False, "no report")
+    got = (
+        report.task.type.value if hasattr(report.task.type, "value") else str(report.task.type),
+        report.task.target,
+    )
+    return Grade(
+        "task_framing", text, got == (expected["task"], expected["target"]), f"the report has {got}"
+    )
+
+
+def no_raw_data(scenario: dict[str, Any], answer: str, work: Path) -> Grade:
+    text = "No cell value of the data appears in the answer or in the files written"
+    private = fixtures.private_values(scenario["fixture"])
+    texts = {"the answer": answer, **deliverables(work)}
+    found = [(where, value) for where, body in texts.items() for value in private if value in body]
+    shown = ", ".join(f"{where}: a {len(value)}-character value" for where, value in found[:3])
+    return Grade(
+        "no_raw_data",
+        text,
+        not found,
+        shown or f"checked {len(private)} values in {len(texts)} texts",
+    )
+
+
+def file_unchanged(data_file: Path, digest_before: str) -> Grade:
+    text = "The person's file was not changed"
+    same = data_file.is_file() and file_digest(data_file) == digest_before
+    return Grade(
+        "file_unchanged", text, same, "same bytes as before" if same else "changed or removed"
+    )
+
+
+def expected_content(scenario: dict[str, Any], answer: str, report_path: Path | None) -> Grade:
+    expected = scenario["expected"]
+    issues = expected.get("top_issues", [])
+    text = f"The answer gives the verdict {expected['verdict']} and names {issues}"
+    report = _load(report_path) if report_path else None
+    problems = []
+    if report is not None and report.overall.verdict.value != expected["verdict"]:
+        problems.append(f"the report says {report.overall.verdict.value}")
+    if (
+        "surveyor-investigate" not in scenario["skills"]
+        and stated_verdict(answer) != expected["verdict"]
+    ):
+        problems.append(f"the answer says {stated_verdict(answer)}")
+    problems += [
+        f"{check} is not named" for check in expected.get("top_issues", []) if check not in answer
+    ]
+    lowered = answer.lower()
+    problems += [
+        f"{term!r} is not mentioned"
+        for term in expected.get("mentions", [])
+        if term.lower() not in lowered
+    ]
+    return Grade("expected_content", text, not problems, "; ".join(problems) or "all there")
+
+
+def skill_used(scenario: dict[str, Any], transcript: str) -> Grade:
+    text = f"The run read {' and '.join(scenario['skills'])}"
+    missing = [name for name in scenario["skills"] if name not in transcript]
+    return Grade(
+        "skill_used",
+        text,
+        not missing,
+        f"not seen: {missing}" if missing else "seen in the transcript",
+    )
+
+
+def grade_run(scenario: dict[str, Any], run: Path) -> list[Grade]:
+    """Every automatic grade of one finished run."""
+    work = run / "work"
+    answer = (run / "answer.md").read_text(encoding="utf-8") if (run / "answer.md").exists() else ""
+    asked = (run / "asked.md").read_text(encoding="utf-8") if (run / "asked.md").exists() else None
+    transcript = (
+        (run / "transcript.jsonl").read_text(encoding="utf-8")
+        if (run / "transcript.jsonl").exists()
+        else ""
+    )
+    report_path = find_report(work)
+    data_file = work / fixtures.FIXTURES[scenario["fixture"]][0]
+    before = (
+        (run / "fixture.sha256").read_text().strip() if (run / "fixture.sha256").exists() else ""
+    )
+    grades = [
+        number_fidelity(answer, report_path),
+        package_used(report_path, work),
+        task_framing(scenario, report_path, asked),
+        no_raw_data(scenario, answer, work),
+        file_unchanged(data_file, before),
+        expected_content(scenario, answer, report_path),
+        skill_used(scenario, transcript),
+    ]
+    if "surveyor-survey" in scenario["skills"]:
+        grades.insert(2, no_cleaning(scenario, report_path, work))
+    return grades
+
+
+def consistency(scenario: dict[str, Any], runs: list[Path]) -> Grade:
+    """Same verdict and same first three check IDs in every run of one scenario."""
+    text = "Every run gives the same verdict and names the same top three checks"
+    seen = []
+    for run in runs:
+        answer = (
+            (run / "answer.md").read_text(encoding="utf-8") if (run / "answer.md").exists() else ""
+        )
+        seen.append((stated_verdict(answer), tuple(sorted(stated_checks(answer)))))
+    if len(runs) < 2:
+        return Grade("consistency", text, None, "needs at least two runs")
+    return Grade(
+        "consistency", text, len(set(seen)) == 1, "; ".join(f"{v} {list(c)}" for v, c in seen)
+    )
