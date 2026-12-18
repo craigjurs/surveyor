@@ -192,3 +192,13 @@ def test_each_host_has_a_checklist_with_the_same_six_steps() -> None:
     genie = (ROOT / "docs/hosts/genie-code.md").read_text(encoding="utf-8")
     for extra in ("PERMISSION_DENIED", "fingerprint == b.dataset.fingerprint", "write_to"):
         assert extra in genie
+
+
+@pytest.mark.req("R-09.21")
+def test_the_skill_and_io_functions_need_no_second_import() -> None:
+    """Found in the first run in a workspace: ``surveyor.skills`` was missing after the import."""
+    code = (
+        "import surveyor; surveyor.skills.install; surveyor.skills.list_skills; surveyor.io.resolve"
+    )
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
