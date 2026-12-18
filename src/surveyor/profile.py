@@ -283,33 +283,44 @@ class DataProfile(BaseModel):
     columns: list[ColumnProfile]
     warnings: list[str]
     candidates: Candidates
+    # Filled for every source. They differ from n_rows only when a large table was sampled.
+    total_rows: int | None = None
+    sample_fraction: float = 1.0
+    sampling_method: str = "none"
+    table_version: int | None = None
 
 
 def profile_data(
-    data: pd.DataFrame | str | Path,
+    data: Any,
     schema: Mapping[str, str] | None = None,
     config: SurveyConfig | Mapping[str, Any] | str | Path | None = None,
+    table_version: int | None = None,
 ) -> DataProfile:
     """Load the data and infer the column types. No check runs.
 
-    ``schema`` overrides inferred types, for example ``{"zip": "categorical"}``.
+    ``data`` is anything ``survey()`` takes. ``schema`` overrides inferred types, for example
+    ``{"zip": "categorical"}``.
     """
     settings = load_config(config, {"schema": dict(schema)} if schema else None)
-    loaded = io.read(data, na_values=settings.io.na_values, thousands=settings.io.thousands)
-    frame, renamed = named_frame(loaded.frame)
+    loaded, info = io.resolve(data, config=settings, version=table_version)
+    frame, renamed = named_frame(loaded)
     columns = infer_schema(frame, config=settings)
     return DataProfile(
         n_rows=len(frame),
         n_columns=frame.shape[1],
-        source=None if isinstance(data, pd.DataFrame) else Path(data).name,
-        loader=loaded.loader,
-        encoding=loaded.encoding,
+        source=info.source_ref,
+        loader=info.loader,
+        encoding=info.encoding,
         columns=[
             ColumnProfile(**vars(c), top_labels=_top_labels(frame[c.name], c, settings))
             for c in columns.values()
         ],
-        warnings=loaded.warnings + renamed,
+        warnings=info.warnings + renamed,
         candidates=find_candidates(frame, columns, settings),
+        total_rows=info.total_rows,
+        sample_fraction=info.sample_fraction,
+        sampling_method=info.sampling_method,
+        table_version=info.table_version,
     )
 
 

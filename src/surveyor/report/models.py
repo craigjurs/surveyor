@@ -7,7 +7,9 @@ prints a harmless RuntimeWarning because the package imports this module first.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -18,7 +20,9 @@ from surveyor.core.check import CheckResult
 from surveyor.core.scoring import CategoryScore, OverallScore
 from surveyor.core.task import TaskSpec
 
-SCHEMA_VERSION = "1.3"
+SCHEMA_VERSION = "1.4"
+REPORT_STEM = "surveyor-report"
+WORK_DIR_VARIABLE = "SURVEYOR_WORK_DIR"
 SCHEMA_DIR = Path(__file__).parent / "schema"
 
 
@@ -43,6 +47,16 @@ class DatasetInfo(BaseModel):
     source: str | None = None
     warnings: list[str] = []
     schema_overrides: dict[str, str] = {}
+    # Added in 1.4 (SPEC-09 R-09.8). A report from an older version has none of them.
+    source_ref: str | None = None
+    """A table reference such as ``uc://catalog.schema.table``, or the file name."""
+    table_version: int | None = None
+    total_rows: int | None = Field(default=None, ge=0)
+    """Rows in the source. ``n_rows`` is how many of them were loaded and surveyed."""
+    loaded_rows: int | None = Field(default=None, ge=0)
+    sample_fraction: float | None = Field(default=None, ge=0.0, le=1.0)
+    sampling_method: str | None = None
+    """``none``, ``hash_rows`` or ``hash_groups``."""
 
 
 class ReportRubric(BaseModel):
@@ -67,18 +81,64 @@ class Report(BaseModel):
     environment: dict[str, str]
     # Added in 1.3. A report from an older version has none.
     rubric: ReportRubric | None = None
+    # Added in 1.4. It changes with every run, like ``generated_at``.
+    run_id: str | None = None
 
-    def to_json(self, path: str | Path) -> Path:
-        """Write the report as JSON and return the path."""
+    def to_json(self, path: str | Path | None = None) -> Path:
+        """Write the report as JSON and return the path. With no path, it goes to the working
+        folder (``work_dir()``) as ``surveyor-report.json``."""
         from surveyor.report.json_io import dumps
 
-        return _write(path, dumps(self))
+        return _write(path or work_dir() / f"{REPORT_STEM}.json", dumps(self))
 
-    def to_html(self, path: str | Path) -> Path:
-        """Write the report as one self-contained HTML file and return the path."""
+    def to_html(self, path: str | Path | None = None) -> Path:
+        """Write the report as one self-contained HTML file and return the path. With no path, it
+        goes to the working folder as ``surveyor-report.html``."""
         from surveyor.report.html import render
 
-        return _write(path, render(self))
+        return _write(path or work_dir() / f"{REPORT_STEM}.html", render(self))
+
+    def write_to(self, sink: str | Path) -> Any:
+        """Append this report to the two report tables of ``sink`` (SPEC-09 4.7).
+
+        ``sink`` is ``uc://catalog.schema`` or a local folder. Returns what was written.
+        """
+        from surveyor.io.sinks import write_report
+
+        return write_report(self, sink)
+
+    def _repr_html_(self) -> str:
+        """A notebook shows the report itself (SPEC-09 R-09.25).
+
+        The report is a whole page with its own styles, so it goes into a frame.
+        """
+        import html
+
+        from surveyor.report.html import render
+
+        page = html.escape(render(self), quote=True)
+        return (
+            f'<iframe srcdoc="{page}" title="Surveyor report" '
+            'style="width:100%;height:720px;border:1px solid #ccc"></iframe>'
+        )
+
+
+def work_dir() -> Path:
+    """The working folder: ``SURVEYOR_WORK_DIR``, or ``./surveyor-work`` (SPEC-09 R-09.25)."""
+    return Path(os.environ.get(WORK_DIR_VARIABLE) or "surveyor-work")
+
+
+def make_run_id(report: Report) -> str:
+    """16 hex characters that name one run (SPEC-09 4.7)."""
+    parts = [
+        report.dataset.fingerprint,
+        report.config_digest,
+        report.surveyor_version,
+        report.rubric_version,
+        report.schema_version,
+        report.generated_at.isoformat(),
+    ]
+    return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:16]
 
 
 def _write(path: str | Path, text: str) -> Path:

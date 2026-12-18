@@ -178,5 +178,5 @@ def test_schema_and_version() -> None:
     assert call("version") == {
         "surveyor_version": "0.1.1",
         "rubric_version": "1.0.0",
-        "report_schema_version": "1.3",
+        "report_schema_version": "1.4",
     }

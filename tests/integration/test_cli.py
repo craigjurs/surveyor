@@ -118,7 +118,7 @@ def test_progress_goes_to_stderr(iris_path: Path) -> None:
 
 def test_human_output_of_the_other_commands() -> None:
     assert "required: target, time, horizon" in cli.invoke(app, ["tasks"]).stdout
-    assert "Report schema 1.3" in cli.invoke(app, ["schema"]).stdout
+    assert "Report schema 1.4" in cli.invoke(app, ["schema"]).stdout
     assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.1.1 (rubric")
 
 
