@@ -22,11 +22,13 @@ from surveyor.api import run_survey
 from surveyor.config import load_config
 from surveyor.core.check import CheckResult
 from surveyor.core.errors import ErrorCode, InputError, SurveyorError, error_document
+from surveyor.core.runner import OTHER_TASK
 from surveyor.core.scoring import Verdict
 from surveyor.describe import CheckInfo, explain_check, list_checks, list_tasks, version_info
 from surveyor.profile import DataProfile, profile_data
 from surveyor.report.json_io import dumps
 from surveyor.report.models import SCHEMA_VERSION, Report, report_schema
+from surveyor.tasks import build_task
 
 EXIT_OK = 0
 EXIT_BELOW_THRESHOLD = 1
@@ -103,6 +105,30 @@ def scan(
         Path,
         typer.Argument(help="The data file: CSV, TSV, text, Parquet, Excel, JSON or JSON Lines."),
     ],
+    task: Annotated[
+        str, typer.Option(help="What you plan to build. 'surveyor tasks' lists the choices.")
+    ] = "any",
+    target: Annotated[str | None, typer.Option(help="The column to predict.")] = None,
+    time: Annotated[str | None, typer.Option(help="The column with dates or times.")] = None,
+    groups: Annotated[
+        list[str] | None,
+        typer.Option(help="A column that says which rows belong together. Repeat for more."),
+    ] = None,
+    horizon: Annotated[int | None, typer.Option(help="Forecasting: steps ahead.")] = None,
+    text: Annotated[
+        list[str] | None, typer.Option(help="A column with text. Repeat for more.")
+    ] = None,
+    positive_label: Annotated[
+        str | None, typer.Option(help="The class you look for, when there are two.")
+    ] = None,
+    rubric: Annotated[Path | None, typer.Option(help="A TOML file with your own weights.")] = None,
+    checked_columns: Annotated[
+        list[str] | None,
+        typer.Option(
+            help="Strong features that you checked for leakage, separated by commas. They stop "
+            "counting as suspects."
+        ),
+    ] = None,
     out: Annotated[Path | None, typer.Option(help="Folder for the report files.")] = None,
     format_: Annotated[
         str | None, typer.Option("--format", help="Report files to write: json, html or both.")
@@ -125,6 +151,20 @@ def scan(
         overrides["seed"] = seed
     if format_ is not None:
         overrides["report"] = {"formats": _parse_formats(format_)}
+    if rubric is not None:
+        overrides["rubric"] = str(rubric)
+    if checked_columns:
+        names = [name.strip() for value in checked_columns for name in value.split(",")]
+        overrides["target"] = {"checked_columns": [name for name in names if name]}
+    spec = build_task(
+        task,
+        target=target,
+        time=time,
+        groups=groups or None,
+        horizon=horizon,
+        text=text or None,
+        positive_label=positive_label,
+    )
     settings = load_config(config, overrides)
 
     def on_start(check_id: str) -> None:
@@ -135,11 +175,8 @@ def scan(
 
     report = run_survey(
         path,
-        task="any",
-        target=None,
-        time=None,
+        task=spec,
         config=settings,
-        reference=None,
         on_check_start=None if quiet else on_start,
         on_check_end=None if quiet else on_end,
     )
@@ -313,10 +350,17 @@ def _print_summary(report: Report, files: Sequence[Path]) -> None:
         f"{overall.verdict.value}  score {score}  grade {overall.grade or 'none'}  "
         f"confidence {overall.confidence:.2f}"
     )
+    if overall.held_back_by:
+        typer.echo(f"  Not GO, because of a very low score in {', '.join(overall.held_back_by)}.")
+    elsewhere = [r for r in report.results if (r.skipped_reason or "").startswith(OTHER_TASK)]
     for result in report.results:
+        if result in elsewhere:
+            continue
         shown = "   -" if result.score is None else f"{result.score:.2f}"
         detail = result.error or result.summary
         typer.echo(f"  {result.severity.value:<7} {shown}  {result.check_id}: {detail}")
+    if elsewhere:
+        typer.echo(f"  {len(elsewhere)} more for other tasks: see 'surveyor tasks' and --task.")
     for warning in report.dataset.warnings:
         typer.echo(f"Warning: {warning}")
     for path in files:

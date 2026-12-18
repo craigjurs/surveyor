@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import platform
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
@@ -19,19 +19,20 @@ from surveyor._version import __version__
 from surveyor.config import SurveyConfig, check_against_registry, load_config
 from surveyor.core.check import CheckResult
 from surveyor.core.context import SurveyContext
-from surveyor.core.errors import ErrorCode, InputError
 from surveyor.core.registry import get_registry
 from surveyor.core.rng import make_rng_for
 from surveyor.core.runner import Runner
-from surveyor.core.scoring import DEFAULT_RUBRIC, aggregate
-from surveyor.core.task import SUPPORTED_TASKS, TaskSpec, TaskType
+from surveyor.core.scoring import aggregate
+from surveyor.core.task import TaskSpec
 from surveyor.profile import infer_schema, named_frame
 from surveyor.report.models import SCHEMA_VERSION, ColumnInfo, DatasetInfo, Report
+from surveyor.scoring import load_rubric
+from surveyor.tasks import build_task, check_checked_columns, check_columns, check_task
 
 
 def survey(
     data: pd.DataFrame | str | Path,
-    task: str | TaskSpec = "any",
+    task: str | TaskSpec | Mapping[str, Any] = "any",
     target: str | None = None,
     time: str | None = None,
     config: SurveyConfig | Mapping[str, Any] | str | Path | None = None,
@@ -39,19 +40,33 @@ def survey(
     on_check_start: Callable[[str], None] | None = None,
     on_check_end: Callable[[CheckResult], None] | None = None,
     schema: Mapping[str, str] | None = None,
+    groups: str | Sequence[str] | None = None,
+    horizon: int | None = None,
+    text: str | Sequence[str] | None = None,
+    rubric: str | Path | None = None,
+    checked_columns: str | Sequence[str] | None = None,
 ) -> Report:
     """Survey a dataset and return a report.
 
-    ``data`` is a DataFrame or a path to a file that ``surveyor.io.load`` can read. ``schema``
-    overrides inferred column types, for example ``{"zip": "categorical"}``. This version accepts
-    only the task ``any``.
+    ``data`` is a DataFrame or a path to a file that ``surveyor.io.load`` can read. ``task`` is a
+    name such as ``"classification"``, a ``TaskSpec`` or a dict with its fields. ``target``,
+    ``time``, ``groups``, ``horizon`` and ``text`` fill in, or replace, fields of the task.
+    ``schema`` overrides inferred column types, for example ``{"zip": "categorical"}``. ``rubric``
+    is the path of a file with your own weights. ``checked_columns`` names strong features that you
+    have checked for leakage, so that they stop counting as suspects.
     """
+    overrides: dict[str, Any] = {}
+    if schema:
+        overrides["schema"] = dict(schema)
+    if rubric is not None:
+        overrides["rubric"] = str(rubric)
+    if checked_columns is not None:
+        names = [checked_columns] if isinstance(checked_columns, str) else list(checked_columns)
+        overrides["target"] = {"checked_columns": names}
     return run_survey(
         data,
-        task=task,
-        target=target,
-        time=time,
-        config=load_config(config, {"schema": dict(schema)} if schema else None),
+        task=build_task(task, target=target, time=time, groups=groups, horizon=horizon, text=text),
+        config=load_config(config, overrides),
         reference=reference,
         on_check_start=on_check_start,
         on_check_end=on_check_end,
@@ -61,24 +76,24 @@ def survey(
 def run_survey(
     data: pd.DataFrame | str | Path,
     *,
-    task: str | TaskSpec,
-    target: str | None,
-    time: str | None,
+    task: TaskSpec,
     config: SurveyConfig,
-    reference: pd.DataFrame | None,
-    on_check_start: Callable[[str], None] | None,
-    on_check_end: Callable[[CheckResult], None] | None,
+    reference: pd.DataFrame | None = None,
+    on_check_start: Callable[[str], None] | None = None,
+    on_check_end: Callable[[CheckResult], None] | None = None,
 ) -> Report:
-    """``survey()`` after the configuration is settled. The CLI calls this too."""
+    """``survey()`` after the task and configuration are settled. The CLI calls this too."""
     registry = get_registry()
     check_against_registry(config, registry)
-    spec = _task_spec(task, target, time)
+    rubric = load_rubric(config.rubric, (c.id for c in registry)).for_task(task.type)
 
     source = None if isinstance(data, pd.DataFrame) else Path(data).name
     loaded = io.read(data, na_values=config.io.na_values, thousands=config.io.thousands)
     frame, renamed = named_frame(loaded.frame)
-    _check_columns(spec, frame)
+    check_columns(task, frame)
+    check_checked_columns(config.target.checked_columns, frame)
     schema = infer_schema(frame, config=config)
+    spec, task_notes = check_task(task, frame, schema, config)
 
     ctx = SurveyContext(
         data=frame,
@@ -90,7 +105,6 @@ def run_survey(
         total_rows=len(frame),
     )
     outcome = Runner(registry, on_check_start, on_check_end).run(ctx)
-    rubric = DEFAULT_RUBRIC
     categories, overall = aggregate(outcome.results, rubric, outcome.n_selected)
     return Report(
         schema_version=SCHEMA_VERSION,
@@ -106,7 +120,7 @@ def run_survey(
             columns=[ColumnInfo(**vars(column)) for column in schema.values()],
             fingerprint=dataset_fingerprint(loaded.frame),
             source=source,
-            warnings=loaded.warnings + renamed,
+            warnings=loaded.warnings + renamed + task_notes,
             schema_overrides={n: t.value for n, t in config.schema_overrides.items()},
         ),
         results=outcome.results,
@@ -129,42 +143,6 @@ def dataset_fingerprint(df: pd.DataFrame) -> str:
         total = int(np.add.reduce(hashes.to_numpy(dtype=np.uint64), dtype=np.uint64)) % 2**64
     text = json.dumps(columns, separators=(",", ":"), ensure_ascii=True) + str(total)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _task_spec(task: str | TaskSpec, target: str | None, time: str | None) -> TaskSpec:
-    if isinstance(task, TaskSpec):
-        spec = task
-    else:
-        try:
-            spec = TaskSpec(type=TaskType(task))
-        except ValueError:
-            raise InputError(
-                f"Unknown task {task!r}.",
-                code=ErrorCode.INVALID_TASK,
-                hint=f"Use one of: {', '.join(t.value for t in TaskType)}.",
-                details={"valid": [t.value for t in TaskType]},
-            ) from None
-    if spec.type not in SUPPORTED_TASKS:
-        raise InputError(
-            f"Task {spec.type.value!r} is not supported by Surveyor {__version__}.",
-            code=ErrorCode.INVALID_TASK,
-            hint="Use the task 'any'.",
-            details={"supported": sorted(t.value for t in SUPPORTED_TASKS)},
-        )
-    shortcuts = {k: v for k, v in (("target", target), ("time", time)) if v is not None}
-    return spec.model_copy(update=shortcuts) if shortcuts else spec
-
-
-def _check_columns(spec: TaskSpec, df: pd.DataFrame) -> None:
-    text = [spec.text] if isinstance(spec.text, str) else spec.text or []
-    for role, name in [("target", spec.target), ("time", spec.time), *(("text", t) for t in text)]:
-        if name is not None and name not in df.columns:
-            raise InputError(
-                f"The {role} column {name!r} is not in the data.",
-                code=ErrorCode.TARGET_NOT_FOUND if role == "target" else ErrorCode.COLUMN_NOT_FOUND,
-                hint="Use one of the column names in details.columns.",
-                details={"columns": [str(c) for c in df.columns]},
-            )
 
 
 def _environment() -> dict[str, str]:

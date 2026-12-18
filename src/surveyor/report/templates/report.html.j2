@@ -57,13 +57,19 @@ footer{margin-top:2.5rem;font-size:.85rem;color:var(--ink-2);overflow-wrap:anywh
 {% endif %}
 <header class="panel">
 <h1>{{ report.dataset.source or "Dataset" }}</h1>
-<p class="muted">Task: {{ report.task.type.value }} · {{ report.dataset.n_rows | number }} rows · {{ report.dataset.n_columns | number }} columns</p>
+<p class="muted">Task: {{ report.task.type.value }}{% if report.task.target %}, predicting {{ report.task.target }}{% endif %} · {{ report.dataset.n_rows | number }} rows · {{ report.dataset.n_columns | number }} columns</p>
 <div class="head">
 <div class="stat">Overall score<div class="big">{{ overall.score | score }}</div></div>
 <div class="stat">Grade<b>{{ overall.grade or "none" }}</b></div>
 <div class="stat">Verdict<b><span class="badge v-{{ overall.verdict.value }}">{{ overall.verdict.value }}</span></b></div>
 <div class="stat">Confidence<b>{{ overall.confidence | score }}</b></div>
 </div>
+{% if overall.held_back_by %}
+<p>Not GO, because of a very low score in {% for id in overall.held_back_by %}{{ titles.get(id, id) }} ({{ id }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
+{% endif %}
+{% if report.task.notes %}
+<p class="muted">Notes: {{ report.task.notes }}</p>
+{% endif %}
 </header>
 
 <h2>Categories</h2>

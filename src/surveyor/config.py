@@ -25,7 +25,12 @@ if TYPE_CHECKING:
     from surveyor.core.registry import Registry
 
 ReportFormat = Literal["json", "html"]
-DEFAULT_NA_VALUES = ("", "NA", "N/A", "null", "NULL", "None", "nan", "NaN", "-")
+# fmt: off
+DEFAULT_NA_VALUES = (
+    "", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan", "1.#IND", "1.#QNAN",
+    "<NA>", "N/A", "NA", "NULL", "NaN", "None", "n/a", "nan", "null", "-", "?",
+)
+# fmt: on
 
 
 def unknown_key_error(
@@ -66,13 +71,22 @@ class ReportConfig(_Section):
 
 class IOConfig(_Section):
     na_values: list[str] = list(DEFAULT_NA_VALUES)
-    """Text that counts as missing in delimited files and spreadsheets."""
+    """Text that counts as missing in delimited files and spreadsheets, with or without spaces."""
     thousands: str | None = Field(default=None, min_length=1, max_length=1)
 
 
 class ProfileConfig(_Section):
     max_rows: int = Field(default=100_000, ge=1)
     """Values per column that the text tests of the profiler look at."""
+
+
+class TargetConfig(_Section):
+    max_model_rows: int = Field(default=50_000, ge=100)
+    """Rows that the checks that fit models look at."""
+    cv_folds: int = Field(default=5, ge=2)
+    checked_columns: list[str] = []
+    """Columns you have looked at and know to be recorded before the outcome. ``target.leakage``
+    no longer counts them as suspects."""
 
 
 class SurveyConfig(_Section):
@@ -86,6 +100,9 @@ class SurveyConfig(_Section):
     report: ReportConfig = ReportConfig()
     io: IOConfig = IOConfig()
     profile: ProfileConfig = ProfileConfig()
+    target: TargetConfig = TargetConfig()
+    rubric: str = ""
+    """Path to a rubric file. Empty means the built-in rubric."""
     schema_overrides: dict[str, ColumnType] = Field(default={}, alias="schema")
     """Column name -> type. The key is ``schema``; pydantic already uses that attribute name."""
     checks: dict[str, dict[str, JSONValue]] = {}

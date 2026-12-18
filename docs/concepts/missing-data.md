@@ -43,8 +43,9 @@ can use the pattern.
 - **No test can find MNAR.** The evidence is in the values you don't have. Ask whoever collected the
   data.
 - **A gap isn't always an error.** An empty `cancelled_on` means the customer is still with you.
-- **Some gaps are in disguise.** `-999`, `unknown` and `?` look like values. Add them to
-  `io.na_values` in the configuration.
+- **Some gaps are in disguise.** Surveyor reads `NA`, `null`, `-`, `?` and similar markers as missing.
+  `-999` and `unknown` look like values. Add them to `io.na_values` in the configuration, which
+  replaces the standard list.
 - **A clean result is only about the columns checked.** The search covers the 50 columns with the
   most gaps, and reports the 20 strongest links.
 

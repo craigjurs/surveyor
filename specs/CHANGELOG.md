@@ -4,6 +4,29 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposals 0016 and 0017 accepted.
+
+- SPEC-01 4.0.0: `quality.outliers` decides on the log scale by the tails of a column (proposal
+  0016). Specs that depend on it now say `^4`.
+- SPEC-02 2.1.0: `target.checked_columns` (proposal 0017).
+
+Proposals 0011, 0013, 0014 and 0015 accepted.
+
+- SPEC-01 3.0.0: `quality.outliers` judges columns with a long tail on their logarithms (proposal
+  0013). Specs that depend on it now say `^3`.
+- SPEC-02 2.0.0: `target.leakage` also compares ranks (proposal 0014); fewer trees with many
+  classes (proposal 0015). Specs that depend on it now say `^2`.
+- SPEC-CAL 1.1.0: reference datasets with known errors (proposal 0011).
+- Build instructions: the reference datasets are an exception to rule 10 (proposal 0011).
+
+Proposals 0007, 0008 (part A), 0010 and 0012 accepted.
+
+- SPEC-00 3.0.0: one check below 0.30 keeps the verdict from being GO (proposal 0012). Specs that
+  depend on it now say `^3`.
+- SPEC-01 2.0.0: more missing-value markers (proposal 0007); exported row numbers are identifiers
+  (proposal 0010). Specs that depend on it now say `^2`.
+- SPEC-09 3.1.0: install the skills into Databricks from a laptop (proposal 0008, part A).
+
 Proposals 0004, 0005 and 0006 accepted.
 
 - SPEC-00 2.0.0: redacted error messages and per-check settings (proposal 0004); scoring edge

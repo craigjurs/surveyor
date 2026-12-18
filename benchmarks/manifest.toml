@@ -4,38 +4,54 @@
 [[dataset]]
 name = "iris"
 source = "sklearn:load_iris"
-task = "any"
+task = "classification"
+target = "target"
 offline = true
 phase = 0
 expect.categories.quality.min_score = 0.8
+expect.verdict = ["GO", "CAUTION"]
 
 # Phase 1 (SPEC-01 section 8). Clean, well-known datasets must score at least 0.8 on quality.
 
 [[dataset]]
 name = "wine"
 source = "sklearn:load_wine"
+task = "classification"
+target = "target"
 offline = true
 phase = 1
 expect.categories.quality.min_score = 0.8
+expect.verdict = ["GO", "CAUTION"]
+expect.checks."target.signal".min_score = 0.8
 
 [[dataset]]
 name = "breast_cancer"
 source = "sklearn:load_breast_cancer"
+task = "classification"
+target = "target"
 offline = true
 phase = 1
 expect.categories.quality.min_score = 0.8
+expect.verdict = ["GO", "CAUTION"]
+expect.min_overall = 0.70
 
 [[dataset]]
 name = "diabetes"
 source = "sklearn:load_diabetes"
+task = "regression"
+target = "target"
 offline = true
 phase = 1
 expect.categories.quality.min_score = 0.8
+expect.verdict = ["GO", "CAUTION"]
 
 [[dataset]]
 name = "adult"
 source = "openml:1590"
+task = "classification"
+target = "class"
 phase = 1
+expect.verdict = ["GO", "CAUTION"]
 
 [[ladder]]
 name = "wine_missing"
@@ -129,13 +145,20 @@ phase = 1
 [[dataset]]
 name = "titanic"
 source = "reference:titanic/titanic.csv"
+task = "classification"
+target = "survived"
 offline = true
 phase = 1
+# "boat" is the lifeboat a passenger reached: known only after the outcome.
+expect.checks."target.leakage".max_score = 0.7
 
 [[dataset]]
 name = "adult_raw"
 source = "reference:adult/adult.csv"
+task = "classification"
+target = "income"
 phase = 1
+expect.verdict = ["GO", "CAUTION"]
 
 [[ordering]]
 name = "hospital_clean_over_dirty"
@@ -173,3 +196,72 @@ better = "movies_clean"
 worse = "movies_dirty"
 metric = "quality.types"
 phase = 1
+
+# Phase 2 (SPEC-02 section 8). Known-bad variants and flaws in the target.
+
+[[variant]]
+name = "breast_cancer+copy_leak"
+base = "breast_cancer"
+transform = "with_leakage"
+args = { kind = "copy" }
+expect.verdict = ["NO-GO"]
+phase = 2
+
+[[variant]]
+name = "diabetes+copy_leak"
+base = "diabetes"
+transform = "with_leakage"
+args = { kind = "copy" }
+expect.verdict = ["NO-GO"]
+phase = 2
+
+[[variant]]
+name = "wine+random_labels"
+base = "wine"
+transform = "with_random_labels"
+expect.verdict = ["NO-GO", "CAUTION"]
+expect.checks."target.signal".max_score = 0.3
+phase = 2
+
+[[variant]]
+name = "iris+minority_1pct"
+base = "iris"
+transform = "with_imbalance"
+args = { minority_share = 0.01 }
+expect.verdict = ["NO-GO", "CAUTION"]
+expect.checks."target.balance".max_score = 0.5
+phase = 2
+
+[[variant]]
+name = "adult+minority_1pct"
+base = "adult"
+transform = "with_imbalance"
+args = { minority_share = 0.01 }
+expect.checks."target.balance".max_score = 0.8
+phase = 2
+
+[[ordering]]
+name = "signal_over_noise"
+better = "wine"
+worse = "wine+random_labels"
+metric = "overall"
+phase = 2
+
+[[ladder]]
+name = "wine_label_noise"
+base = "wine"
+transform = "with_label_noise"
+param = "rate"
+values = [0.0, 0.1, 0.2, 0.3, 0.4]
+checks = ["target.signal"]
+also_overall = true
+phase = 2
+
+[[ladder]]
+name = "breast_cancer_minority"
+base = "breast_cancer"
+transform = "with_imbalance"
+param = "minority_share"
+values = [0.5, 0.3, 0.2, 0.1, 0.05, 0.01]
+checks = ["target.balance"]
+phase = 2

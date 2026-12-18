@@ -2,7 +2,7 @@
 proposal: 0010
 title: A row-number column from a pandas export hides every duplicate
 affects: [SPEC-01@1.1.0, R-01.4]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem

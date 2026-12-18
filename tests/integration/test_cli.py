@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
+import numpy as np
+import pandas as pd
 import pytest
 
-from surveyor import profile_data
+from surveyor import profile_data, survey
 from surveyor.cli.main import app
 from surveyor.report.json_io import load_report
 from tests.conftest import cli_runner, make_check
@@ -28,7 +31,11 @@ def test_scan_writes_both_reports(iris_path: Path, tmp_path: Path) -> None:
     done = cli.invoke(app, ["scan", str(iris_path)])
     assert done.exit_code == 0, done.output
     report = load_report(tmp_path / "surveyor-report.json")
-    assert [r.check_id for r in report.results] == QUALITY
+    assert [r.check_id for r in report.results if r.category == "quality"] == QUALITY
+    others = [r for r in report.results if r.category != "quality"]
+    assert {r.skipped_reason for r in others} == {"does not apply to task 'any'"}
+    assert "8 more for other tasks" in done.stdout
+    assert "target.signal" not in done.stdout
     assert "Number of rows" in (tmp_path / "surveyor-report.html").read_text(encoding="utf-8")
     assert done.stdout.startswith("GO ")
 
@@ -50,9 +57,12 @@ def test_checks_list() -> None:
     make_check()
     lines = cli.invoke(app, ["checks", "list"]).stdout.splitlines()
     assert lines[0].split() == ["ID", "VERSION", "CATEGORY", "APPLIES", "TO"]
-    assert [line.split() for line in lines[1:]] == [
-        [check_id, "1.0.0", "quality", "any"] for check_id in sorted([*QUALITY, "quality.fake"])
+    quality = [line.split() for line in lines[1:9]]
+    assert [(row[0], *row[2:]) for row in quality] == [
+        (check_id, "quality", "any") for check_id in sorted([*QUALITY, "quality.fake"])
     ]
+    assert {row[0]: row[1] for row in quality}["quality.outliers"] == "3.0.0"
+    assert lines[9].split() == ["target.balance", "1.0.0", "target", "classification"]
 
 
 @pytest.mark.req("R-00.27")
@@ -108,8 +118,8 @@ def test_progress_goes_to_stderr(iris_path: Path) -> None:
 
 def test_human_output_of_the_other_commands() -> None:
     assert "required: target, time, horizon" in cli.invoke(app, ["tasks"]).stdout
-    assert "Report schema 1.1" in cli.invoke(app, ["schema"]).stdout
-    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.0.2 (rubric")
+    assert "Report schema 1.2" in cli.invoke(app, ["schema"]).stdout
+    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.1.0 (rubric")
 
 
 def test_json_error_document_is_valid_for_bad_config(iris_path: Path, tmp_path: Path) -> None:
@@ -152,3 +162,76 @@ def test_scan_shows_loading_warnings(tmp_path: Path) -> None:
     html = (tmp_path / "surveyor-report.html").read_text(encoding="utf-8")
     assert "a__2" in html
     assert "Warning: " in html
+
+
+@pytest.mark.req("R-02.8")
+def test_scan_with_a_task(iris_path: Path, tmp_path: Path) -> None:
+    args = ["scan", str(iris_path), "--task", "classification", "--target", "species"]
+    done = cli.invoke(app, [*args, "--quiet"])
+    assert done.exit_code == 0, done.output
+    report = load_report(tmp_path / "surveyor-report.json")
+    assert (report.task.type.value, report.task.target) == ("classification", "species")
+    assert report.task.subtype == "multiclass"
+    scored = {r.check_id for r in report.results if r.score is not None}
+    assert {"target.signal", "target.leakage", "target.balance"} <= scored
+    same = survey(iris_path, task="classification", target="species")
+    assert [r.evidence for r in same.results] == [r.evidence for r in report.results]
+    assert "predicting species" in (tmp_path / "surveyor-report.html").read_text(encoding="utf-8")
+    missing = cli.invoke(app, args[:4])
+    assert missing.exit_code == 2
+    assert "--target" in missing.stderr
+
+
+@pytest.mark.req("R-02.4", "R-02.8")
+def test_the_other_task_options(tmp_path: Path) -> None:
+    frame = pd.DataFrame(
+        {
+            "day": pd.date_range("2026-01-01", periods=60).astype(str),
+            "shop": [f"s{i % 6}" for i in range(60)],
+            "x": [i % 7 for i in range(60)],
+            "open": ["yes", "no"] * 30,
+        }
+    )
+    frame.to_csv(tmp_path / "d.csv", index=False)
+    (tmp_path / "r.toml").write_text(
+        'rubric_version = "mine"\n[tasks.classification.categories]\ntarget = 1.0\n'
+    )
+    args = ["scan", "d.csv", "--task", "classification", "--target", "open", "--time", "day"]
+    args += ["--groups", "shop", "--positive-label", "yes", "--rubric", "r.toml", "--json"]
+    document = json.loads(cli.invoke(app, args).stdout)
+    task = document["task"]
+    assert (task["time"], task["groups"], task["positive_label"]) == ("day", ["shop"], "yes")
+    assert document["rubric_version"] == "mine"
+
+
+def test_a_very_low_check_is_named(tmp_path: Path) -> None:
+    make_check(lambda self, ctx: self.result(score=0.0, summary="bad", evidence={}))
+    frame = pd.DataFrame({"x": np.random.default_rng(0).normal(size=3000)})
+    frame.to_csv(tmp_path / "d.csv", index=False)
+    done = cli.invoke(app, ["scan", "d.csv", "--quiet"])
+    assert done.stdout.startswith("CAUTION")
+    assert "Not GO, because of a very low score in quality.fake." in done.stdout
+    assert "Not GO" in (tmp_path / "surveyor-report.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.req("R-02.8")
+def test_checked_columns_on_the_command_line(tmp_path: Path) -> None:
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, 400)
+    frame = pd.DataFrame(
+        {"strong one": y + rng.normal(0, 0.28, 400), "weak": rng.normal(size=400), "y": y}
+    )
+    frame.to_csv(tmp_path / "d.csv", index=False)
+    args = ["scan", "d.csv", "--task", "classification", "--target", "y", "--json"]
+
+    def leakage(*more: str) -> dict[str, Any]:
+        results = json.loads(cli.invoke(app, [*args, *more]).stdout)["results"]
+        return next(r for r in results if r["check_id"] == "target.leakage")
+
+    assert leakage()["evidence"]["n_suspect"] == 1
+    checked = leakage("--checked-columns", "strong one, weak")
+    assert (checked["evidence"]["n_suspect"], checked["evidence"]["n_checked"]) == (0, 1)
+    assert checked["score"] == 1.0
+    gone = cli.invoke(app, [*args, "--checked-columns", "nope"])
+    assert gone.exit_code == 2
+    assert json.loads(gone.stdout)["error"]["code"] == "COLUMN_NOT_FOUND"

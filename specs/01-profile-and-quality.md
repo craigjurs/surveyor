@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-01
 title: Loading, schema inference and basic quality checks
-version: 1.1.0
+version: 4.0.0
 status: Approved
-depends_on: [SPEC-00@^2]
-last_updated: 2026-12-13
+depends_on: [SPEC-00@^3]
+last_updated: 2026-12-17
 ---
 
 # SPEC-01 Profile and basic quality (tabular)
@@ -63,9 +63,10 @@ of the Phase 0 placeholder check.
 ### 4.1 Loading defaults
 
 - CSV: `pandas.read_csv(..., low_memory=False)`, encoding tried in order `utf-8`, `utf-8-sig`,
-  `latin-1`; the encoding used is recorded. Strings `"", "NA", "N/A", "null", "NULL", "None",
-  "nan", "NaN", "-"` are read as missing (pandas defaults plus `"-"`); the list is configurable
-  as `io.na_values`.
+  `latin-1`; the encoding used is recorded. Strings `"", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN",
+  "-NaN", "-nan", "1.#IND", "1.#QNAN", "<NA>", "N/A", "NA", "NULL", "NaN", "None", "n/a", "nan",
+  "null", "-", "?"` are read as missing (pandas defaults plus `"-"` and `"?"`), also with
+  spaces around them. The list is configurable as `io.na_values`.
 - No automatic date parsing at load time. Date detection happens in the profiler.
 
 ### 4.2 Schema inference
@@ -93,7 +94,7 @@ Rules, applied in order to the non-missing values `v` of each column (on a sampl
      len(v))` → `numeric_discrete`, add note `"low-cardinality integer: may be categorical"` if
      `n_unique <= 20`.
    - integer-valued, `unique_ratio >= 0.99`, monotonic increasing or decreasing after sorting
-     by row order, and column name matches `(?i)(^id$|_id$|^id_|uuid|key$|index)` →
+     by row order, and column name matches `(?i)(^id$|_id$|^id_|uuid|key$|index|^unnamed: \d+$)` →
      `identifier`.
    - otherwise → `numeric_continuous`.
 6. Object/string columns: if at least 90% of values parse with `pd.to_numeric` → treat as
@@ -165,9 +166,16 @@ Score: `ramp(max(exact_rate, hidden_rate), good=0.01, bad=0.20)`.
 Evidence: both rates, counts, `n_duplicate_groups`, size of the largest duplicate group.
 Config: `good_rate=0.01`, `bad_rate=0.20`.
 
-#### quality.outliers (v1.0.0)
+#### quality.outliers (v3.0.0)
 
 Applies to `numeric_continuous` columns only. Requires `numeric>=1`.
+
+Long tails: quartile skewness is `(Q1 + Q3 - 2 * median) / (Q3 - Q1)`. If a column has no negative
+value, its quartile skewness is above 0.2, and the logarithms of its positive values have more even
+tails, the rules below run on those logarithms. Tail ratio is the larger of `up / down` and
+`down / up`, where `up = P95 - median` and `down = median - P5`. The logarithms need a smaller tail
+ratio than the values. Zeros then count as normal
+values. The method name gets the suffix `_log`, and the fences are converted back.
 
 Per column, on non-missing values:
 - modified z-score (Iglewicz and Hoaglin 1993): `z = 0.6745 × (x − median) / MAD`; outlier if
@@ -242,7 +250,7 @@ New keys:
 
 ```toml
 [io]
-na_values = ["", "NA", "N/A", "null", "NULL", "None", "nan", "NaN", "-"]
+na_values = [...]   # default: the list in 4.1
 
 [profile]
 max_rows = 100_000
@@ -314,3 +322,9 @@ quality ≥ 0.8.
 
 - 1.0.0 (2026-12-12): initial version.
 - 1.1.0 (2026-12-13): `surveyor profile` command, R-01.11 and R-01.12 (proposal 0001).
+- 2.0.0 (2026-12-17): more missing-value markers, with spaces ignored (proposal 0007); exported row
+  numbers are identifiers (proposal 0010).
+- 3.0.0 (2026-12-17): `quality.outliers` 2.0.0 judges columns with a long tail on their logarithms
+  (proposal 0013).
+- 4.0.0 (2026-12-17): `quality.outliers` 3.0.0 decides on the log scale by the tails of a column
+  (proposal 0016).

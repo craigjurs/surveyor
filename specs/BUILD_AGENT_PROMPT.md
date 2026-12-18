@@ -155,7 +155,8 @@ R-00.38) and SPEC-01 (R-01.11, R-01.12) requirements on the current branch; they
 8. **Skills obey the number rule and "survey the data as it is"** (SPEC-07 R-07.1 to R-07.3).
 9. **Keep the core light.** Do not add a core dependency that the specs do not list.
 10. **Never commit secrets, data downloads or large files.** Benchmark caches live outside the
-   repository.
+   repository. The small reference datasets in `data/reference/` are the exception. A new one needs
+   a licence that allows it and the owner's agreement.
 11. **Do not push to `main` directly** after the initial spec commit. Everything goes through a
     phase branch and pull request.
 

@@ -155,11 +155,11 @@ def test_filters(manifest_path: Path) -> None:
 
 @pytest.mark.req("R-CAL.2")
 def test_command_writes_the_results(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert run_module.main(["--offline", "--update-summary"], tmp_path) == 0
+    # Phase 0 is one dataset. CI runs the whole benchmark in a job of its own.
+    assert run_module.main(["--offline", "--phase", "0", "--update-summary"], tmp_path) == 0
     [folder] = [p for p in tmp_path.iterdir() if p.is_dir()]
     names = {p.name for p in folder.iterdir()}
     assert {"iris.json", "iris.html", "calibration.md", "summary.json"} <= names
-    assert "adult.json" not in names
     latest = json.loads((tmp_path / "latest-summary.json").read_text())
     assert set(latest) == {"git_sha", "surveyor_version", "rubric_version", "results", "tests"}
     assert set(latest["results"]["iris"]) == {"overall", "verdict", "categories", "checks"}
@@ -223,7 +223,7 @@ def test_openml_source(tmp_path: Path) -> None:
 @pytest.mark.req("R-00.30")
 def test_committed_summary_matches_this_version() -> None:
     summary = json.loads((ROOT / "benchmarks/results/latest-summary.json").read_text())
-    iris = survey(load_source("sklearn:load_iris"))
+    iris = survey(load_source("sklearn:load_iris"), task="classification", target="target")
     assert summary["surveyor_version"] == iris.surveyor_version
     assert summary["results"]["iris"]["overall"] == pytest.approx(iris.overall.score)
     assert set(summary["tests"].values()) == {"pass"}

@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-02
 title: Task declaration, scoring rubric and supervised checks
-version: 1.1.0
+version: 2.1.0
 status: Approved
-depends_on: [SPEC-00@^2, SPEC-01@^1]
-last_updated: 2026-12-12
+depends_on: [SPEC-00@^3, SPEC-01@^4]
+last_updated: 2026-12-17
 ---
 
 # SPEC-02 Tasks and scoring (first release, v0.1.0)
@@ -42,7 +42,7 @@ renormalised away until those phases land (SPEC-00 4.7).
   K-fold for classification, K-fold for regression, group K-fold when `groups` is set. Time-aware
   splitting is added in SPEC-05 (R-05.20).
 - **R-02.7** Model-based checks finish in under 60 seconds on 50,000 rows × 50 features on a
-  2020-era laptop with default settings (benchmark test, `slow`).
+  2020-era laptop with default settings and up to 10 classes (benchmark test, `slow`).
 - **R-02.8** CLI: `surveyor scan PATH --task classification --target y`. Without `--task`, the
   task is `any` and only task-independent checks run.
 - **R-02.9** Release `0.1.0` to PyPI as `data-surveyor` via a GitHub Actions workflow triggered
@@ -191,7 +191,7 @@ Score: `blend([(ramp(abs(skew), 1.0, 5.0), 0.4), (ramp(kurtosis, 3.0, 30.0), 0.3
 Recommendations: skew > 1 and all values > 0 → log transform; mode share > 0.3 → zero-inflated
 or two-part model.
 
-#### target.leakage (v1.0.0) — blocking
+#### target.leakage (v2.1.0) — blocking
 
 Idea: a single feature that predicts the target almost perfectly is usually leakage (a copy of
 the target, a value recorded after the outcome, or an ID that encodes it).
@@ -203,13 +203,25 @@ information computed by `mutual_info_classif`/`mutual_info_regression` on a 10,0
 - classification metric: macro one-vs-rest ROC AUC from `cross_val_predict(...,
   method="predict_proba")`; regression metric: out-of-fold R².
 
+For a numeric feature in a regression task, the metric is the larger of the out-of-fold R² and the
+squared Spearman rank correlation with the target, computed on the rows where both are present (at
+least 30). A small model can't reproduce extreme values, so R² alone misses a copy of a target with
+a long tail.
+
 Flags:
 - `leak`: AUC ≥ 0.99 or R² ≥ 0.98
 - `suspect`: AUC ≥ 0.95 or R² ≥ 0.90
 - `id_signal`: an `identifier`-typed column (checked separately, encoded as its rank) reaching
   `suspect` level
 
-Score: 0.0 if any `leak`; else `ramp(n_suspect + n_id_signal, good=0, bad=3)`.
+- `checked`: a column named in `config.target.checked_columns` that would be `suspect` or
+  `id_signal`. The user has confirmed that it is recorded before the outcome. It doesn't count in the
+  score, gets no recommendation, and is listed in the summary and the evidence. A `leak` stays a
+  `leak`, also for a checked column. A name that is not a column is an `InputError` with code
+  `COLUMN_NOT_FOUND`.
+
+Score: 0.0 if any `leak`; else `ramp(n_suspect + n_id_signal, good=0, bad=3)`. When there is a
+suspect, a recommendation says how to mark a column as checked.
 Severity: FAIL and blocking when any `leak`. Suspects alone give at most WARN.
 
 Evidence: top 10 features by single-feature metric with their values and flags.
@@ -230,12 +242,13 @@ differ. Group by all feature columns (missing treated as a value).
 Score: `ramp(affected_share, good=0.005, bad=0.05)`. If there are no duplicate feature groups,
 score 1.0 with confidence 0.5 and summary "No repeated feature rows; consistency not testable."
 
-#### target.signal (v1.0.0)
+#### target.signal (v2.0.0)
 
 Does the data contain learnable signal for the target at all?
 
 Model: `HistGradientBoosting{Classifier,Regressor}(max_iter=200, learning_rate=0.1,
 early_stopping=False, random_state=...)`; 5-fold task-aware CV on the model sample.
+With K > 5 classes, `max_iter = max(10, 1000 // K)`, so that a model has about 1,000 trees at most.
 Baseline: `DummyClassifier(strategy="prior")` / `DummyRegressor(strategy="median")`.
 
 Metrics:
@@ -257,7 +270,7 @@ still be fine for a different target definition).
 
 Note in explanation: this measures whether signal exists, not how good a tuned model would be.
 
-#### target.learning_curve (v1.0.0)
+#### target.learning_curve (v2.0.0)
 
 Would more data help? Using the same model and splitter as `target.signal`, train on fractions
 `[0.1, 0.25, 0.5, 0.75, 1.0]` of each training fold (seeded subsampling) and score on the
@@ -292,7 +305,10 @@ rubric = ""                    # path to a custom rubric file; empty = built-in
 [target]
 max_model_rows = 50_000
 cv_folds = 5
+checked_columns = []           # strong features that you checked for leakage
 ```
+
+`survey(checked_columns=...)` and `surveyor scan --checked-columns a,b` set the same list.
 
 Plus per-check keys under `[checks."target.*"]` as listed in 4.4.
 
@@ -352,3 +368,8 @@ Expectations in SPEC-CAL.
 
 - 1.0.0 (2026-12-12): initial version.
 - 1.1.0 (2026-12-17): report schema number is 1.2 (proposal 0006).
+- 2.0.0 (2026-12-17): `target.leakage` also compares ranks for numeric features in regression
+  (proposal 0014); `target.signal` and `target.learning_curve` grow fewer trees with more than 5
+  classes, and R-02.7 covers up to 10 classes (proposal 0015).
+- 2.1.0 (2026-12-17): `target.checked_columns` lets the user confirm strong features, so that they
+  stop counting as suspects (proposal 0017).

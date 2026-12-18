@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -9,11 +10,12 @@ from scipy import stats
 
 from surveyor import TaskSpec, survey
 from surveyor.checks.quality.missing import cramers_v, pairwise_correlation
-from surveyor.checks.quality.outliers import find_fences
+from surveyor.checks.quality.outliers import find_fences, quartile_skewness, tail_ratio
 from surveyor.core.check import CheckResult
 from surveyor.core.registry import get_registry
 from surveyor.testing import assert_detects, assert_monotone, assert_no_false_alarm, synth
 
+ROOT = Path(__file__).parents[2]
 CHECKS = [
     "quality.cardinality",
     "quality.constant",
@@ -38,12 +40,10 @@ def run(check: str, df: pd.DataFrame, **options: Any) -> CheckResult:
 
 @pytest.mark.req("R-01.7", "R-01.8")
 def test_registered_checks() -> None:
-    assert [c.id for c in get_registry()] == CHECKS
-    assert {(c.version, c.category, c.blocking) for c in get_registry()} == {
-        ("1.0.0", "quality", False),
-        ("1.0.0", "quality", True),
-    }
-    assert [c.id for c in get_registry() if c.blocking] == ["quality.size"]
+    found = [c for c in get_registry() if c.category == "quality"]
+    assert [c.id for c in found] == CHECKS
+    assert {c.id for c in found if c.version != "1.0.0"} == {"quality.outliers"}
+    assert [c.id for c in found if c.blocking] == ["quality.size"]
 
 
 @pytest.mark.req("R-01.10")
@@ -209,6 +209,46 @@ def test_outlier_rules() -> None:
     common = find_fences(np.array([0.0] * 800 + [7.0] * 200))
     assert (common.method, common.rate) == ("none", 0.0)
     assert find_fences(np.array([1.0, 2, 3, 4, np.inf])).rate == 0.2
+
+
+def test_a_long_tail_is_not_a_column_full_of_outliers() -> None:
+    """Prices and counts are judged on their logarithms (proposal 0013)."""
+    rng = np.random.default_rng(0)
+    prices = rng.lognormal(3, 1.2, 5000)
+    found = find_fences(prices)
+    assert found.method == "modified_z_log"
+    assert found.rate < 0.005
+    assert found.lower is not None
+    assert found.upper is not None
+    assert 0 < found.lower < np.median(prices) < found.upper
+    # A real outlier in such a column is still one, at both ends.
+    wild = find_fences(np.append(prices, [1e9, 1e-9, np.inf]))
+    assert wild.rate == pytest.approx(found.rate * 5000 / 5003 + 3 / 5003)
+    # Zeros have no logarithm. They count as normal values.
+    counts = find_fences(np.append(prices, np.zeros(1000)))
+    assert counts.method.endswith("_log")
+    assert counts.rate < 0.005
+
+    even = find_fences(rng.normal(50, 10, 5000))
+    assert even.method == "modified_z"
+    below_zero = find_fences(np.append(prices, -1.0))
+    assert below_zero.method == "modified_z"
+    assert below_zero.rate > 0.05
+
+
+def test_small_values_are_not_outliers_on_a_log_scale() -> None:
+    """Ages lean a little to the right, but a baby is not an outlier (proposal 0016)."""
+    titanic = pd.read_csv(ROOT / "data/reference/titanic/titanic.csv", na_values=["?"])
+    ages = titanic["age"].dropna().to_numpy(dtype=float)
+    assert quartile_skewness(ages) > 0.2
+    assert abs(quartile_skewness(np.log(ages))) < quartile_skewness(ages)  # the rule of 0013
+    found = find_fences(ages)
+    assert found.method == "modified_z"
+    assert found.rate < 0.02
+    assert find_fences(titanic["fare"].dropna().to_numpy(dtype=float)).method.endswith("_log")
+    assert tail_ratio(np.array([1.0, 2, 3, 4, 5])) == pytest.approx(1.0)
+    assert tail_ratio(np.array([1.0, 1, 1, 9])) == float("inf")
+    assert tail_ratio(np.array([])) == float("inf")
 
 
 def test_outliers_edges() -> None:

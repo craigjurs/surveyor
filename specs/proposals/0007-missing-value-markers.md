@@ -2,7 +2,7 @@
 proposal: 0007
 title: The missing-value list leaves out markers that pandas reads as missing
 affects: [SPEC-01@1.1.0, R-01.1]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem

@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-CAL
 title: Calibration benchmark
-version: 1.0.0
+version: 1.1.0
 status: Approved
-depends_on: [SPEC-00@^2]
-last_updated: 2026-12-12
+depends_on: [SPEC-00@^3]
+last_updated: 2026-12-17
 ---
 
 # SPEC-CAL Calibration
@@ -47,6 +47,10 @@ benchmark; see 4.6).
 - Network (optional): OpenML via `sklearn.datasets.fetch_openml` (`adult` id 1590,
   `credit-g` id 31), `fetch_california_housing`, Hugging Face `databricks/databricks-dolly-15k`
   (if `datasets` is installed).
+- Reference datasets in `data/reference/`: `hospital`, `flights`, `beers` and `titanic` in git, and
+  `movies`, `tax` and `adult` downloaded by `python -m benchmarks.reference`. `datasets.toml`
+  records each address and SHA-256, and `README.md` each licence. In the manifest,
+  `source = "reference:hospital/dirty.csv"`.
 
 ### 4.2 Manifest format
 
@@ -101,7 +105,7 @@ phase = 2
 | Phase | Entries (minimum) |
 |---|---|
 | 0 | `iris` (task any): report produced, no ERROR results |
-| 1 | `wine`, `breast_cancer`, `diabetes`, `iris` quality ≥ 0.8; ladders: missing, duplicates, outliers on `wine` |
+| 1 | `wine`, `breast_cancer`, `diabetes`, `iris` quality ≥ 0.8; ladders: missing, duplicates, outliers on `wine`; the clean file of `hospital`, `flights`, `beers` and `tax` scores above the dirty one on quality, and that of `movies` on `quality.types`; `titanic` and `adult_raw` without errors |
 | 2 | Tasks on the above; variants: `breast_cancer+copy_leak` (NO-GO), `wine+random_labels` (NO-GO or CAUTION, and lower than `wine`), `iris+minority_1pct`; ladders: label noise on `wine` (target.signal and overall), minority share on `breast_cancer` (target.balance) |
 | 3 | `wine+hole` ordering below `wine` on coverage; hole radius ladder on synthetic 4D Gaussian; network: `california+region_drop` |
 | 4 | `breast_cancer` collinearity expectation; `digits` as representation with `info.noise_floor` k_signal ≥ 10; noise-feature ladder (add 0→50 noise columns) on `info.relevance` relevant_share |
@@ -159,3 +163,4 @@ results appear in the review packet).
 ## 12. Change log
 
 - 1.0.0 (2026-12-12): initial version.
+- 1.1.0 (2026-12-17): reference datasets with known errors (proposal 0011).

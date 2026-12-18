@@ -2,7 +2,7 @@
 proposal: 0011
 title: Keep reference datasets with known errors in the repository
 affects: [SPEC-CAL@1.0.0, specs/BUILD_AGENT_PROMPT.md]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem

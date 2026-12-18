@@ -207,38 +207,95 @@ def _check_rate(rate: float) -> None:
         raise ValueError(f"rate must be between 0 and 1, not {rate}")
 
 
-def _later(phase: int) -> NoReturn:
-    raise NotImplementedError(f"planned for Phase {phase} (SPEC-00 4.10)")
-
-
-# Phase 2
-
-
 def with_leakage(
     df: pd.DataFrame,
     target: str,
     kind: Literal["copy", "noisy_copy", "post_event"] = "copy",
     seed: int = 0,
 ) -> pd.DataFrame:
-    """Target leakage."""
-    _later(2)
+    """Add a column ``leak`` that gives the target away.
+
+    - ``copy``: the target itself.
+    - ``noisy_copy``: the target, or its class code, plus noise of 0.3 standard deviations.
+    - ``post_event``: a number that is only filled in for high targets or the last class, as if
+      it were recorded after the outcome.
+    """
+    if kind not in ("copy", "noisy_copy", "post_event"):
+        raise ValueError(f"kind must be 'copy', 'noisy_copy' or 'post_event', not {kind!r}")
+    rng = child_generator(seed, "synth:with_leakage")
+    out = df.copy()
+    if kind == "copy":
+        out["leak"] = df[target]
+        return out
+    values = _as_numbers(df[target])
+    noise = rng.standard_normal(len(df))
+    if kind == "noisy_copy":
+        out["leak"] = values + 0.3 * np.nanstd(values) * noise
+    else:
+        number = pd.api.types.is_float_dtype(df[target].dtype)
+        after = values > np.nanmedian(values) if number else values == np.nanmax(values)
+        out["leak"] = np.where(after, noise, np.nan)
+    return out
 
 
 def with_imbalance(
     df: pd.DataFrame, target: str, minority_share: float, seed: int = 0
 ) -> pd.DataFrame:
-    """Class imbalance."""
-    _later(2)
+    """Drop rows until the smallest class has about ``minority_share`` of those that are left.
+
+    At least one row of it stays. With equal class sizes, the last class in sorted order shrinks.
+    """
+    if not 0.0 < minority_share < 1.0:
+        raise ValueError(f"minority_share must be between 0 and 1, not {minority_share}")
+    rng = child_generator(seed, "synth:with_imbalance")
+    counts = df[target].value_counts().sort_index(ascending=False)
+    minority = np.flatnonzero((df[target] == counts.idxmin()).to_numpy())
+    others = np.flatnonzero((df[target] != counts.idxmin()).to_numpy())
+    odds = minority_share / (1.0 - minority_share)
+    if len(minority) > odds * len(others):
+        minority = rng.choice(minority, size=max(1, round(odds * len(others))), replace=False)
+    else:
+        others = rng.choice(others, size=round(len(minority) / odds), replace=False)
+    return df.iloc[np.sort(np.concatenate([minority, others]))].reset_index(drop=True)
 
 
 def with_label_noise(df: pd.DataFrame, target: str, rate: float, seed: int = 0) -> pd.DataFrame:
-    """Flipped labels."""
-    _later(2)
+    """Give ``round(rate * rows)`` rows a wrong target.
+
+    A class becomes one of the other classes. A number is swapped with that of another chosen row.
+    """
+    _check_rate(rate)
+    rng = child_generator(seed, "synth:with_label_noise")
+    rows = rng.choice(len(df), size=round(rate * len(df)), replace=False)
+    out = df.copy()
+    values = df[target].to_numpy(copy=True)
+    if pd.api.types.is_float_dtype(df[target].dtype):
+        values[rows] = values[np.roll(rows, 1)]
+    else:
+        codes, classes = pd.factorize(df[target], sort=True)
+        shift = rng.integers(1, max(len(classes), 2), size=len(rows))
+        values[rows] = np.asarray(classes)[(codes[rows] + shift) % len(classes)]
+    out[target] = values
+    return out
 
 
 def with_random_labels(df: pd.DataFrame, target: str, seed: int = 0) -> pd.DataFrame:
-    """No signal at all."""
-    _later(2)
+    """Shuffle the target, so the features say nothing about it."""
+    rng = child_generator(seed, "synth:with_random_labels")
+    out = df.copy()
+    out[target] = df[target].to_numpy()[rng.permutation(len(df))]
+    return out
+
+
+def _as_numbers(column: pd.Series[Any]) -> Floats:
+    if pd.api.types.is_numeric_dtype(column.dtype):
+        return column.to_numpy(dtype=np.float64)
+    codes = pd.factorize(column, sort=True)[0].astype(np.float64)
+    return np.where(codes < 0, np.nan, codes)
+
+
+def _later(phase: int) -> NoReturn:
+    raise NotImplementedError(f"planned for Phase {phase} (SPEC-00 4.10)")
 
 
 # Phase 3

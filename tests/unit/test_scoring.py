@@ -8,7 +8,6 @@ from hypothesis import strategies as st
 
 from surveyor.core.check import CheckResult
 from surveyor.core.scoring import (
-    DEFAULT_RUBRIC,
     Rubric,
     aggregate,
     blend,
@@ -20,6 +19,19 @@ from surveyor.core.scoring import (
 )
 from surveyor.core.severity import Severity
 from tests.conftest import EXPLANATION
+
+DEFAULT_RUBRIC = Rubric(
+    rubric_version="1.0.0",
+    categories={
+        "quality": 1.0,
+        "target": 1.0,
+        "coverage": 1.0,
+        "information": 1.0,
+        "temporal": 1.0,
+        "text": 1.0,
+        "other": 0.0,
+    },
+)
 
 
 def res(
@@ -206,3 +218,25 @@ def test_verdict_boundaries() -> None:
         aggregate([res(s)], DEFAULT_RUBRIC, 1)[1].verdict.value for s in (0.8, 0.79, 0.5, 0.49)
     ]
     assert verdicts == ["GO", "CAUTION", "CAUTION", "NO-GO"]
+
+
+@pytest.mark.req("R-00.21")
+def test_one_very_low_check_keeps_the_verdict_from_go() -> None:
+    good = [res(1.0, check_id=f"quality.{c}") for c in "abcdefgh"]
+
+    def verdict(low: CheckResult, rubric: Rubric = DEFAULT_RUBRIC) -> tuple[str, list[str]]:
+        overall = aggregate([*good, low], rubric, 9)[1]
+        assert overall.score is not None
+        return overall.verdict.value, overall.held_back_by
+
+    assert verdict(res(0.30, check_id="quality.low")) == ("GO", [])
+    assert verdict(res(0.29, check_id="quality.low")) == ("CAUTION", ["quality.low"])
+    # A check without weight in the overall score can't change the verdict.
+    assert verdict(res(0.0, category="other", check_id="meta.low")) == ("GO", [])
+    off = DEFAULT_RUBRIC.model_copy(update={"checks": {"quality.low": 0.0}})
+    assert verdict(res(0.0, check_id="quality.low"), off) == ("GO", [])
+
+
+def test_held_back_is_only_for_verdicts_that_would_be_go() -> None:
+    overall = aggregate([res(0.2, check_id="quality.a"), res(1.0)], DEFAULT_RUBRIC, 2)[1]
+    assert (overall.verdict.value, overall.held_back_by) == ("CAUTION", [])

@@ -3,7 +3,7 @@ spec_id: SPEC-07
 title: Agent skill suite
 version: 2.1.0
 status: Approved
-depends_on: [SPEC-00@^2, SPEC-01@^1.1, SPEC-02@^1, SPEC-CAL@^1]
+depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2, SPEC-CAL@^1]
 last_updated: 2026-12-17
 ---
 

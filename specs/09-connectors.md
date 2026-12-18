@@ -1,9 +1,9 @@
 ---
 spec_id: SPEC-09
 title: Agent hosts and data connections
-version: 3.0.0
+version: 3.1.0
 status: Approved
-depends_on: [SPEC-00@^2, SPEC-01@^1.1, SPEC-02@^1, SPEC-07@^2.1]
+depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2, SPEC-07@^2.1]
 last_updated: 2026-12-17
 ---
 
@@ -63,6 +63,10 @@ Unity Catalog functions as tools; any language model call inside the package.
   friends, for notebooks.
 - **R-09.24** Host locations are data, not code: `surveyor/_hosts.toml` (4.3). Adding a host
   means adding an entry. `--dest PATH` installs to any folder, so an unlisted host still works.
+  `--profile`, `--dry-run` and `--yes` apply to hosts that are reached over the network.
+- **R-09.29** `surveyor skills install --host genie-code` gives the same folder contents whether
+  it runs in a Databricks notebook or on a laptop. Tested with a fake workspace client: file names
+  and contents, refusal to overwrite, `--dry-run`, missing sign-in, no permission.
 - **R-09.28** For hosts that do not load skills, `surveyor skills instructions` prints one
   instruction file (the number rule, "survey the data as it is", the workflow, the task mapping
   table, the answer shape, and where the concept docs and playbooks are) for pasting into that
@@ -216,6 +220,7 @@ project = ".codex/skills"           # unverified at time of writing
 instruction_file = "AGENTS.md"
 
 [genie-code]
+remote = "databricks"
 user = "/Workspace/Users/{user}/.assistant/skills"
 workspace = "/Workspace/.assistant/skills"
 instruction_file = ""               # uses workspace or user instructions in settings
@@ -227,6 +232,22 @@ instruction_file = "AGENTS.md"      # requires --dest for skills
 `{user}` is filled from the environment (in Databricks, the current user name). If a host entry
 is wrong or missing, `--dest` always works, and `skills instructions` covers hosts with no
 skill support at all.
+
+**Uploading.** For `genie-code`, if the process runs inside Databricks, install copies files as it
+does for every host. Otherwise it uploads them with `databricks-sdk` (the `databricks` extra).
+
+- Sign-in comes from the standard Databricks CLI profile or environment variables. Surveyor asks
+  for no token and stores none (R-09.16).
+- `{user}` is the signed-in user name, read from the workspace.
+- Files are uploaded as plain files. A `.py` script must not turn into a notebook, because that
+  strips its extension and breaks the links in `SKILL.md`.
+- The default scope is `user`. `--scope workspace` changes what everyone in the workspace sees,
+  so it lists the target workspace and skills and needs `--yes` or a typed confirmation.
+- It never replaces a skill that Surveyor didn't install, or another version of one, without
+  `--force`. It compares the version stamped in each skill.
+- `--dry-run` prints the target and the file list and sends nothing.
+- Errors use the SPEC-00 4.14 codes: `MISSING_EXTRA` without the SDK, `PERMISSION_DENIED` when the
+  user can't write to the folder.
 
 ### 4.4 Notebook use
 
@@ -430,6 +451,8 @@ words, with one example session per host).
 
 ## 11. Open questions
 
+- Publishing the skills to a Unity Catalog schema (`--host unity-catalog --dest catalog.schema`).
+  Look again when the feature leaves Beta and the docs say that Genie Code loads skills from there.
 - Text corpora for `finetune` and `rag` in Unity Catalog Volumes: add in Phase 6.
 - Whether Genie Code loads skills from a Git folder directly, which would remove the install
   step. Check under R-09.1.
@@ -444,3 +467,5 @@ words, with one example session per host).
   report tables added.
 - 3.0.0 (2026-12-17): R-09.21 functions renamed to `profile_data()` and `list_checks()`, because
   `surveyor.profile` and `surveyor.checks` are modules (proposal 0006).
+- 3.1.0 (2026-12-17): install the skills into Databricks from a laptop, R-09.29 (proposal 0008,
+  part A).
