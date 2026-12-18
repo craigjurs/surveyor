@@ -32,6 +32,11 @@ Skill milestone S1. Not published to PyPI yet.
 - Writing a report creates the folder if it is missing.
 - Every check has a new PATCH version because of the `investigate` field. No score changed.
 
+### Fixed
+
+- Surveys that started at the same moment in one program could run without some of the checks.
+  The list of checks is now loaded under a lock.
+
 ## [0.1.0] - 2026-12-17
 
 Phase 2, tasks and scoring. Not published to PyPI yet.

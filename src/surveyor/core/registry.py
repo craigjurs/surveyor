@@ -6,6 +6,7 @@ import importlib
 import inspect
 import logging
 import re
+import threading
 from collections.abc import Collection, Iterator
 from importlib.metadata import entry_points
 from typing import Any, TypeVar, cast
@@ -128,7 +129,9 @@ def validate_check(cls: type[Check]) -> None:
 
 
 _registry = Registry()
-_loaded = False
+_loaded = False  # loading has started
+_ready = False  # loading has finished
+_loading = threading.RLock()
 
 
 def register_check(cls: C) -> C:
@@ -139,11 +142,18 @@ def register_check(cls: C) -> C:
 
 def get_registry() -> Registry:
     """The registry with built-in checks and, once per process, third-party checks."""
-    global _loaded
-    if not _loaded:
-        _loaded = True
-        importlib.import_module("surveyor.checks")
-        load_plugins(_registry)
+    global _loaded, _ready
+    if _ready:
+        return _registry
+    # Two threads that start a survey at the same moment must not see half of the checks. The
+    # lock can be taken again by the thread that holds it, for a check module that asks for the
+    # registry while it is being imported.
+    with _loading:
+        if not _loaded:
+            _loaded = True
+            importlib.import_module("surveyor.checks")
+            load_plugins(_registry)
+            _ready = True
     return _registry
 
 

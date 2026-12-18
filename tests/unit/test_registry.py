@@ -157,3 +157,27 @@ def test_a_real_entry_point_loads(monkeypatch: pytest.MonkeyPatch) -> None:
     registry = Registry()
     load_plugins(registry)
     assert "quality.size" in registry
+
+
+@pytest.mark.req("R-00.8")
+def test_two_threads_that_start_together_see_every_check() -> None:
+    """In a new process, surveys that start at the same moment all run the same checks."""
+    code = """
+import threading, warnings
+warnings.simplefilter("ignore")
+import surveyor
+from surveyor.testing import synth
+frame = synth.make_tabular(n=300, seed=1)[0]
+found, gate = [], threading.Barrier(6)
+def work():
+    gate.wait()
+    found.append(len(surveyor.survey(frame, task="classification", target="target").results))
+threads = [threading.Thread(target=work) for _ in range(6)]
+[t.start() for t in threads]; [t.join() for t in threads]
+print(sorted(found))
+"""
+    import subprocess
+    import sys
+
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert done.stdout.strip() == str([15] * 6), done.stdout + done.stderr[-500:]
