@@ -177,11 +177,42 @@ def test_copies_of_the_target_block(task: str) -> None:
 
 @pytest.mark.req("R-02.5")
 def test_noisy_copy_is_a_suspect() -> None:
-    df = synth.with_leakage(data("regression", n=5000), "target", "noisy_copy")
-    result = run("target.leakage", df, **REGRESS)
-    assert result.evidence["top_features"][0]["flag"] == "suspect"
+    for n in (200, 5000):
+        df = synth.with_leakage(data("regression", n=n), "target", "noisy_copy")
+        result = run("target.leakage", df, **REGRESS)
+        assert result.evidence["top_features"][0]["flag"] == "suspect", n
     assert (result.severity.value, result.blocking) == ("warn", False)
     assert result.score == pytest.approx(2 / 3)
+
+
+@pytest.mark.req("R-02.5")
+@pytest.mark.parametrize("n", [60, 300, 2000])
+@pytest.mark.parametrize("tail", [False, True])
+def test_a_copy_is_found_in_small_data_and_with_a_long_tail(n: int, tail: bool) -> None:
+    """A small model can't reproduce extreme values. Ranks can (proposal 0014)."""
+    df = data("regression", n=n)
+    if tail:
+        df["target"] = np.exp(1.5 * df["target"])
+    clean = run("target.leakage", df, **REGRESS)
+    assert clean.evidence["n_leak"] == clean.evidence["n_suspect"] == 0
+    result = run("target.leakage", synth.with_leakage(df, "target"), **REGRESS)
+    assert result.blocking
+    top = result.evidence["top_features"][0]
+    assert (top["feature"], top["flag"]) == ("leak", "leak")
+    hidden = df.assign(leak=-np.sqrt(df["target"] - df["target"].min()))  # any one-to-one change
+    assert run("target.leakage", hidden, **REGRESS).evidence["n_leak"] == 1
+
+
+def test_ranks_are_compared_only_where_they_mean_something() -> None:
+    df = data("regression", n=400)
+    df["sparse"] = df["target"].where(np.arange(400) < 20)  # 20 values: too few to judge
+    df["flat"] = 1.0
+    result = run("target.leakage", df, **REGRESS)
+    assert result.evidence["n_leak"] == 0
+    assert all(np.isfinite(f["metric"]) for f in result.evidence["top_features"])
+    words = data(n=400)
+    measures = {f["measure"] for f in run("target.leakage", words).evidence["top_features"]}
+    assert measures == {"auc"}
 
 
 def test_value_recorded_after_the_event() -> None:
@@ -194,11 +225,9 @@ def test_an_id_in_target_order() -> None:
     df = data().sort_values("target", ignore_index=True)
     result = run("target.leakage", df.assign(row_id=range(1000)))
     assert result.evidence["n_id_signal"] == 1
-    assert result.evidence["top_features"][0] == {
-        "feature": "row_id",
-        "metric": pytest.approx(1.0, abs=0.01),
-        "flag": "id_signal",
-    }
+    top = result.evidence["top_features"][0]
+    assert (top["feature"], top["flag"]) == ("row_id", "id_signal")
+    assert top["metric"] == pytest.approx(1.0, abs=0.01)
     assert not result.blocking
     text_id = df.assign(code=[f"A{i:04d}" for i in range(1000)])
     assert run("target.leakage", text_id).evidence["n_id_signal"] == 1

@@ -22,6 +22,11 @@ predicts rows it hasn't seen. Honest features are rarely close to perfect on the
 
 Each suspect takes a third off the score.
 
+When the target and the feature are both numbers, the check also compares their ranks: is the largest
+value of one in the same row as the largest value of the other, and so on down? It uses whichever of
+the two results is higher. A small model can't reproduce extreme values, so without ranks it would
+miss a copy of a price or an income.
+
 ## How to read the number
 
 A suspect is a question, not a verdict: **when is this column filled in?** If it is after the outcome,
@@ -36,8 +41,8 @@ from an image taken before the diagnosis, so they are fine.
 
 - **It looks at one column at a time.** Two columns that only give the target away together, such as a
   start and an end date, get past it.
-- **A copy of a numeric target can be missed** when the target has a long tail, such as a price, or
-  when there are fewer than about 600 rows. See `specs/proposals/0014-leakage-by-rank.md`.
+- **A noisy copy counts as a suspect, not a leak.** The target plus some random error stays below
+  the blocking limit.
 - **An ID that predicts the target** often means the rows were sorted or collected by outcome.
 - **Leakage between rows is a different problem.** If one customer has many rows, name the customer
   column as a group. See [cross-validation](cross-validation.md).

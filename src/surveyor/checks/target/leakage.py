@@ -7,6 +7,7 @@ from functools import partial
 from typing import Any, ClassVar
 
 import numpy as np
+from scipy.stats import rankdata
 from sklearn.feature_selection import mutual_info_classif, mutual_info_regression
 
 from surveyor.checks._common import count, name_list, sample_note
@@ -29,7 +30,7 @@ SHOWN = 10
 @register_check
 class Leakage(Check):
     id = "target.leakage"
-    version = "1.0.0"
+    version = "2.0.0"
     category = "target"
     title = "Target leakage"
     applies_to = frozenset({TaskType.CLASSIFICATION, TaskType.REGRESSION})
@@ -72,13 +73,20 @@ class Leakage(Check):
         alone = run_together(
             [partial(_alone, data.columns([i]), fold, random_state) for i in tested]
         )
+        by_rank: set[str] = set()
         for i, value in zip(tested, alone, strict=True):
             name, flag = data.names[i], None
+            if data.labels is None and not data.categorical[i]:
+                ranked = _rank_agreement(data.x[:, i], data.y)
+                if ranked > value:
+                    value = ranked
+                    by_rank.add(name)
             if name in identifiers:
                 flag = "id_signal" if value >= suspect_at else None
             elif value >= suspect_at:
                 flag = "leak" if value >= leak_at else "suspect"
-            found.append({"feature": name, "metric": value, "flag": flag})
+            measure = "rank" if name in by_rank else kind
+            found.append({"feature": name, "metric": value, "measure": measure, "flag": flag})
         found.sort(key=lambda f: -f["metric"])
 
         flagged = {f: [x["feature"] for x in found if x["flag"] == f] for f in _FLAGS}
@@ -86,7 +94,11 @@ class Leakage(Check):
         points = 0.0 if leaks else ramp(len(others), 0, 3)
         severity = Severity.FAIL if leaks else Severity.WARN if others else Severity.PASS
         metric = "R²" if data.labels is None else "AUC"
-        best = f"The best single feature, {found[0]['feature']}, reaches {metric} "
+        if found[0]["measure"] == "rank":
+            best = f"The best single feature, {found[0]['feature']}, has a squared rank "
+            best += "correlation of "
+        else:
+            best = f"The best single feature, {found[0]['feature']}, reaches {metric} "
         return self.result(
             score=points,
             severity=severity,
@@ -141,6 +153,21 @@ def _alone(data: ModelData, fold: Any, random_state: int) -> float:
         train, test = np.flatnonzero(fold != k), np.flatnonzero(fold == k)
         predictions[test] = fit_predict(data, train, test, random_state, SMALL_MODEL)
     return score(data, np.arange(len(data.y)), predictions)
+
+
+def _rank_agreement(feature: Floats, y: Floats) -> float:
+    """Squared Spearman correlation on the rows where the feature is present.
+
+    A small model can't reproduce extreme values, so it misses a copy of a target with a long tail.
+    Ranks don't care how far apart the values are.
+    """
+    present = ~np.isnan(feature)
+    if present.sum() < MIN_ROWS:
+        return float("-inf")
+    a, b = rankdata(feature[present]), rankdata(y[present])
+    if a.std() == 0 or b.std() == 0:
+        return float("-inf")
+    return float(np.corrcoef(a, b)[0, 1] ** 2)
 
 
 def _screen(
