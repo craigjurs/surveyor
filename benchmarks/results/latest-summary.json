@@ -1,6 +1,6 @@
 {
-  "git_sha": "ff4bc84-dirty",
-  "surveyor_version": "0.1.0",
+  "git_sha": "55ef60a-dirty",
+  "surveyor_version": "0.1.1",
   "rubric_version": "1.0.0",
   "results": {
     "iris": {
