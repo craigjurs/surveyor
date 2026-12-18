@@ -16,14 +16,22 @@ It asks for no token and stores none.
 ### 1. Install the package
 
 ```python
-%pip install data-surveyor
+%pip install data-surveyor "numpy<2" "pandas>=2.0,<2.3"
 dbutils.library.restartPython()
 ```
+
+Keep the two version limits. Surveyor needs pandas 2, and many runtimes ship pandas 1.5. Without
+the limits, pip brings the newest pandas and with it NumPy 2, which the runtime's own PyArrow
+can't load: the notebook's Python then fails to start ("A module that was compiled using NumPy
+1.x cannot be run in NumPy 2"). If that happens, detach and re-attach the notebook and install
+again with the limits. Seen and fixed this way on 2026-12-18 on a runtime with Python 3.11,
+pandas 1.5.3 and PyArrow 14. The install changes this notebook's session only. It also replaces
+pydantic 1 with pydantic 2 there.
 
 Until the package is on PyPI, install it from the repository:
 
 ```python
-%pip install "data-surveyor @ git+https://github.com/craigjurs/surveyor.git"
+%pip install "data-surveyor @ git+https://github.com/craigjurs/surveyor.git" "numpy<2" "pandas>=2.0,<2.3"
 dbutils.library.restartPython()
 ```
 
