@@ -1,0 +1,26 @@
+# Where each agent host looks for skills (SPEC-09 R-09.24). Checked against each host's
+# documentation on 2026-12-17: docs/adr/0018-agent-hosts.md. To support a new host, add an entry.
+#
+# user, project, workspace: the skills folder for that scope. "~" is the home folder, a relative
+#   path starts at the working folder, and {user} is the signed-in user name.
+# remote: the files are sent over the network unless the code already runs inside that platform.
+# instruction_file: the file the host reads when it has no skills ('surveyor skills instructions').
+
+[claude-code]
+user = "~/.claude/skills"
+project = ".claude/skills"
+instruction_file = "CLAUDE.md"
+
+[codex]
+user = "~/.agents/skills"
+project = ".agents/skills"
+instruction_file = "AGENTS.md"
+
+[genie-code]
+remote = "databricks"
+user = "/Workspace/Users/{user}/.assistant/skills"
+workspace = "/Workspace/.assistant/skills"
+instruction_file = ""
+
+[generic]
+instruction_file = "AGENTS.md"
