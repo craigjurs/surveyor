@@ -5,6 +5,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-17
+
+Skill milestone S1. Not published to PyPI yet.
+
+### Added
+
+- Three agent skills in `skills/`: `surveyor-survey`, `surveyor-interpret` and
+  `surveyor-investigate`, with ten playbooks for the checks of Phases 1 and 2. They name no agent
+  product, and every step has a shell form and a Python form.
+- `surveyor skills list`, `path`, `install` and `instructions`. `install` knows Claude Code, Codex
+  and Genie Code, and takes any folder with `--dest`. The skills ship inside the wheel.
+- `surveyor digest`: a summary of a report with the findings in order of importance.
+- `surveyor diff`: what changed between two reports.
+- The report records the weights that applied to the run (`rubric`). Report schema 1.3.
+- Each check names its playbooks (`investigate`).
+- A Python function for every command: `surveyor.profile_data()`, `list_checks()`, `explain()`,
+  `tasks()`, `report_schema()`, `version_info()`, `digest()`, `diff()`.
+- `scripts/sync_skills.py` keeps the copies inside the skills equal to their sources.
+- A skill evaluation in `evals/skills/`: 15 scenarios, generated datasets and automatic graders.
+
+### Changed
+
+- The module `surveyor.tasks` is now `surveyor.task_setup`, so that `surveyor.tasks()` can be a
+  function. The module was not part of the public interface.
+- Writing a report creates the folder if it is missing.
+- Every check has a new PATCH version because of the `investigate` field. No score changed.
+
 ## [0.1.0] - 2026-12-17
 
 Phase 2, tasks and scoring. Not published to PyPI yet.

@@ -50,6 +50,7 @@ LEVELS = {
     "level_d": "team",
     "level_e": "max",
 }
+PLACES = dict(zip(LEVELS, ["north", "south", "east", "west", "centre"], strict=True))
 
 
 def _rng(seed: int) -> np.random.Generator:
@@ -65,10 +66,8 @@ def _with_ids(frame: pd.DataFrame, prefix: str, seed: int) -> pd.DataFrame:
 
 
 def _tidy(frame: pd.DataFrame, names: dict[str, str]) -> pd.DataFrame:
-    frame = frame.rename(columns=names)
-    for column in frame.select_dtypes(include="object").columns:
-        frame[column] = frame[column].replace(LEVELS)
-    return frame
+    frame = frame.replace({"c0": LEVELS, "c1": PLACES})
+    return frame.rename(columns=names)
 
 
 def churn(n: int = 2000, seed: int = 11) -> pd.DataFrame:

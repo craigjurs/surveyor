@@ -245,6 +245,12 @@ def grade(out: Path, scenarios: list[dict[str, Any]]) -> dict[str, Any]:
             json.dumps(metadata, indent=2) + "\n"
         )
         failed = sorted({g.measure for grades in all_grades for g in grades if g.passed is False})
+        errors = sum(
+            bool(json.loads((r / "timing.json").read_text()).get("error"))
+            for r in runs
+            if (r / "timing.json").exists()
+        )
+        failed += [f"{errors} run(s) ended with an agent error"] if errors else []
         failed += ["consistency"] if same.passed is False else []
         rows.append({"scenario": scenario["id"], "runs": len(runs), "failed": failed})
     summary: dict[str, Any] = {

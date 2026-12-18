@@ -27,7 +27,11 @@ def finished_run(scenario: dict[str, Any], folder: Path, answer: str | None = No
     path = report.to_json(work / "surveyor-work" / "surveyor-report.json")
     (work / "surveyor-work" / "prep_log.md").write_text("- none: the file was used as it is\n")
     (folder / "answer.md").write_text(answer or surveyor.digest(path, top=None).to_markdown())
-    (folder / "transcript.jsonl").write_text(" ".join(scenario["skills"]))
+    calls = [
+        {"type": "tool_use", "name": "Skill", "input": {"skill": s}} for s in scenario["skills"]
+    ]
+    events = [{"type": "system", "skills": sorted(SKILLS)}, {"message": {"content": calls}}]
+    (folder / "transcript.jsonl").write_text("\n".join(json.dumps(e) for e in events))
     (folder / "prompt.txt").write_text("the prompt\n")
     return folder
 
@@ -149,6 +153,10 @@ def test_graders_without_a_report_and_with_a_made_up_one(tmp_path: Path) -> None
     report.unlink()
     found = passed(scenario, folder)
     assert found["package_used"] is False and found["number_fidelity"] is False
+    (folder / "transcript.jsonl").write_text(
+        json.dumps({"type": "system", "skills": sorted(SKILLS)})
+    )
+    assert passed(scenario, folder)["skill_used"] is False  # listed, never loaded
     assert found["task_framing"] is False
 
 
@@ -181,7 +189,6 @@ def test_a_converted_workbook_counts_as_the_same_data(tmp_path: Path) -> None:
         '- convert-format: customer export.xlsx, sheet "customers", written as customers.csv\n'
     )
     (tmp_path / "answer.md").write_text(surveyor.digest(path).to_markdown())
-    (tmp_path / "transcript.jsonl").write_text("surveyor-survey surveyor-interpret")
     found = {g.measure: g for g in graders.grade_run(scenario, tmp_path)}
     assert found["no_cleaning"].passed, found["no_cleaning"].evidence
     assert found["package_used"].passed and found["file_unchanged"].passed

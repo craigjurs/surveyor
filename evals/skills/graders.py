@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import re
 import tempfile
 from dataclasses import asdict, dataclass
@@ -287,13 +288,36 @@ def expected_content(scenario: dict[str, Any], answer: str, report_path: Path | 
 
 def skill_used(scenario: dict[str, Any], transcript: str) -> Grade:
     text = f"The run read {' and '.join(scenario['skills'])}"
-    missing = [name for name in scenario["skills"] if name not in transcript]
+    if not transcript.strip():
+        return Grade("skill_used", text, None, "no transcript")
+    calls = tool_calls(transcript)
+    missing = [name for name in scenario["skills"] if name not in calls]
     return Grade(
         "skill_used",
         text,
         not missing,
         f"not seen: {missing}" if missing else "seen in the transcript",
     )
+
+
+def tool_calls(transcript: str) -> str:
+    """The inputs of every tool call in a stream of JSON events, as one text.
+
+    The first event of a session lists every installed skill, so the names have to be looked for
+    in what the agent did, not in the whole transcript.
+    """
+    found = []
+    for line in transcript.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        message = event.get("message") if isinstance(event, dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else []:
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                found.append(json.dumps(block.get("input", {})))
+    return "\n".join(found)
 
 
 def grade_run(scenario: dict[str, Any], run: Path) -> list[Grade]:
