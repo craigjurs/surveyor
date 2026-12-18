@@ -27,7 +27,7 @@ from surveyor.core.task import TaskSpec
 from surveyor.profile import infer_schema, named_frame
 from surveyor.report.models import SCHEMA_VERSION, ColumnInfo, DatasetInfo, Report
 from surveyor.scoring import load_rubric
-from surveyor.tasks import build_task, check_columns, check_task
+from surveyor.tasks import build_task, check_checked_columns, check_columns, check_task
 
 
 def survey(
@@ -44,6 +44,7 @@ def survey(
     horizon: int | None = None,
     text: str | Sequence[str] | None = None,
     rubric: str | Path | None = None,
+    checked_columns: str | Sequence[str] | None = None,
 ) -> Report:
     """Survey a dataset and return a report.
 
@@ -51,13 +52,17 @@ def survey(
     name such as ``"classification"``, a ``TaskSpec`` or a dict with its fields. ``target``,
     ``time``, ``groups``, ``horizon`` and ``text`` fill in, or replace, fields of the task.
     ``schema`` overrides inferred column types, for example ``{"zip": "categorical"}``. ``rubric``
-    is the path of a file with your own weights.
+    is the path of a file with your own weights. ``checked_columns`` names strong features that you
+    have checked for leakage, so that they stop counting as suspects.
     """
     overrides: dict[str, Any] = {}
     if schema:
         overrides["schema"] = dict(schema)
     if rubric is not None:
         overrides["rubric"] = str(rubric)
+    if checked_columns is not None:
+        names = [checked_columns] if isinstance(checked_columns, str) else list(checked_columns)
+        overrides["target"] = {"checked_columns": names}
     return run_survey(
         data,
         task=build_task(task, target=target, time=time, groups=groups, horizon=horizon, text=text),
@@ -86,6 +91,7 @@ def run_survey(
     loaded = io.read(data, na_values=config.io.na_values, thousands=config.io.thousands)
     frame, renamed = named_frame(loaded.frame)
     check_columns(task, frame)
+    check_checked_columns(config.target.checked_columns, frame)
     schema = infer_schema(frame, config=config)
     spec, task_notes = check_task(task, frame, schema, config)
 

@@ -30,7 +30,7 @@ SHOWN = 10
 @register_check
 class Leakage(Check):
     id = "target.leakage"
-    version = "2.0.0"
+    version = "2.1.0"
     category = "target"
     title = "Target leakage"
     applies_to = frozenset({TaskType.CLASSIFICATION, TaskType.REGRESSION})
@@ -49,7 +49,8 @@ class Leakage(Check):
         why="Real features are rarely that good. One that is may be a copy of the target, or may "
         "be filled in after the outcome is known. It won't be there when you need a prediction.",
         bad_means="A model would score very well in testing and then fail in use. A suspect "
-        "isn't proof: some features are simply strong, so check when each one is recorded.",
+        "isn't proof: some features are simply strong, so check when each one is recorded. Once "
+        "you know a feature is fine, name it in checked_columns and it stops counting.",
         analogy="It's like an exam where the answers are printed on the back. Everyone passes, "
         "and nobody has learned anything.",
         learn_more=["leakage", "roc-auc", "r-squared"],
@@ -74,6 +75,7 @@ class Leakage(Check):
             [partial(_alone, data.columns([i]), fold, random_state) for i in tested]
         )
         by_rank: set[str] = set()
+        checked = set(ctx.config.target.checked_columns)
         for i, value in zip(tested, alone, strict=True):
             name, flag = data.names[i], None
             if data.labels is None and not data.categorical[i]:
@@ -85,6 +87,8 @@ class Leakage(Check):
                 flag = "id_signal" if value >= suspect_at else None
             elif value >= suspect_at:
                 flag = "leak" if value >= leak_at else "suspect"
+            if flag in ("suspect", "id_signal") and name in checked:
+                flag = "checked"  # the user has looked at it and vouches for it
             measure = "rank" if name in by_rank else kind
             found.append({"feature": name, "metric": value, "measure": measure, "flag": flag})
         found.sort(key=lambda f: -f["metric"])
@@ -110,7 +114,12 @@ class Leakage(Check):
                 if others
                 else "No single feature gives the target away. "
             )
-            + f"{best}{found[0]['metric']:.3f}.",
+            + f"{best}{found[0]['metric']:.3f}."
+            + (
+                f" You marked {name_list(flagged['checked'])} as checked."
+                if flagged["checked"]
+                else ""
+            ),
             evidence={
                 "metric": kind,
                 "n_features_tested": len(tested),
@@ -121,11 +130,19 @@ class Leakage(Check):
             recommendations=[
                 f"Check when {name} is recorded relative to the outcome."
                 for name in (leaks + others)[:SHOWN]
-            ],
+            ]
+            + (
+                [
+                    "If a feature is recorded before the outcome and is simply strong, name it in "
+                    "checked_columns (--checked-columns). It then stops counting as a suspect."
+                ]
+                if others
+                else []
+            ),
         )
 
 
-_FLAGS = ("leak", "suspect", "id_signal")
+_FLAGS = ("leak", "suspect", "id_signal", "checked")
 
 
 def _with_identifiers(ctx: SurveyContext, data: ModelData) -> ModelData:

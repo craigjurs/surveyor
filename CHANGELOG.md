@@ -19,13 +19,15 @@ Phase 2, tasks and scoring. Not published to PyPI yet.
 - `surveyor.testing`: `with_leakage`, `with_imbalance`, `with_label_noise` and `with_random_labels`.
 - Report schema 1.2: the full task, and `overall.held_back_by`. Older reports still load.
 - A release workflow. It has not been used.
+- `checked_columns`, in Python, in the configuration and as `--checked-columns`: strong features that
+  you checked for leakage stop counting as suspects.
 - `target.leakage` also compares ranks for numbers, so it finds a copy of a target with a long tail,
   and copies in small datasets.
 
 ### Changed
 
 - One check below 0.30 turns a GO into CAUTION, and the report names it.
-- `quality.outliers` 2.0.0 judges columns with a long tail, such as prices, on a log scale. Their
+- `quality.outliers` 3.0.0 judges columns with a long tail, such as prices, on a log scale. Their
   large values no longer count as outliers.
 - Targets with more than 5 classes get a quick model with fewer rounds, which is up to 3 times faster.
 - Rubric 1.0.0: weights differ by task.

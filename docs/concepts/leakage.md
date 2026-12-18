@@ -30,7 +30,15 @@ miss a copy of a price or an income.
 ## How to read the number
 
 A suspect is a question, not a verdict: **when is this column filled in?** If it is after the outcome,
-drop the column. If it is before, keep it and enjoy your strong feature.
+drop the column. If it is before, keep it and tell Surveyor that you checked:
+
+```bash
+surveyor scan cancer.csv --task classification --target diagnosis --checked-columns "worst perimeter,worst radius"
+```
+
+In Python that is `survey(..., checked_columns=[...])`, and in a configuration file
+`checked_columns` under `[target]`. A checked column no longer counts against the score, and the report
+says that you marked it. A column at the `leak` level still blocks.
 
 The Titanic file shows the difference. `boat` is the number of the lifeboat a passenger reached, and it
 predicts survival with an AUC of 0.97. That number only exists for people who got into a boat, so it

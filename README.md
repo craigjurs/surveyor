@@ -58,6 +58,10 @@ Use `task="regression"` to predict a number. Without a task, only the quality ch
 rows belong to one customer, patient or shop, name that column with `groups=` or `--groups`, so that
 the checks don't test on someone they have already seen.
 
+If the report warns that a strong column may give the answer away, look at when that column is
+recorded. Once you know it's fine, name it with `--checked-columns` or `checked_columns=`, and it stops
+counting.
+
 ## Commands
 
 | Command | What it does |

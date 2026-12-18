@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -60,7 +61,7 @@ def test_checks_list() -> None:
     assert [(row[0], *row[2:]) for row in quality] == [
         (check_id, "quality", "any") for check_id in sorted([*QUALITY, "quality.fake"])
     ]
-    assert {row[0]: row[1] for row in quality}["quality.outliers"] == "2.0.0"
+    assert {row[0]: row[1] for row in quality}["quality.outliers"] == "3.0.0"
     assert lines[9].split() == ["target.balance", "1.0.0", "target", "classification"]
 
 
@@ -211,3 +212,26 @@ def test_a_very_low_check_is_named(tmp_path: Path) -> None:
     assert done.stdout.startswith("CAUTION")
     assert "Not GO, because of a very low score in quality.fake." in done.stdout
     assert "Not GO" in (tmp_path / "surveyor-report.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.req("R-02.8")
+def test_checked_columns_on_the_command_line(tmp_path: Path) -> None:
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, 400)
+    frame = pd.DataFrame(
+        {"strong one": y + rng.normal(0, 0.28, 400), "weak": rng.normal(size=400), "y": y}
+    )
+    frame.to_csv(tmp_path / "d.csv", index=False)
+    args = ["scan", "d.csv", "--task", "classification", "--target", "y", "--json"]
+
+    def leakage(*more: str) -> dict[str, Any]:
+        results = json.loads(cli.invoke(app, [*args, *more]).stdout)["results"]
+        return next(r for r in results if r["check_id"] == "target.leakage")
+
+    assert leakage()["evidence"]["n_suspect"] == 1
+    checked = leakage("--checked-columns", "strong one, weak")
+    assert (checked["evidence"]["n_suspect"], checked["evidence"]["n_checked"]) == (0, 1)
+    assert checked["score"] == 1.0
+    gone = cli.invoke(app, [*args, "--checked-columns", "nope"])
+    assert gone.exit_code == 2
+    assert json.loads(gone.stdout)["error"]["code"] == "COLUMN_NOT_FOUND"

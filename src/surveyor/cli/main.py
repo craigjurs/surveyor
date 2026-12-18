@@ -122,6 +122,13 @@ def scan(
         str | None, typer.Option(help="The class you look for, when there are two.")
     ] = None,
     rubric: Annotated[Path | None, typer.Option(help="A TOML file with your own weights.")] = None,
+    checked_columns: Annotated[
+        list[str] | None,
+        typer.Option(
+            help="Strong features that you checked for leakage, separated by commas. They stop "
+            "counting as suspects."
+        ),
+    ] = None,
     out: Annotated[Path | None, typer.Option(help="Folder for the report files.")] = None,
     format_: Annotated[
         str | None, typer.Option("--format", help="Report files to write: json, html or both.")
@@ -146,6 +153,9 @@ def scan(
         overrides["report"] = {"formats": _parse_formats(format_)}
     if rubric is not None:
         overrides["rubric"] = str(rubric)
+    if checked_columns:
+        names = [name.strip() for value in checked_columns for name in value.split(",")]
+        overrides["target"] = {"checked_columns": [name for name in names if name]}
     spec = build_task(
         task,
         target=target,

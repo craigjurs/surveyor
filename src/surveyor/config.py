@@ -84,6 +84,9 @@ class TargetConfig(_Section):
     max_model_rows: int = Field(default=50_000, ge=100)
     """Rows that the checks that fit models look at."""
     cv_folds: int = Field(default=5, ge=2)
+    checked_columns: list[str] = []
+    """Columns you have looked at and know to be recorded before the outcome. ``target.leakage``
+    no longer counts them as suspects."""
 
 
 class SurveyConfig(_Section):

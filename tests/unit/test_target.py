@@ -12,6 +12,7 @@ from scipy import stats
 
 from surveyor import survey
 from surveyor.core.check import CheckResult
+from surveyor.core.errors import InputError
 from surveyor.core.registry import get_registry
 from surveyor.testing import synth
 from surveyor.testing.asserts import assert_detects, assert_monotone, assert_no_false_alarm
@@ -233,6 +234,48 @@ def test_an_id_in_target_order() -> None:
     assert run("target.leakage", text_id).evidence["n_id_signal"] == 1
     mixed = df.sample(frac=1, random_state=0, ignore_index=True).assign(row_id=range(1000))
     assert run("target.leakage", mixed).evidence["n_id_signal"] == 0
+
+
+@pytest.mark.req("R-02.5")
+def test_checked_columns_stop_counting() -> None:
+    """You looked at a strong feature and it is honest (proposal 0017)."""
+    df = synth.with_leakage(data("regression", n=2000), "target", "noisy_copy")
+    df["again"] = df["leak"] * 2
+    plain = run("target.leakage", df, **REGRESS)
+    assert plain.evidence["n_suspect"] == 2
+    assert "checked_columns" in plain.recommendations[-1]
+
+    one = run("target.leakage", df, **REGRESS, checked_columns="leak")
+    assert (one.evidence["n_suspect"], one.evidence["n_checked"]) == (1, 1)
+    assert one.score == pytest.approx(2 / 3)
+    assert "You marked leak as checked" in one.summary
+    assert not any("when leak is" in advice for advice in one.recommendations)
+
+    config = {"target": {"checked_columns": ["leak", "again", "x0"]}}
+    both = run("target.leakage", df, **REGRESS, config=config)
+    assert (both.score, both.severity.value, both.recommendations) == (1.0, "pass", [])
+    flags = {f["feature"]: f["flag"] for f in both.evidence["top_features"]}
+    assert (flags["leak"], flags["again"], flags["x0"]) == ("checked", "checked", None)
+
+
+def test_a_checked_copy_still_blocks() -> None:
+    df = synth.with_leakage(data(n=500), "target")
+    result = run("target.leakage", df, checked_columns=["leak"])
+    assert result.blocking
+    assert result.evidence["n_checked"] == 0
+
+
+def test_a_checked_id_stops_counting() -> None:
+    df = data().sort_values("target", ignore_index=True).assign(row_id=range(1000))
+    result = run("target.leakage", df, checked_columns=["row_id"])
+    assert (result.evidence["n_id_signal"], result.evidence["n_checked"]) == (0, 1)
+    assert result.score == 1.0
+
+
+def test_a_checked_column_must_exist() -> None:
+    with pytest.raises(InputError, match="checked column 'gone'") as caught:
+        survey(data(n=100), checked_columns=["gone"], **CLASSIFY)
+    assert caught.value.code.value == "COLUMN_NOT_FOUND"
 
 
 def test_many_suspects_warn_at_most() -> None:

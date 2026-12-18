@@ -93,6 +93,18 @@ def check_columns(spec: TaskSpec, df: pd.DataFrame) -> None:
             )
 
 
+def check_checked_columns(names: list[str], df: pd.DataFrame) -> None:
+    """A misspelt name would leave the column a suspect without saying why."""
+    for name in names:
+        if name not in df.columns:
+            raise InputError(
+                f"The checked column {name!r} is not in the data.",
+                code=ErrorCode.COLUMN_NOT_FOUND,
+                hint="Use one of the column names in details.columns.",
+                details={"columns": [str(c) for c in df.columns]},
+            )
+
+
 def check_task(
     spec: TaskSpec, df: pd.DataFrame, schema: Mapping[str, ColumnSchema], config: SurveyConfig
 ) -> tuple[TaskSpec, list[str]]:
