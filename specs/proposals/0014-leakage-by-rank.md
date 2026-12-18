@@ -2,7 +2,7 @@
 proposal: 0014
 title: Also compare ranks when looking for a copy of a numeric target
 affects: [SPEC-02@1.1.0, R-02.5]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem

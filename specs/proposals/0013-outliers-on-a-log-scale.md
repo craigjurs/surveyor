@@ -2,7 +2,7 @@
 proposal: 0013
 title: Look for outliers on a log scale when a column has a long tail
 affects: [SPEC-01@2.0.0, R-01.7]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem

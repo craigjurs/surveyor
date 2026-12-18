@@ -72,7 +72,9 @@ Accepted proposals: `proposals/0001-hybrid-package-and-skills.md`,
 `proposals/0004-error-messages-and-check-settings.md`, `proposals/0005-scoring-edge-cases.md`,
 `proposals/0006-name-clashes-and-schema-versions.md`,
 `proposals/0007-missing-value-markers.md`, `proposals/0008-databricks-skill-install.md` (part A),
-`proposals/0010-exported-row-numbers.md`, `proposals/0012-one-very-low-check-blocks-go.md`.
+`proposals/0010-exported-row-numbers.md`, `proposals/0011-reference-datasets.md`,
+`proposals/0012-one-very-low-check-blocks-go.md`, `proposals/0013-outliers-on-a-log-scale.md`,
+`proposals/0014-leakage-by-rank.md`, `proposals/0015-many-classes.md`.
 
 ## Spec format
 

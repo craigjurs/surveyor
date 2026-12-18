@@ -3,7 +3,7 @@ spec_id: SPEC-03
 title: Coverage - Sobol probes, discrepancy, holes, density and categorical cells
 version: 1.0.0
 status: Approved
-depends_on: [SPEC-00@^3, SPEC-01@^2, SPEC-02@^1]
+depends_on: [SPEC-00@^3, SPEC-01@^3, SPEC-02@^2]
 last_updated: 2026-12-12
 ---
 

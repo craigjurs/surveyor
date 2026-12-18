@@ -2,7 +2,7 @@
 proposal: 0009
 title: In large files, the outlier check skips most whole-number columns
 affects: [SPEC-01@1.1.0, R-01.7]
-status: Proposed   # on hold: fix long tails first (proposal 0013)
+status: Proposed   # 0013 is accepted and built, so this can be decided now
 date: 2026-12-17
 ---
 ## Problem

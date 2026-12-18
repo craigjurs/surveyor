@@ -2,7 +2,7 @@
 proposal: 0015
 title: Limit the number of trees when there are many classes
 affects: [SPEC-02@1.1.0, R-02.5, R-02.7]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem

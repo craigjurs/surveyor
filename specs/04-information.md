@@ -3,7 +3,7 @@ spec_id: SPEC-04
 title: Information - spectrum, noise floor, conditioning and mutual information
 version: 1.0.0
 status: Approved
-depends_on: [SPEC-00@^3, SPEC-01@^2, SPEC-02@^1]
+depends_on: [SPEC-00@^3, SPEC-01@^3, SPEC-02@^2]
 last_updated: 2026-12-12
 ---
 
