@@ -144,6 +144,6 @@ Shell:   surveyor diff OLD.json NEW.json
 Python:  surveyor.diff("OLD.json", "NEW.json").to_text()
 ```
 
-When you tell the person how to do this, give them the form that works where they are. In a
-notebook, or anywhere `check_env.py` reported that the command is missing, name the Python form.
-A command they can't run is no help to them.
+When your answer names this step, write it in the form you used yourself in this session. If you
+ran Surveyor through Python, as in a notebook, write the Python line and leave the shell line out.
+A command the person can't run is no help to them.

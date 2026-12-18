@@ -123,9 +123,9 @@ The comparison shows the change in the overall score, the verdict, each category
 It also says whether the data changed (`same_data`) and whether the tool or its settings changed
 (`same_tool`). If `same_tool` is false, part of the change can come from the tool, so say that.
 
-When your answer names the rescan or the comparison as a next step, give the form that works
-where the person is. In a notebook, or anywhere `check_env.py` reported that the command is
-missing, name the Python form.
+When your answer names the rescan or the comparison as a next step, write it in the form you used
+yourself in this session. If you ran Surveyor through Python, as in a notebook, write the Python
+line and leave the shell line out. A command the person can't run is no help to them.
 
 A fix often moves more than one check. Removing rows with missing values, for example, raises
 `quality.missing` and can lower `quality.size`. Report both.
