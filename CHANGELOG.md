@@ -12,6 +12,9 @@ local Spark session, not against a real workspace.
 
 ### Added
 
+- `target.learning_curve` 2.1.0: on a sampled table where the check doesn't pass, the summary says
+  that it was measured on the sample, and the first advice is to raise `connectors.max_load_rows`
+  (proposal 0019). Scores are unchanged.
 - `survey()`, `surveyor scan` and `surveyor profile` take a Unity Catalog table,
   `uc://catalog.schema.table`. In Python they also take a Spark DataFrame. The table is read as the
   person who runs it, with `SELECT`, `DESCRIBE` and `SHOW` statements only.

@@ -8,7 +8,9 @@ with more than 1,000,000 rows is sampled the same way every time, and the report
 can be saved to two tables, so that runs can be compared later. A report shows itself inside a
 notebook.
 
-All 718 tests pass here (one file of Spark tests is skipped on this Mac and passes in CI), calibration passes 58 of 58, and every C1 requirement has a test.
+All tests pass (718 here before the last two changes, which CI now covers; one file of Spark tests
+is skipped on this Mac and passes in CI). Calibration passes 58 of 58, and every C1 requirement
+has a test.
 
 **What has not been proven.** I have no Databricks workspace, and this Mac has no Java. So:
 
@@ -17,8 +19,10 @@ All 718 tests pass here (one file of Spark tests is skipped on this Mac and pass
   CI job runs them, and they passed there on the first run.
 - Of the three host checklists, I ran Claude Code (6 of 6 steps passed). Codex and Genie Code are
   yours to run.
-- The second skill evaluation of the spec (the agent restricted to Python) is built and piloted on
-  two scenarios. The full run waits for your answer, because it uses your Claude usage.
+- The second skill evaluation of the spec (the agent restricted to Python) ran in full, 45 runs.
+  The agent did all its work in Python in every run. One gate was missed: consistency, 14 of 15
+  scenarios. And some answers still name the shell command as a next step. Both are explained
+  under "Skill evaluation, Python only".
 
 Nothing has been published.
 
@@ -68,7 +72,7 @@ real, and I never connected to a workspace.
 
 ## Spec versions implemented
 
-SPEC-09@3.1.1, milestone C1: R-09.1 (Databricks part), R-09.2 to R-09.10, R-09.16, R-09.20, and
+SPEC-09@3.2.0, milestone C1: R-09.1 (Databricks part), R-09.2 to R-09.10, R-09.16, R-09.20, and
 R-09.25 to R-09.27. Package version 0.1.2, report schema 1.4.
 
 ## Requirements
@@ -151,6 +155,11 @@ No new check. Three checks are at version 1.1.0: `quality.size`, `target.sample_
 scaled counts with `"estimated": true`. For data that was not sampled, I compared their results
 before and after the change on classification and regression data: nothing differs but the version
 number.
+
+`target.learning_curve` is at version 2.1.0 (proposal 0019, accepted). Its score is unchanged. On a
+sampled table where it doesn't pass, the summary adds "This was measured on a sample of 4970 rows.
+The table has 32561." and the first recommendation is to raise `connectors.max_load_rows`. The
+numbers in this example are from the Adult data with a row limit of 5,000.
 
 ## Test results
 
@@ -244,18 +253,44 @@ SPEC-09 7.2 asks for the S1 scenarios a second time, with the agent restricted t
 forms. The runner has a new option, `--python-only`. It gives the agent Python and removes the
 `surveyor` command, as in a notebook. A new measure fails a run that uses the command anyway.
 
-A pilot on two scenarios, one run each (cost $1.91), met every gate:
+**The full run:** 15 scenarios, three runs each, 45 runs, $34.39.
 
-| Measure | Result |
-|---|---|
-| number fidelity, package used, no cleaning, no raw data | 2 of 2 each |
-| task framing | 2 of 2 |
-| Python forms only | 2 of 2 |
+| Measure | Result | Gate | Met |
+|---|---|---|---|
+| number fidelity | 45 of 45 | 100% | yes |
+| package used | 45 of 45 | 100% | yes |
+| no cleaning | 33 of 33 | 100% | yes |
+| no raw data | 45 of 45 | 100% | yes |
+| task framing | 45 of 45 | 90% | yes |
+| Python forms only | 45 of 45 (43 of 45 as first graded, see below) | 100% | yes |
+| consistency between runs | 14 of 15 scenarios | 100% | **no** |
+| judge | mean 0.93 | 0.80 | yes |
+| skill used, file unchanged | 45 of 45 each | none | |
+| expected content | 44 of 45 | none | |
 
-In the transcript the agent ran `check_env.py`, saw that only the Python form works, and used
-`surveyor.tasks()`, `surveyor.profile_data()`, `surveyor.survey()` and `surveyor.digest()`.
+Three things need an explanation.
 
-**The full run is not done.** It is the first question below.
+1. **Python forms only: I changed the grader after the run.** It first reported 43 of 45. I read
+   the two runs. In both, the agent wrote its answer into a file with a shell here-document, and
+   the answer text named `surveyor diff`. The grader took the text of the answer for a command
+   that ran. No run executed the `surveyor` command. The grader now skips text that is written
+   into a file and still reads text that is fed to an interpreter. A test covers both cases. Run
+   `python -m evals.skills.run --grade-only evals/skills/results/c1-python-full` to grade again.
+2. **Those two runs point at a real weakness.** In a place without the `surveyor` command, 5 of
+   the 6 answers of two scenarios (`interpret-method-question` and `investigate-leakage`) told the
+   person to compare reports with `surveyor diff`. That is a command they can't run in a notebook.
+   I reworded the two skills twice and ran those two scenarios again each time (12 runs, $6.92).
+   Each time 3 of 6 answers still named the shell command. Wording alone doesn't fix it, and I
+   stopped there. The last wording is in the skills. See question 3.
+3. **Consistency, 14 of 15.** In `interpret-method-question` the person asks about one check
+   (leakage). All three answers give the same verdict and the same numbers. Two of them also
+   mention the report's third issue (`target.sample_sufficiency`), and one doesn't. The measure
+   wants the same top three issues named in every run, so the scenario fails. The two reruns
+   showed the same variation. In the S1 evaluation this scenario was consistent. I did not change
+   the measure. See question 4.
+
+One run of `investigate-duplicates` didn't name the identifier column `cust_id` (expected content,
+no gate).
 
 ## Deviations and decisions
 
@@ -286,9 +321,9 @@ Recorded in [ADR 0019](../docs/adr/0019-unity-catalog-and-report-tables.md):
 
 ## Proposals
 
-- **0019, Proposed:** when a table was sampled and the learning curve check doesn't pass, its
-  summary should say that it was measured on the sample, and its advice should be "raise the row
-  limit" before "collect more data". The score would not change. Not built.
+- **0019, Accepted on 2026-12-18** and written into SPEC-09 3.2.0: when a table was sampled and
+  the learning curve check doesn't pass, its summary says that it was measured on the sample, and
+  its first advice is "raise the row limit". The score doesn't change. Built on this branch.
 - **0009, still Proposed** from Phase 1 (outliers and whole numbers). Not touched here.
 
 ## Known limitations and risks
@@ -317,17 +352,22 @@ Recorded in [ADR 0019](../docs/adr/0019-unity-catalog-and-report-tables.md):
 
 ## Acceptance criteria not met
 
-- **SPEC-09 7.2, the full Python-only evaluation.** Built and piloted, not run in full. It waits
-  for your answer to question 1.
+- **SPEC-09 7.2, consistency gate of the Python-only evaluation:** 14 of 15 scenarios, and the
+  gate is 15 of 15. Every other gate is met.
 - **Host checklists for Codex and Genie Code** are unverified, as the build instructions expect.
 
 ## Questions for the reviewer
 
-1. **How large should the Python-only skill evaluation be?** It uses your Claude usage.
-   - **Full (my recommendation):** 15 scenarios, three runs each, about $35. It measures
-     consistency between runs, like the S1 evaluation did.
-   - **Reduced:** 15 scenarios, one run each, about $12. Every scenario is covered, and
-     consistency is not measured.
-2. **Do you accept proposal 0019?** It changes wording only: a sampled table whose learning curve
-   is still rising gets the advice "raise the row limit" before "collect more data". If yes, I
-   build it on this branch.
+1. ~~How large should the Python-only skill evaluation be?~~ Full. Done.
+2. ~~Do you accept proposal 0019?~~ Accepted and built.
+3. **Do you want a fixed guard against advice that can't be run?** Since Genie Code will be the
+   main host, this matters. The skills already check a draft answer with `verify_numbers.py`. I
+   can make that script also flag a `surveyor ...` shell command in the answer when the command
+   doesn't exist where the agent runs, so the agent has to rewrite it in Python. It needs one more
+   small evaluation, about $4. I recommend yes.
+4. **Is the consistency miss acceptable?** It comes from a question about one check, where an
+   answer may or may not mention the third issue of the report.
+   - **Accept it for C1 (my recommendation):** the verdict and the numbers agree in every run.
+   - **Change the measure** so that a question about one check is compared on that check only,
+     as investigations already are. This needs your approval, because it changes how a gate is
+     measured.

@@ -22,6 +22,12 @@ you can read. For step 10 you also need a schema where you may create tables. Th
   dbutils.library.restartPython()
   ```
 
+  Until pull request 7 is merged, the new code is only on its branch. Use this line in its place:
+
+  ```python
+  %pip install "data-surveyor @ git+https://github.com/craigjurs/surveyor.git@connectors-c1"
+  ```
+
   Then in the next cell:
 
   ```python
