@@ -20,7 +20,7 @@ from surveyor.core.task import TaskType
 from surveyor.models import cv, prep
 from surveyor.profile import infer_schema
 from surveyor.scoring import load_rubric
-from surveyor.tasks import build_task, class_codes
+from surveyor.task_setup import build_task, class_codes
 from surveyor.testing import synth
 
 FAST: dict[str, Any] = {"config": {"enabled": ["target.validity"]}}

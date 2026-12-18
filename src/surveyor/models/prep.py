@@ -15,7 +15,7 @@ from surveyor.core.context import SurveyContext
 from surveyor.core.schema import ColumnType
 from surveyor.core.task import TaskType
 from surveyor.profile import NUMERIC, hashable, numeric_values
-from surveyor.tasks import class_codes
+from surveyor.task_setup import class_codes
 
 if TYPE_CHECKING:
     Column = pd.Series[Any]
