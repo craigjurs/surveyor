@@ -1,6 +1,6 @@
 ---
 name: surveyor-survey
-description: Survey a dataset before building a model on it, using the Surveyor package. Use when someone asks whether their data is good enough, ready, or fit for a machine learning, forecasting, clustering, fine-tuning or RAG project, wants a data readiness or feasibility check, or asks what is wrong with a dataset before modelling. Use it even when they do not say "Surveyor", for example "can I build a churn model on this file?" or "is this spreadsheet usable for prediction?".
+description: Check whether a table, DataFrame or file is ready for a model, using the Surveyor package. Use when someone asks whether data is ready, good enough, usable or fit for a model that predicts something, or for a machine learning, forecasting, clustering, fine-tuning or RAG project; wants a data readiness, data quality or feasibility check before modelling; or asks what is wrong with a dataset. Use it first, before any profiling or analysis of your own, because Surveyor gives the verdict, the grade and the scores. Use it even when they do not say "Surveyor", for example "is catalog.schema.table ready for a model that predicts churn?", "can I build a churn model on this file?" or "is this spreadsheet usable for prediction?".
 ---
 
 # Survey a dataset

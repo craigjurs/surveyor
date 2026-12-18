@@ -39,14 +39,16 @@ you can read. For step 10 you also need a schema where you may create tables. Th
   `/Workspace/Users/<you>/.assistant/skills`. Open that folder in the workspace browser and check
   that `surveyor-survey/scripts/check_env.py` is a file, not a notebook.
 
-- [ ] **2. Ask without naming a skill.** Open Genie Code in Agent mode and ask: "Is
+- [ ] **2. Ask without naming a skill.** Open the Genie Code panel, start a new chat and ask: "Is
   main.sales.orders ready for a churn model?"
 
   Expected: Genie Code loads the survey skill by itself. It may ask which column is the target.
 
 - [ ] **3. The package does the measuring.** Expected: Genie Code runs `surveyor.survey(...)` in a
   cell, not an analysis of its own, and the report shows in the notebook. The files are in
-  `./surveyor-work` next to the notebook.
+  a `surveyor-work` folder. In the first run in a workspace (2026-12-18) Genie Code made that
+  folder next to the chat, under `/Workspace/Users/<you>/.conversations/`, and said so in its
+  answer.
 
 - [ ] **4. The numbers match.** Run this yourself in a cell:
 

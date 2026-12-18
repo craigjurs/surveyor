@@ -43,7 +43,7 @@ surveyor.skills.install(host="genie-code")
 ```
 
 This copies three skills to `/Workspace/Users/<you>/.assistant/skills`. Genie Code finds them
-there in Agent mode. To install them for everyone, a workspace admin can pass
+there. To install them for everyone, a workspace admin can pass
 `scope="workspace"`, which writes to `/Workspace/.assistant/skills`.
 
 Then ask Genie Code in your own words: "Is main.sales.orders ready for a churn model?"
