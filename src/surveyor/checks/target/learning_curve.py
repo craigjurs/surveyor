@@ -13,12 +13,12 @@ from surveyor.core.registry import register_check
 from surveyor.core.scoring import ramp
 from surveyor.core.task import TaskType
 from surveyor.models.cv import (
-    SIGNAL_MODEL,
     fit_predict,
     mean_and_std,
     run_together,
     score,
     signal_cv,
+    signal_model,
     why_not,
 )
 from surveyor.models.prep import model_data
@@ -32,7 +32,7 @@ CLEAR_GAIN = 0.02
 @register_check
 class LearningCurve(Check):
     id = "target.learning_curve"
-    version = "1.0.0"
+    version = "2.0.0"
     category = "target"
     title = "Learning curve"
     applies_to = frozenset({TaskType.CLASSIFICATION, TaskType.REGRESSION})
@@ -66,9 +66,10 @@ class LearningCurve(Check):
                 part = np.sort(order[: max(2, round(fraction * len(train)))])
                 jobs.append((fraction, part, test))
             scores[1.0].append(full)
+        model = signal_model(data.n_classes)
         fitted = run_together(
             [
-                partial(fit_predict, data, part, test, cv.random_state, SIGNAL_MODEL)
+                partial(fit_predict, data, part, test, cv.random_state, model)
                 for _, part, test in jobs
             ]
         )

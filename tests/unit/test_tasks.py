@@ -297,6 +297,23 @@ def test_groups_remove_signal_that_only_names_the_group() -> None:
     assert with_groups < 0.7
 
 
+@pytest.mark.req("R-02.5")
+def test_many_classes_get_fewer_rounds() -> None:
+    """One tree per class and round: about 1,000 trees at most (proposal 0015)."""
+    rounds = {k: cv.signal_model(k)["max_iter"] for k in (0, 2, 5, 6, 10, 30, 100, 1000)}
+    assert rounds == {0: 200, 2: 200, 5: 200, 6: 166, 10: 100, 30: 33, 100: 10, 1000: 10}
+    assert cv.signal_model(30) == {**cv.SIGNAL_MODEL, "max_iter": 33}
+    df = synth.make_tabular(n=600, n_classes=12, signal=3.0)[0]
+    report = survey(
+        df,
+        task="classification",
+        target="target",
+        config={"enabled": ["target.signal", "target.learning_curve"]},
+    )
+    assert [r.error for r in report.results] == [None, None]
+    assert report.results[1].evidence["auc"] > 0.7
+
+
 def test_too_few_groups(frame: pd.DataFrame) -> None:
     options: dict[str, Any] = {"task": "classification", "target": "target", "groups": "g"}
     one = survey(frame.assign(g="a"), config={"enabled": ["target.signal"]}, **options)

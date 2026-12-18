@@ -27,7 +27,7 @@ from surveyor.models.prep import model_data
 @register_check
 class Signal(Check):
     id = "target.signal"
-    version = "1.0.0"
+    version = "2.0.0"
     category = "target"
     title = "Learnable signal"
     applies_to = frozenset({TaskType.CLASSIFICATION, TaskType.REGRESSION})

@@ -23,6 +23,18 @@ from surveyor.models.prep import Floats, Ints, ModelData, model_data
 T = TypeVar("T")
 
 SIGNAL_MODEL = {"max_iter": 200, "learning_rate": 0.1, "early_stopping": False}
+MANY_CLASSES = 5
+MAX_TREES = 1000
+
+
+def signal_model(n_classes: int) -> dict[str, Any]:
+    """The settings of the quick model. It grows one tree per class in every round, so with many
+    classes it gets fewer rounds: about 1,000 trees at most."""
+    if n_classes <= MANY_CLASSES:
+        return SIGNAL_MODEL
+    return {**SIGNAL_MODEL, "max_iter": max(10, MAX_TREES // n_classes)}
+
+
 MIN_ROWS = 30
 _TINY = 1e-15
 
@@ -84,7 +96,8 @@ def signal_cv(ctx: SurveyContext) -> CVResult:
 
     def compute() -> CVResult:
         rng = ctx.rng_for("target.signal")
-        return cross_validate(model_data(ctx), ctx.config.target.cv_folds, rng, SIGNAL_MODEL)
+        data = model_data(ctx)
+        return cross_validate(data, ctx.config.target.cv_folds, rng, signal_model(data.n_classes))
 
     return ctx.cache.get_or_compute(cache_keys.CV_PREDICTIONS, compute)
 
