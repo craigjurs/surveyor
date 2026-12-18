@@ -48,7 +48,8 @@ _ADVICE = {
 @register_check
 class Types(Check):
     id = "quality.types"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("type-cleanup",)
     category = "quality"
     title = "Type problems"
     applies_to = frozenset({TaskType.ANY})

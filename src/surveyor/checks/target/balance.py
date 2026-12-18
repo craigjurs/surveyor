@@ -21,7 +21,8 @@ SHOW_ALL_CLASSES = 20
 @register_check
 class Balance(Check):
     id = "target.balance"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("imbalance-options",)
     category = "target"
     title = "Class balance"
     applies_to = frozenset({TaskType.CLASSIFICATION})

@@ -22,7 +22,8 @@ FEW_VALUES = 10
 @register_check
 class Validity(Check):
     id = "target.validity"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("signal-diagnosis",)
     category = "target"
     title = "Usable target"
     applies_to = frozenset({TaskType.CLASSIFICATION, TaskType.REGRESSION})

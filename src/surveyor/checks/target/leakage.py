@@ -30,7 +30,8 @@ SHOWN = 10
 @register_check
 class Leakage(Check):
     id = "target.leakage"
-    version = "2.1.0"
+    version = "2.1.1"
+    investigate = ("leakage-forensics",)
     category = "target"
     title = "Target leakage"
     applies_to = frozenset({TaskType.CLASSIFICATION, TaskType.REGRESSION})

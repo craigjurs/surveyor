@@ -17,7 +17,8 @@ from surveyor.profile import hashable
 @register_check
 class Duplicates(Check):
     id = "quality.duplicates"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("duplicate-groups",)
     category = "quality"
     title = "Duplicate rows"
     applies_to = frozenset({TaskType.ANY})

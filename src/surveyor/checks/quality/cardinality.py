@@ -22,7 +22,8 @@ TOP_LEVELS = 10
 @register_check
 class Cardinality(Check):
     id = "quality.cardinality"
-    version = "1.0.0"
+    version = "1.0.1"
+    investigate = ("type-cleanup",)
     category = "quality"
     title = "Category levels"
     applies_to = frozenset({TaskType.ANY})
