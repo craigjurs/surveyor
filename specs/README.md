@@ -59,7 +59,7 @@ result means, it belongs in a skill.
 | SPEC-06 | `06-genai.md` | Text corpora for fine-tuning and retrieval (RAG) | 1.1.0 | Approved |
 | SPEC-07 | `07-skills.md` | Agent skill suite (replaces the chat tutor; runs from the end of Phase 2) | 2.1.0 | Approved |
 | SPEC-08 | `08-app.md` | Streamlit app and optional HTTP service | 1.1.0 | Approved (optional) |
-| SPEC-09 | `09-connectors.md` | Agent hosts and data connections: host-neutral skills, installer, notebook use, Unity Catalog loader, report tables (milestones S1 and C1; optional MCP in C2) | 3.1.1 | Approved |
+| SPEC-09 | `09-connectors.md` | Agent hosts and data connections: host-neutral skills, installer, notebook use, Unity Catalog loader, report tables (milestones S1 and C1; optional MCP in C2) | 3.2.0 | Approved |
 | SPEC-CAL | `CAL-calibration.md` | Calibration benchmark (runs across all phases) | 1.0.0 | Approved |
 
 Build order: 00 → 01 → 02 → skill milestone S1 → connector milestone C1 (SPEC-09) → 03 → 04 → 05 → 06 → 07 → 08 (optional).
@@ -76,7 +76,8 @@ Accepted proposals: `proposals/0001-hybrid-package-and-skills.md`,
 `proposals/0012-one-very-low-check-blocks-go.md`, `proposals/0013-outliers-on-a-log-scale.md`,
 `proposals/0014-leakage-by-rank.md`, `proposals/0015-many-classes.md`,
 `proposals/0016-long-tails-by-their-tails.md`, `proposals/0017-checked-columns.md`,
-`proposals/0018-codex-skill-folders.md`.
+`proposals/0018-codex-skill-folders.md`,
+`proposals/0019-learning-curve-on-a-sample.md`.
 
 ## Spec format
 

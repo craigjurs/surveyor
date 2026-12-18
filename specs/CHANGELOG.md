@@ -4,6 +4,11 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposal 0019 accepted.
+
+- SPEC-09 3.2.0: the learning curve of a sampled table says that it is of the sample, and advises
+  a higher row limit before more data (proposal 0019).
+
 Proposals 0016 and 0017 accepted.
 
 - SPEC-01 4.0.0: `quality.outliers` decides on the log scale by the tails of a column (proposal

@@ -1,8 +1,8 @@
 ---
 proposal: 0019
 title: The learning curve of a sampled table should say that it is of the sample
-affects: [SPEC-09@3.1.1, section 4.6, SPEC-02 target.learning_curve]
-status: Proposed
+affects: [SPEC-09@3.1.1 (now 3.2.0), section 4.6, SPEC-02 target.learning_curve]
+status: Accepted
 date: 2026-12-18
 ---
 ## Problem
