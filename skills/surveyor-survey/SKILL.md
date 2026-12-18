@@ -139,3 +139,9 @@ Then explain the result with the `surveyor-interpret` skill, which reads the dig
 and checks every number before you answer. If that skill is not available, run
 `python scripts/digest.py surveyor-work/surveyor-report.json`, report the verdict, grade, overall
 score and the priority list from its output, and quote the numbers exactly as the digest shows them.
+
+Stop after this one scan. Do not try a fix and scan a changed copy to see what would happen, even
+when the fix looks obvious, such as dropping a leaking column. The person asked about the data they
+have, a second set of scores in the same answer is easy to mix up with the first, and whether a
+column may go is their decision. Offer it in one line instead ("I can scan a copy without that
+column to show what is left"), and do it when they say yes.

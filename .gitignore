@@ -25,3 +25,6 @@ benchmarks/results/*
 # Skill evaluation: generated data and the results of agent runs
 /evals/skills/fixtures/
 /evals/skills/results/
+# Skills installed for this project with `surveyor skills install --scope project`
+/.claude/
+/.agents/

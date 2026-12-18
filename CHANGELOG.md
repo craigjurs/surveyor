@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+### Changed
+
+- `surveyor-interpret` explains each technical term in a few words the first time it uses one.
+- `surveyor-survey` stops after one scan. It offers to scan a changed copy and does not do it unasked.
+
 ## [0.1.1] - 2026-12-17
 
 Skill milestone S1. Not published to PyPI yet.
