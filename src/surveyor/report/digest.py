@@ -78,6 +78,9 @@ class Digest(BaseModel):
     task: dict[str, JSONValue]
     source: str | None
     n_rows: int
+    total_rows: int | None = None
+    """Rows in the source. More than ``n_rows`` when a large table was sampled."""
+    sample_fraction: float | None = None
     n_columns: int
     surveyor_version: str
     rubric_version: str
@@ -111,6 +114,8 @@ def digest(report: Report | str | Path, top: int | None = DEFAULT_TOP) -> Digest
         task=task,
         source=report.dataset.source,
         n_rows=report.dataset.n_rows,
+        total_rows=report.dataset.total_rows,
+        sample_fraction=report.dataset.sample_fraction,
         n_columns=report.dataset.n_columns,
         surveyor_version=report.surveyor_version,
         rubric_version=report.rubric_version,
@@ -189,7 +194,13 @@ def _markdown(d: Digest) -> str:
         f"- Overall score: {d.overall_score}",
         f"- Confidence: {d.confidence}",
         f"- Task: {task}",
-        f"- Data: {d.source or 'a table in memory'}, {d.n_rows} rows, {d.n_columns} columns",
+        f"- Data: {d.source or 'a table in memory'}, {d.n_rows} rows, {d.n_columns} columns"
+        + (
+            f" (a sample of {d.sample_fraction:.1%} of {d.total_rows} rows; row counts in the "
+            "size and balance checks are estimates for the whole table)"
+            if d.total_rows is not None and d.sample_fraction is not None and d.sample_fraction < 1
+            else ""
+        ),
         f"- Versions: surveyor {d.surveyor_version}, rubric {d.rubric_version}, "
         f"report schema {d.schema_version}",
     ]
