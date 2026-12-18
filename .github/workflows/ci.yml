@@ -48,6 +48,20 @@ jobs:
       - run: pip install -e ".[dev,io,viz]"
       - run: pytest -m "$MARKERS" --cov --cov-report=term
 
+  spark:
+    # The connector tests that need a real Spark session (SPEC-09 7.1). The runner has Java.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev,io]" "pyspark>=3.5"
+      - run: java -version
+      - run: pytest tests/integration/test_spark.py -rs --strict-markers
+
   calibration:
     runs-on: ubuntu-latest
     timeout-minutes: 15

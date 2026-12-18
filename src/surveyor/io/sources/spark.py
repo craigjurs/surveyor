@@ -39,6 +39,21 @@ def active_session() -> Any | None:
         return None
 
 
+def in_fixed_order(frame: Any) -> Any:
+    """The rows sorted by a hash of their values.
+
+    A cluster may return the rows of a sample in another order on another run. Checks that split
+    the data into folds would then give slightly different scores for the same rows (R-09.7).
+    """
+    import pandas as pd
+
+    try:
+        hashes = pd.util.hash_pandas_object(frame, index=False).to_numpy()
+    except (TypeError, ValueError):
+        return frame
+    return frame.iloc[hashes.argsort(kind="stable")].reset_index(drop=True)
+
+
 def load_frame(
     frame: Any,
     *,
@@ -61,6 +76,7 @@ def load_frame(
         picked = picked.filter(condition)
     loaded, more = tables.coerce(picked.toPandas(), kept)
     if chosen.sampled:
+        loaded = in_fixed_order(loaded)
         what = "whole groups" if chosen.method == sampling.HASH_GROUPS else "rows"
         notes.append(
             f"The source has {total:,} rows. Surveyor loaded a sample of {len(loaded):,} "

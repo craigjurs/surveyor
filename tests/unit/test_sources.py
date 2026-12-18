@@ -485,6 +485,20 @@ def test_sampling_is_the_same_every_time_and_changes_with_the_seed() -> None:
 
 
 @pytest.mark.req("R-09.7")
+def test_a_sample_does_not_depend_on_the_order_of_arrival() -> None:
+    frame = with_copies()
+    mixed = frame.sample(frac=1, random_state=9, ignore_index=True)
+    one = io.resolve(FakeSparkFrame(frame), config=settings(max_load_rows=5000))
+    two = io.resolve(FakeSparkFrame(mixed), config=settings(max_load_rows=5000))
+    pd.testing.assert_frame_equal(one.frame, two.frame)
+    assert not one.frame.equals(
+        apply_filter(frame, "pmod(xxhash64(0, `customer`, `x`), 1000000) < 250000")
+    )
+    whole = io.resolve(FakeSparkFrame(mixed), config=settings(max_load_rows=20_000))
+    pd.testing.assert_frame_equal(whole.frame, mixed)  # unsampled data keeps its order
+
+
+@pytest.mark.req("R-09.7")
 def test_copies_of_a_row_stay_together() -> None:
     frame = with_copies()
     sample = io.resolve(FakeSparkFrame(frame), config=settings(max_load_rows=5000)).frame

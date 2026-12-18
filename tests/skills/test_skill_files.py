@@ -101,7 +101,10 @@ def test_copies_equal_their_sources() -> None:
         for source in (SKILLS / "_shared" / "scripts").glob("*.py"):
             assert (SKILLS / name / "scripts" / source.name).read_bytes() == source.read_bytes()
     concepts = SKILLS / "surveyor-interpret" / "references" / "concepts"
-    sources = sorted((ROOT / "docs" / "concepts").glob("*.md"))
+    left_out = load_sync().NOT_FOR_SKILLS  # pages about agent products, which a skill never names
+    assert left_out == {"using-surveyor-with-an-agent.md"}
+    every = sorted((ROOT / "docs" / "concepts").glob("*.md"))
+    sources = [p for p in every if p.name not in left_out]
     assert [p.name for p in sorted(concepts.glob("*.md"))] == [p.name for p in sources]
     assert all((concepts / p.name).read_bytes() == p.read_bytes() for p in sources)
 
