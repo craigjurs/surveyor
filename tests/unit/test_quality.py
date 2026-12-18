@@ -40,7 +40,7 @@ def run(check: str, df: pd.DataFrame, **options: Any) -> CheckResult:
 def test_registered_checks() -> None:
     found = [c for c in get_registry() if c.category == "quality"]
     assert [c.id for c in found] == CHECKS
-    assert {c.version for c in found} == {"1.0.0"}
+    assert {c.id for c in found if c.version != "1.0.0"} == {"quality.outliers"}
     assert [c.id for c in found if c.blocking] == ["quality.size"]
 
 
@@ -207,6 +207,34 @@ def test_outlier_rules() -> None:
     common = find_fences(np.array([0.0] * 800 + [7.0] * 200))
     assert (common.method, common.rate) == ("none", 0.0)
     assert find_fences(np.array([1.0, 2, 3, 4, np.inf])).rate == 0.2
+
+
+def test_a_long_tail_is_not_a_column_full_of_outliers() -> None:
+    """Prices and counts are judged on their logarithms (proposal 0013)."""
+    rng = np.random.default_rng(0)
+    prices = rng.lognormal(3, 1.2, 5000)
+    found = find_fences(prices)
+    assert found.method == "modified_z_log"
+    assert found.rate < 0.005
+    assert found.lower is not None
+    assert found.upper is not None
+    assert 0 < found.lower < np.median(prices) < found.upper
+    # A real outlier in such a column is still one, at both ends.
+    wild = find_fences(np.append(prices, [1e9, 1e-9, np.inf]))
+    assert wild.rate == pytest.approx(found.rate * 5000 / 5003 + 3 / 5003)
+    # Zeros have no logarithm. They count as normal values.
+    counts = find_fences(np.append(prices, np.zeros(1000)))
+    assert counts.method.endswith("_log")
+    assert counts.rate < 0.005
+
+    even = find_fences(rng.normal(50, 10, 5000))
+    assert even.method == "modified_z"
+    below_zero = find_fences(np.append(prices, -1.0))
+    assert below_zero.method == "modified_z"
+    assert below_zero.rate > 0.05
+    # Ages lean a little to the right, and their logarithms lean more to the left.
+    ages = find_fences(np.clip(rng.normal(30, 14, 5000), 1, 80))
+    assert ages.method == "modified_z"
 
 
 def test_outliers_edges() -> None:

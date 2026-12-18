@@ -37,7 +37,7 @@ class Fences:
 @register_check
 class Outliers(Check):
     id = "quality.outliers"
-    version = "1.0.0"
+    version = "2.0.0"
     category = "quality"
     title = "Outliers"
     applies_to = frozenset({TaskType.ANY})
@@ -102,8 +102,42 @@ class Outliers(Check):
         )
 
 
+LONG_TAIL = 0.2
+"""Quartile skewness above this, in a column without negative values, is a long tail."""
+
+
 def find_fences(values: Floats) -> Fences:
-    """The share of outliers and the limits that define them. Infinity always counts as one."""
+    """The share of outliers and the limits that define them. Infinity always counts as one.
+
+    Prices, counts and incomes have a long tail: most values are small and a few are large. That
+    is their shape, not an error. Such a column is judged on its logarithms.
+    """
+    finite = values[np.isfinite(values)]
+    positive = values[values > 0]
+    if len(finite) and finite.min() >= 0 and len(positive):
+        skew = quartile_skewness(finite)
+        logs = np.log(positive)
+        if skew > LONG_TAIL and abs(quartile_skewness(logs[np.isfinite(logs)])) < skew:
+            found = _fences(logs)
+            return Fences(
+                found.rate * len(positive) / len(values),  # zeros count as normal values
+                f"{found.method}_log",
+                None if found.lower is None else float(np.exp(found.lower)),
+                None if found.upper is None else float(np.exp(found.upper)),
+            )
+    return _fences(values)
+
+
+def quartile_skewness(values: Floats) -> float:
+    """``(Q1 + Q3 - 2 * median) / (Q3 - Q1)``: -1 to 1, and 0 for an even spread. A few extreme
+    values hardly move it. 0 when the middle half of the values is one value."""
+    if not len(values):
+        return 0.0
+    q1, middle, q3 = (float(q) for q in np.quantile(values, [0.25, 0.5, 0.75]))
+    return (q1 + q3 - 2 * middle) / (q3 - q1) if q3 > q1 else 0.0
+
+
+def _fences(values: Floats) -> Fences:
     finite = values[np.isfinite(values)]
     if not len(finite):
         return Fences(1.0, "infinite", None, None)
