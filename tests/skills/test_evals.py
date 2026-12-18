@@ -298,6 +298,11 @@ def test_a_python_only_run_is_graded_on_the_forms_it_used(tmp_path: Path) -> Non
         "python -c 'from surveyor.cli.main import app; app()'",
     ):
         assert graders.python_only(transcript(command)).passed is False, command
+    # An answer that names the command is text in a file. A script fed to an interpreter runs.
+    written = "cat > surveyor-work/answer.md <<'EOF'\nCompare with `surveyor diff A B`.\nEOF\nls"
+    assert graders.python_only(transcript(written)).passed is True
+    fed = "sh <<'EOF'\nsurveyor scan d.csv\nEOF"
+    assert graders.python_only(transcript(fed)).passed is False
     assert graders.python_only("").passed is None
     assert run.GATES["python_only"] == 1.0
 

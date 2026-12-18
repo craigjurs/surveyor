@@ -143,3 +143,7 @@ by hand:
 Shell:   surveyor diff OLD.json NEW.json
 Python:  surveyor.diff("OLD.json", "NEW.json").to_text()
 ```
+
+When you tell the person how to do this, give them the form that works where they are. In a
+notebook, or anywhere `check_env.py` reported that the command is missing, name the Python form.
+A command they can't run is no help to them.

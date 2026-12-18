@@ -318,6 +318,10 @@ Shell:   surveyor diff OLD.json NEW.json
 Python:  surveyor.diff("OLD.json", "NEW.json").to_text()
 ```
 
+When you tell the person how to do this, give them the form that works where they are. In a
+notebook, or anywhere `check_env.py` reported that the command is missing, name the Python form.
+A command they can't run is no help to them.
+
 <!-- from surveyor-investigate/SKILL.md -->
 
 ## Investigate a Surveyor finding
@@ -435,6 +439,10 @@ Python:  surveyor.diff("surveyor-work/surveyor-report.json", "surveyor-work/afte
 The comparison shows the change in the overall score, the verdict, each category and each check.
 It also says whether the data changed (`same_data`) and whether the tool or its settings changed
 (`same_tool`). If `same_tool` is false, part of the change can come from the tool, so say that.
+
+When your answer names the rescan or the comparison as a next step, give the form that works
+where the person is. In a notebook, or anywhere `check_env.py` reported that the command is
+missing, name the Python form.
 
 A fix often moves more than one check. Removing rows with missing values, for example, raises
 `quality.missing` and can lower `quality.size`. Report both.

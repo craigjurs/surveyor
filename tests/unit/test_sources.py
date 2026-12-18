@@ -736,3 +736,27 @@ def test_errors_get_a_code_and_a_next_step(message: str, code: ErrorCode) -> Non
     error = uc.translate(RuntimeError(message), TABLE)
     assert error.code is code and error.hint and error.exit_code == 2
     assert message not in error.message
+
+
+@pytest.mark.req("R-09.9")
+def test_the_learning_curve_of_a_sample_says_so() -> None:
+    """Proposal 0019: a rising curve on a sample points at the row limit first."""
+    root = Path(__file__).resolve().parents[2]
+    adult = io.resolve(root / "data/reference/adult/adult.csv").frame
+    warehouse = FakeWarehouse({"ref.census.adult": adult})
+    sources.register_source(uc.UnityCatalogSource(connect=warehouse.connect))
+    only = {"enabled": ["target.learning_curve", "target.signal"]}
+
+    def curve(config: dict[str, Any]) -> tuple[Any, Any]:
+        report = surveyor.survey(
+            "uc://ref.census.adult", task="classification", target="income", config=config
+        )
+        return report, next(r for r in report.results if r.check_id == "target.learning_curve")
+
+    _, whole = curve(only)
+    report, sample = curve({**only, "connectors": {"max_load_rows": 5000}})
+    assert whole.severity.value == "pass" and "sample" not in whole.summary
+    assert sample.severity.value != "pass"
+    assert f"measured on a sample of {report.dataset.loaded_rows} rows" in sample.summary
+    assert "The table has 32561." in sample.summary
+    assert sample.recommendations[0].startswith("Raise `connectors.max_load_rows`")

@@ -330,9 +330,36 @@ def python_only(transcript: str) -> Grade:
     if not transcript.strip():
         return Grade("python_only", text, None, "no transcript")
     found = sorted(
-        {m.group(0).strip(" \"'`(;&|") for m in _COMMAND_LINE.finditer(shell_commands(transcript))}
+        {
+            m.group(0).strip(" \"'`(;&|")
+            for m in _COMMAND_LINE.finditer(without_written_text(shell_commands(transcript)))
+        }
     )
     return Grade("python_only", text, not found, f"seen: {found}" if found else "none seen")
+
+
+_HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?")
+_RUNS_THE_TEXT = re.compile(r"\b(?:python3?|sh|bash|zsh)\b[^|;&]*<<")
+
+
+def without_written_text(commands: str) -> str:
+    """Shell commands without the text that a here-document writes into a file.
+
+    ``cat > answer.md <<'EOF'`` puts an answer into a file. A command that the answer names did
+    not run. The text of a here-document that goes to an interpreter stays, because it runs.
+    """
+    kept: list[str] = []
+    end: str | None = None
+    for line in commands.splitlines():
+        if end is not None:
+            if line.strip() == end:
+                end = None
+            continue
+        kept.append(line)
+        opened = _HEREDOC.search(line)
+        if opened and not _RUNS_THE_TEXT.search(line):
+            end = opened.group(1)
+    return "\n".join(kept)
 
 
 def shell_commands(transcript: str) -> str:
