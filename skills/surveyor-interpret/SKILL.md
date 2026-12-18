@@ -67,8 +67,14 @@ What the words mean, when the person asks:
 | Confidence | 0 to 1. How much of the planned measurement was possible. Low confidence means "we could not look closely", not "the data is bad". |
 | Held back from GO | A check scored so low that the verdict stays at CAUTION although the overall score is high. |
 
-Three habits make the answer useful:
+Four habits make the answer useful:
 
+- **Explain a term the first time you use it.** Many readers have no statistics background. The
+  first time a technical word appears, add what it means in a few words, in the same sentence:
+  "leakage (a column that gives the answer away)", "AUC 0.96, where 0.50 is guessing and 1.00 is
+  perfect", "the learning curve (how the result changes as rows are added)", "cardinality (how
+  many different values a column has)". Once is enough. The concept docs have the plain wording.
+  A check ID such as `target.signal` is a name, not an explanation, so say what the check looks at.
 - **Relate each issue to the task.** "30% of `income` is missing" matters more when income is a key
   feature than when it is one of two hundred columns.
 - **Stay with the evidence.** A leakage suspect is a question ("when is this column filled in?"),

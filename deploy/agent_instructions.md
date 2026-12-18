@@ -155,6 +155,12 @@ and checks every number before you answer. If that skill is not available, run
 `python scripts/digest.py surveyor-work/surveyor-report.json`, report the verdict, grade, overall
 score and the priority list from its output, and quote the numbers exactly as the digest shows them.
 
+Stop after this one scan. Do not try a fix and scan a changed copy to see what would happen, even
+when the fix looks obvious, such as dropping a leaking column. The person asked about the data they
+have, a second set of scores in the same answer is easy to mix up with the first, and whether a
+column may go is their decision. Offer it in one line instead ("I can scan a copy without that
+column to show what is left"), and do it when they say yes.
+
 <!-- from surveyor-interpret/SKILL.md -->
 
 ## Explain a Surveyor report
@@ -217,8 +223,14 @@ What the words mean, when the person asks:
 | Confidence | 0 to 1. How much of the planned measurement was possible. Low confidence means "we could not look closely", not "the data is bad". |
 | Held back from GO | A check scored so low that the verdict stays at CAUTION although the overall score is high. |
 
-Three habits make the answer useful:
+Four habits make the answer useful:
 
+- **Explain a term the first time you use it.** Many readers have no statistics background. The
+  first time a technical word appears, add what it means in a few words, in the same sentence:
+  "leakage (a column that gives the answer away)", "AUC 0.96, where 0.50 is guessing and 1.00 is
+  perfect", "the learning curve (how the result changes as rows are added)", "cardinality (how
+  many different values a column has)". Once is enough. The concept docs have the plain wording.
+  A check ID such as `target.signal` is a name, not an explanation, so say what the check looks at.
 - **Relate each issue to the task.** "30% of `income` is missing" matters more when income is a key
   feature than when it is one of two hundred columns.
 - **Stay with the evidence.** A leakage suspect is a question ("when is this column filled in?"),
