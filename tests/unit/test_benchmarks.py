@@ -10,12 +10,14 @@ from typing import Any
 import pandas as pd
 import pytest
 
+from benchmarks import harness
 from benchmarks import run as run_module
 from benchmarks.harness import load_manifest, markdown, run, summarise
 from benchmarks.reference import REFERENCE_DIR, answer_key, reference_file, registry
 from benchmarks.reference import main as reference_main
 from benchmarks.sources import HashMismatchError, cached, load_source
 from surveyor import survey
+from surveyor.testing import synth
 from tests.conftest import ROOT, make_check
 
 MANIFEST = """
@@ -314,3 +316,30 @@ def test_committed_reference_data_matches_its_hash() -> None:
 def test_reference_command(capsys: pytest.CaptureFixture[str]) -> None:
     assert reference_main(["hospital"]) == 0
     assert "numbers stored as text" in capsys.readouterr().out
+
+
+@pytest.mark.req("R-09.7")
+def test_sampling_ladder_passes_and_fails(manifest_path: Path) -> None:
+    """SPEC-09 section 8: the score from a sample must stay close to the score of the whole."""
+    entry = '\n[[sampling]]\nname = "sampled"\nrows = 3000\nfractions = [1.0, 0.5]\n'
+    manifest_path.write_text(manifest_path.read_text() + entry)
+    few = ["quality.missing", "quality.duplicates"]
+
+    def quick(data: Any, **options: Any) -> Any:
+        return survey(data, **{**options, "config": {**options["config"], "enabled": few}})
+
+    outcome = run(load_manifest(manifest_path), only="sampled", survey_fn=quick)
+    assert outcome.tests == {"sampled:overall": True}
+    ladder = outcome.ladders["sampled"]
+    assert ladder["value"] == [1.0, 0.5] and ladder["loaded_fraction"][0] == 1.0
+    assert ladder["loaded_fraction"][1] == pytest.approx(0.5, rel=0.1)
+    assert harness.sampling_table(3000, 0)["target"].value_counts(normalize=True).min() < 0.1
+
+    def drifting(data: Any, **options: Any) -> Any:
+        sampled = options["config"]["connectors"]["max_load_rows"] < 3000
+        frame = data.toPandas()
+        return quick(synth.with_missing(frame, 0.6) if sampled else frame, **options)
+
+    failed = run(load_manifest(manifest_path), only="sampled", survey_fn=drifting)
+    assert failed.tests == {"sampled:overall": False}
+    assert "largest shift" in failed.details["sampled:overall"]

@@ -119,7 +119,7 @@ def test_progress_goes_to_stderr(iris_path: Path) -> None:
 def test_human_output_of_the_other_commands() -> None:
     assert "required: target, time, horizon" in cli.invoke(app, ["tasks"]).stdout
     assert "Report schema 1.4" in cli.invoke(app, ["schema"]).stdout
-    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.1.1 (rubric")
+    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.1.2 (rubric")
 
 
 def test_json_error_document_is_valid_for_bad_config(iris_path: Path, tmp_path: Path) -> None:
