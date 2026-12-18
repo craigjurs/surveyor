@@ -3,7 +3,7 @@ spec_id: SPEC-05
 title: Clustering readiness and time series forecasting readiness
 version: 1.1.0
 status: Approved
-depends_on: [SPEC-00@^3, SPEC-01@^3, SPEC-02@^2, SPEC-03@^1, SPEC-04@^1]
+depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2, SPEC-03@^1, SPEC-04@^1]
 last_updated: 2026-12-12
 ---
 

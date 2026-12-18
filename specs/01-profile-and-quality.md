@@ -1,7 +1,7 @@
 ---
 spec_id: SPEC-01
 title: Loading, schema inference and basic quality checks
-version: 3.0.0
+version: 4.0.0
 status: Approved
 depends_on: [SPEC-00@^3]
 last_updated: 2026-12-17
@@ -166,13 +166,15 @@ Score: `ramp(max(exact_rate, hidden_rate), good=0.01, bad=0.20)`.
 Evidence: both rates, counts, `n_duplicate_groups`, size of the largest duplicate group.
 Config: `good_rate=0.01`, `bad_rate=0.20`.
 
-#### quality.outliers (v2.0.0)
+#### quality.outliers (v3.0.0)
 
 Applies to `numeric_continuous` columns only. Requires `numeric>=1`.
 
 Long tails: quartile skewness is `(Q1 + Q3 - 2 * median) / (Q3 - Q1)`. If a column has no negative
-value, its quartile skewness is above 0.2, and the logarithms of its positive values have a smaller
-absolute quartile skewness, the rules below run on those logarithms. Zeros then count as normal
+value, its quartile skewness is above 0.2, and the logarithms of its positive values have more even
+tails, the rules below run on those logarithms. Tail ratio is the larger of `up / down` and
+`down / up`, where `up = P95 - median` and `down = median - P5`. The logarithms need a smaller tail
+ratio than the values. Zeros then count as normal
 values. The method name gets the suffix `_log`, and the fences are converted back.
 
 Per column, on non-missing values:
@@ -324,3 +326,5 @@ quality ≥ 0.8.
   numbers are identifiers (proposal 0010).
 - 3.0.0 (2026-12-17): `quality.outliers` 2.0.0 judges columns with a long tail on their logarithms
   (proposal 0013).
+- 4.0.0 (2026-12-17): `quality.outliers` 3.0.0 decides on the log scale by the tails of a column
+  (proposal 0016).

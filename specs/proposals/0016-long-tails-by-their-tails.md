@@ -2,7 +2,7 @@
 proposal: 0016
 title: Decide on the log scale by the tails, so that ages stay on the plain scale
 affects: [SPEC-01@3.0.0, R-01.7]
-status: Proposed
+status: Accepted
 date: 2026-12-17
 ---
 ## Problem
@@ -23,7 +23,7 @@ absolute quartile skewness" with:
 and `down / up`, where `up = P95 - median` and `down = median - P5`. The logarithms need a smaller
 tail ratio than the values."
 
-**What the code does now:** the rule of proposal 0013, as accepted.
+**What the code did when this was written:** the rule of proposal 0013, as accepted.
 
 ## Version impact (MAJOR / MINOR / PATCH and why)
 

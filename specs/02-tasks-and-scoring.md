@@ -1,9 +1,9 @@
 ---
 spec_id: SPEC-02
 title: Task declaration, scoring rubric and supervised checks
-version: 2.0.0
+version: 2.1.0
 status: Approved
-depends_on: [SPEC-00@^3, SPEC-01@^3]
+depends_on: [SPEC-00@^3, SPEC-01@^4]
 last_updated: 2026-12-17
 ---
 
@@ -191,7 +191,7 @@ Score: `blend([(ramp(abs(skew), 1.0, 5.0), 0.4), (ramp(kurtosis, 3.0, 30.0), 0.3
 Recommendations: skew > 1 and all values > 0 → log transform; mode share > 0.3 → zero-inflated
 or two-part model.
 
-#### target.leakage (v2.0.0) — blocking
+#### target.leakage (v2.1.0) — blocking
 
 Idea: a single feature that predicts the target almost perfectly is usually leakage (a copy of
 the target, a value recorded after the outcome, or an ID that encodes it).
@@ -214,7 +214,14 @@ Flags:
 - `id_signal`: an `identifier`-typed column (checked separately, encoded as its rank) reaching
   `suspect` level
 
-Score: 0.0 if any `leak`; else `ramp(n_suspect + n_id_signal, good=0, bad=3)`.
+- `checked`: a column named in `config.target.checked_columns` that would be `suspect` or
+  `id_signal`. The user has confirmed that it is recorded before the outcome. It doesn't count in the
+  score, gets no recommendation, and is listed in the summary and the evidence. A `leak` stays a
+  `leak`, also for a checked column. A name that is not a column is an `InputError` with code
+  `COLUMN_NOT_FOUND`.
+
+Score: 0.0 if any `leak`; else `ramp(n_suspect + n_id_signal, good=0, bad=3)`. When there is a
+suspect, a recommendation says how to mark a column as checked.
 Severity: FAIL and blocking when any `leak`. Suspects alone give at most WARN.
 
 Evidence: top 10 features by single-feature metric with their values and flags.
@@ -298,7 +305,10 @@ rubric = ""                    # path to a custom rubric file; empty = built-in
 [target]
 max_model_rows = 50_000
 cv_folds = 5
+checked_columns = []           # strong features that you checked for leakage
 ```
+
+`survey(checked_columns=...)` and `surveyor scan --checked-columns a,b` set the same list.
 
 Plus per-check keys under `[checks."target.*"]` as listed in 4.4.
 
@@ -361,3 +371,5 @@ Expectations in SPEC-CAL.
 - 2.0.0 (2026-12-17): `target.leakage` also compares ranks for numeric features in regression
   (proposal 0014); `target.signal` and `target.learning_curve` grow fewer trees with more than 5
   classes, and R-02.7 covers up to 10 classes (proposal 0015).
+- 2.1.0 (2026-12-17): `target.checked_columns` lets the user confirm strong features, so that they
+  stop counting as suspects (proposal 0017).

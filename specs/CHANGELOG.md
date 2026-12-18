@@ -4,6 +4,12 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposals 0016 and 0017 accepted.
+
+- SPEC-01 4.0.0: `quality.outliers` decides on the log scale by the tails of a column (proposal
+  0016). Specs that depend on it now say `^4`.
+- SPEC-02 2.1.0: `target.checked_columns` (proposal 0017).
+
 Proposals 0011, 0013, 0014 and 0015 accepted.
 
 - SPEC-01 3.0.0: `quality.outliers` judges columns with a long tail on their logarithms (proposal

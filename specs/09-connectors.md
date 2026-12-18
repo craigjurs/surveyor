@@ -3,7 +3,7 @@ spec_id: SPEC-09
 title: Agent hosts and data connections
 version: 3.1.0
 status: Approved
-depends_on: [SPEC-00@^3, SPEC-01@^3, SPEC-02@^2, SPEC-07@^2.1]
+depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2, SPEC-07@^2.1]
 last_updated: 2026-12-17
 ---
 
