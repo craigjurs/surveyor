@@ -5,8 +5,45 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-18
+
+Connector milestone C1. Not published to PyPI yet. Tested with stand-ins for Databricks and on a
+local Spark session, not against a real workspace.
+
+### Added
+
+- `survey()`, `surveyor scan` and `surveyor profile` take a Unity Catalog table,
+  `uc://catalog.schema.table`. In Python they also take a Spark DataFrame. The table is read as the
+  person who runs it, with `SELECT`, `DESCRIBE` and `SHOW` statements only.
+- Two ways to reach a table, chosen automatically: the Spark session of the notebook, or a SQL
+  warehouse with the new `databricks` extra.
+- A table with more than `connectors.max_load_rows` rows (1,000,000) is sampled by a hash of each
+  row. The sample is the same every time, copies of a row stay together, and with `groups` whole
+  groups are kept. A forecasting table is never sampled by rows.
+- The report records where the data came from: `source_ref`, `table_version`, `total_rows`,
+  `loaded_rows`, `sample_fraction` and `sampling_method`, and a `run_id`. Report schema 1.4.
+- `--table-version` and `table_version=` read an older version of a Delta table.
+- Report tables: `surveyor scan --write-to SINK` and `report.write_to(SINK)` append a run to the
+  tables `surveyor_runs` and `surveyor_checks`, in a catalog schema or a local folder.
+  `surveyor diff A B --from SINK` and `diff(a, b, sink=)` compare two stored runs.
+- A report shows itself in a notebook. `to_json()` and `to_html()` without a path write to
+  `./surveyor-work`, or to the folder in `SURVEYOR_WORK_DIR`.
+- Other data sources can be added through the entry point group `surveyor.sources`.
+- `surveyor.testing.fakes`: stand-ins for a SQL warehouse and a Spark session.
+- Docs: `docs/databricks.md`, a checklist for each agent host in `docs/hosts/`, and the concept
+  pages "Sampling large tables" and "Using Surveyor with an agent".
+
 ### Changed
 
+- `quality.size`, `target.sample_sufficiency` and `target.balance` are at version 1.1.0. When the
+  data is a sample they use the size of the whole table and mark scaled counts as estimates.
+  Results for data that was not sampled are the same as before.
+- The settings have a new `connectors` block, so the `config_digest` of a report differs from the
+  one that 0.1.1 wrote for the same settings.
+- `surveyor.io.LoadedData` is now the pair of frame and source information that `io.resolve()`
+  returns. The result of the file reader is `io.FileData`.
+- `surveyor-survey` passes a table as it is and says when it was sampled. `surveyor-interpret`
+  calls scaled counts estimates.
 - `surveyor-interpret` explains each technical term in a few words the first time it uses one.
 - `surveyor-survey` stops after one scan. It offers to scan a changed copy and does not do it unasked.
 
