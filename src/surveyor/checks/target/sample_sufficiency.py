@@ -21,7 +21,7 @@ MAX_PER_COLUMN = 20
 @register_check
 class SampleSufficiency(Check):
     id = "target.sample_sufficiency"
-    version = "1.0.1"
+    version = "1.1.0"
     investigate = ("more-data-estimate",)
     category = "target"
     title = "Rows for each feature"
@@ -49,17 +49,22 @@ class SampleSufficiency(Check):
         if not len(known):
             return self.skip("needs a row with a target")
         evidence: dict[str, Any] = {"n_encoded_features": n_encoded}
+        # With a sample of a large table, the counts are estimates for the table (SPEC-09 4.6.4).
+        about = "about " if ctx.source_sampled else ""
+        if ctx.source_sampled:
+            evidence["estimated"] = True
         if labels is not None:
-            smallest = int(np.bincount(known.astype(np.int64)).min())
+            smallest = ctx.population(int(np.bincount(known.astype(np.int64)).min()))
             ratio = smallest / n_encoded
             evidence |= {"min_class_count": smallest, "epv": ratio}
             score, enough = log_ramp(ratio, 20, 2), 20
-            what = f"The smallest class has {count(smallest, 'row')}"
+            what = f"The smallest class has {about}{count(smallest, 'row')}"
         else:
-            ratio = len(known) / n_encoded
-            evidence |= {"n_rows_with_target": len(known), "rpv": ratio}
+            n_known = ctx.population(len(known))
+            ratio = n_known / n_encoded
+            evidence |= {"n_rows_with_target": n_known, "rpv": ratio}
             score, enough = log_ramp(ratio, 50, 5), 50
-            what = f"There are {count(len(known), 'row')} with a target"
+            what = f"There are {about}{count(n_known, 'row')} with a target"
         return self.result(
             score=score,
             summary=f"{what} for {count(n_encoded, 'encoded feature')}: {ratio:.1f} for each. "

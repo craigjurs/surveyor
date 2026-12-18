@@ -71,7 +71,7 @@ def test_unsupported_formats_list_the_supported_ones(tmp_path: Path) -> None:
 def test_a_missing_extra_is_named(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, package: str
 ) -> None:
-    monkeypatch.setattr(io, "find_spec", lambda _: None)
+    monkeypatch.setattr(io.files, "find_spec", lambda _: None)
     with pytest.raises(InputError) as caught:
         io.load(write(tmp_path / name, "x"))
     assert caught.value.code is ErrorCode.MISSING_EXTRA

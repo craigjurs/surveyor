@@ -89,6 +89,11 @@ class TargetConfig(_Section):
     no longer counts them as suspects."""
 
 
+class ConnectorsConfig(_Section):
+    max_load_rows: int = Field(default=1_000_000, ge=1)
+    """The most rows that are loaded from a table. A larger table is sampled (SPEC-09 4.6)."""
+
+
 class SurveyConfig(_Section):
     seed: int = Field(default=0, ge=0)
     max_rows: int = Field(default=200_000, ge=1)
@@ -101,6 +106,7 @@ class SurveyConfig(_Section):
     io: IOConfig = IOConfig()
     profile: ProfileConfig = ProfileConfig()
     target: TargetConfig = TargetConfig()
+    connectors: ConnectorsConfig = ConnectorsConfig()
     rubric: str = ""
     """Path to a rubric file. Empty means the built-in rubric."""
     schema_overrides: dict[str, ColumnType] = Field(default={}, alias="schema")

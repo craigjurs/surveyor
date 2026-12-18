@@ -1,7 +1,7 @@
 ---
 spec_id: SPEC-09
 title: Agent hosts and data connections
-version: 3.1.1
+version: 3.2.0
 status: Approved
 depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2, SPEC-07@^2.1]
 last_updated: 2026-12-18
@@ -313,6 +313,11 @@ Let `N` be the row count and `M` = `connectors.max_load_rows` (default 1,000,000
    `total_rows` in place of the sample row count. `target.balance` reports class counts scaled by
    `1 / sample_fraction` and marks them `"estimated": true`. Other checks are unchanged. Each of
    these three checks moves up one MINOR version.
+   `target.learning_curve` keeps its score. When the data is a sample and the check does not
+   pass, its summary adds: "This was measured on a sample of {loaded_rows} rows. The table has
+   {total_rows}." Its first recommendation becomes: "Raise `connectors.max_load_rows` and survey
+   again before you collect more data." The check moves up one MINOR version. (Added in 3.2.0,
+   proposal 0019.)
 5. A Spark DataFrame passed directly is sampled the same way before conversion to pandas.
 6. The dataset fingerprint is computed on the loaded frame.
 
@@ -471,3 +476,5 @@ words, with one example session per host).
   part A).
 - 3.1.1 (2026-12-18): Codex reads skills from `~/.agents/skills` and `.agents/skills`, as its
   documentation says (proposal 0018).
+- 3.2.0 (2026-12-18): the learning curve of a sampled table says that it is of the sample
+  (proposal 0019).

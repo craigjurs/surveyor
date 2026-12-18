@@ -57,7 +57,7 @@ footer{margin-top:2.5rem;font-size:.85rem;color:var(--ink-2);overflow-wrap:anywh
 {% endif %}
 <header class="panel">
 <h1>{{ report.dataset.source or "Dataset" }}</h1>
-<p class="muted">Task: {{ report.task.type.value }}{% if report.task.target %}, predicting {{ report.task.target }}{% endif %} · {{ report.dataset.n_rows | number }} rows · {{ report.dataset.n_columns | number }} columns</p>
+<p class="muted">Task: {{ report.task.type.value }}{% if report.task.target %}, predicting {{ report.task.target }}{% endif %} · {{ report.dataset.n_rows | number }} rows{% if report.dataset.sample_fraction is not none and report.dataset.sample_fraction < 1 %} (a sample of {{ "%.1f%%" | format(report.dataset.sample_fraction * 100) }} of {{ report.dataset.total_rows | number }}){% endif %} · {{ report.dataset.n_columns | number }} columns</p>
 <div class="head">
 <div class="stat">Overall score<div class="big">{{ overall.score | score }}</div></div>
 <div class="stat">Grade<b>{{ overall.grade or "none" }}</b></div>
@@ -126,7 +126,9 @@ footer{margin-top:2.5rem;font-size:.85rem;color:var(--ink-2);overflow-wrap:anywh
 <dt>Surveyor</dt><dd>{{ report.surveyor_version }} (rubric {{ report.rubric_version }}, report schema {{ report.schema_version }})</dd>
 <dt>Created</dt><dd>{{ report.generated_at.strftime("%Y-%m-%d %H:%M UTC") }}</dd>
 <dt>Seed</dt><dd>{{ report.seed }}</dd>
-<dt>Data fingerprint</dt><dd>{{ report.dataset.fingerprint }}</dd>
+{% if report.run_id %}<dt>Run ID</dt><dd>{{ report.run_id }}</dd>
+{% endif %}{% if report.dataset.table_version is not none %}<dt>Table version</dt><dd>{{ report.dataset.table_version }}</dd>
+{% endif %}<dt>Data fingerprint</dt><dd>{{ report.dataset.fingerprint }}</dd>
 <dt>Config digest</dt><dd>{{ report.config_digest }}</dd>
 </dl>
 </footer>

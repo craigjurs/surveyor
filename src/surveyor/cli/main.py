@@ -99,6 +99,14 @@ skills_app = typer.Typer(
 )
 app.add_typer(skills_app, name="skills")
 
+DATA_HELP = (
+    "The data: a file (CSV, TSV, text, Parquet, Excel, JSON or JSON Lines) or a table reference "
+    "such as uc://catalog.schema.table."
+)
+TableVersionOption = Annotated[
+    int | None,
+    typer.Option(min=0, help="Read this version of a table that keeps a history."),
+]
 JsonOption = Annotated[bool, typer.Option("--json", help="Print one JSON document to stdout.")]
 VerboseOption = Annotated[
     int, typer.Option("--verbose", "-v", count=True, help="-v shows INFO logs, -vv shows DEBUG.")
@@ -112,10 +120,7 @@ def _root(verbose: VerboseOption = 0) -> None:
 
 @app.command()
 def scan(
-    path: Annotated[
-        Path,
-        typer.Argument(help="The data file: CSV, TSV, text, Parquet, Excel, JSON or JSON Lines."),
-    ],
+    path: Annotated[str, typer.Argument(help=DATA_HELP)],
     task: Annotated[
         str, typer.Option(help="What you plan to build. 'surveyor tasks' lists the choices.")
     ] = "any",
@@ -149,6 +154,13 @@ def scan(
     fail_under: Annotated[
         float | None,
         typer.Option(min=0.0, max=1.0, help="Exit with 1 if the overall score is below this."),
+    ] = None,
+    table_version: TableVersionOption = None,
+    write_to: Annotated[
+        str | None,
+        typer.Option(
+            help="Also add the result to the report tables in uc://catalog.schema or a folder."
+        ),
     ] = None,
     quiet: Annotated[bool, typer.Option("--quiet", "-q", help="Do not show progress.")] = False,
     as_json: JsonOption = False,
@@ -190,7 +202,9 @@ def scan(
         config=settings,
         on_check_start=None if quiet else on_start,
         on_check_end=None if quiet else on_end,
+        table_version=table_version,
     )
+    stored = report.write_to(write_to) if write_to is not None else None
     # With --json, files are written only when asked for (R-00.33).
     files: list[Path] = []
     if not as_json or out is not None or format_ is not None:
@@ -199,6 +213,9 @@ def scan(
         typer.echo(dumps(report), nl=False)
     else:
         _print_summary(report, files)
+    if stored is not None:
+        already = " (it was there already)" if stored.already_stored else ""
+        typer.echo(f"Stored run {stored.run_id} in {stored.sink}{already}", err=as_json)
     overall = report.overall
     if fail_under is not None and (
         overall.score is None or overall.score < fail_under or overall.verdict is Verdict.INCOMPLETE
@@ -208,16 +225,22 @@ def scan(
 
 @app.command()
 def profile(
-    path: Annotated[Path, typer.Argument(help="The data file.")],
+    path: Annotated[str, typer.Argument(help=DATA_HELP)],
     schema_override: Annotated[
         list[str] | None,
         typer.Option(help="Set a column's type, as COLUMN=TYPE. Repeat for more columns."),
     ] = None,
     config: Annotated[Path | None, typer.Option(help="A TOML configuration file.")] = None,
+    table_version: TableVersionOption = None,
     as_json: JsonOption = False,
 ) -> None:
     """Show each column's type and likely role, without running any check."""
-    found = profile_data(path, schema=_parse_overrides(schema_override or []), config=config)
+    found = profile_data(
+        path,
+        schema=_parse_overrides(schema_override or []),
+        config=config,
+        table_version=table_version,
+    )
     if as_json:
         _print_json(found.model_dump(mode="json"))
     else:
@@ -242,12 +265,19 @@ def digest(
 
 @app.command()
 def diff(
-    a: Annotated[Path, typer.Argument(help="The first report file.")],
-    b: Annotated[Path, typer.Argument(help="The second report file.")],
+    a: Annotated[str, typer.Argument(help="The first report file, or a run ID with --from.")],
+    b: Annotated[str, typer.Argument(help="The second report file, or a run ID with --from.")],
+    from_: Annotated[
+        str | None,
+        typer.Option(
+            "--from",
+            help="Read both runs from the report tables in uc://catalog.schema or a folder.",
+        ),
+    ] = None,
     as_json: JsonOption = False,
 ) -> None:
     """Compare two reports: what changed, and whether the data or the tool changed."""
-    found = make_diff(a, b)
+    found = make_diff(a, b, sink=from_)
     if as_json:
         _print_json(found.model_dump(mode="json"))
     else:
@@ -440,7 +470,7 @@ def _parse_overrides(pairs: Sequence[str]) -> dict[str, str]:
 def _print_profile(found: DataProfile) -> None:
     encoding = f", {found.encoding}" if found.encoding else ""
     typer.echo(
-        f"{found.source}: {found.n_rows:,} rows, {found.n_columns:,} columns "
+        f"{found.source or 'data'}: {found.n_rows:,} rows, {found.n_columns:,} columns "
         f"({found.loader}{encoding})"
     )
     rows = [["COLUMN", "TYPE", "MISSING", "DISTINCT", "NOTES"]]

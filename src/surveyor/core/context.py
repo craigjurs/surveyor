@@ -56,7 +56,19 @@ class SurveyContext:
     reference: pd.DataFrame | None = None
     sample_index: npt.NDArray[np.intp] | None = None
     total_rows: int | None = None
+    """Rows in the source. More than ``len(data)`` when a large table was sampled on loading."""
     sample_fraction: float = 1.0
+    """``len(data) / total_rows`` when the source was sampled on loading, else 1."""
+
+    @property
+    def source_sampled(self) -> bool:
+        """Whether ``data`` is a sample of a larger source (SPEC-09 4.6)."""
+        return 0.0 < self.sample_fraction < 1.0
+
+    def population(self, n: int) -> int:
+        """A row count in ``data`` as an estimate for the whole source. ``n`` itself when the
+        source was loaded whole."""
+        return round(n / self.sample_fraction) if self.source_sampled else n
 
     def sample(self, max_rows: int, key: str, stratify: str | None = None) -> pd.DataFrame:
         """All rows if there are at most ``max_rows``, else a simple random sample in row order.

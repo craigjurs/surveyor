@@ -7,9 +7,12 @@ Use these notes when you run inside a Databricks notebook and have no terminal.
 - **Install the package in a cell**, then restart Python so the notebook sees it:
 
   ```python
-  %pip install data-surveyor
+  %pip install data-surveyor "numpy<2" "pandas>=2.0,<2.3"
   dbutils.library.restartPython()
   ```
+
+  Keep the two version limits. Without them the install can bring a NumPy that the runtime's own
+  libraries can't load, and the notebook's Python stops starting.
 
 - **Run a script from the skill as a function.** Add the skill's `scripts` folder to the path, then
   import it:
@@ -25,6 +28,12 @@ Use these notes when you run inside a Databricks notebook and have no terminal.
   set. Write copies, logs and reports there.
 - **Show the report** by ending a cell with the report object, or give the user the path of the
   HTML file in the working folder.
-- **Data.** Read files from a workspace folder or a volume by path. Convert a Spark DataFrame with
-  `.toPandas()` before you pass it to `surveyor.survey`, and write that step in `prep_log.md` as a
-  format conversion. Do not filter or sample rows yourself.
+- **Data.** Name a Unity Catalog table as `"uc://catalog.schema.table"`, or pass a Spark DataFrame
+  as it is: `surveyor.survey("uc://main.sales.orders", task=..., target=...)`. Do not call
+  `.toPandas()`, and do not filter or sample rows yourself. The package samples a table that is too
+  large, the same way every time, and records it. Read files from a workspace folder or a volume by
+  path.
+- **Permissions.** The table is read as the person who runs the notebook. If the error code is
+  `PERMISSION_DENIED`, give them the hint. Do not look for another way to the data.
+- **Report tables.** `report.write_to("uc://catalog.schema")` appends the result to two tables.
+  Do it only when the person asks.

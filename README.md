@@ -66,15 +66,15 @@ counting.
 
 | Command | What it does |
 |---|---|
-| `surveyor scan PATH` | Survey a file; write JSON and HTML reports |
-| `surveyor profile PATH` | Show column types and likely roles; run no checks |
+| `surveyor scan DATA` | Survey a file or a table; write JSON and HTML reports |
+| `surveyor profile DATA` | Show column types and likely roles; run no checks |
 | `surveyor checks list` | List the checks |
 | `surveyor explain CHECK_ID` | Explain one check |
 | `surveyor tasks` | List task types and their fields |
 | `surveyor schema` | Show the report's JSON Schema |
 | `surveyor version` | Show versions |
 | `surveyor digest REPORT` | Summarise a report, most important findings first |
-| `surveyor diff A B` | Compare two reports, for example before and after a fix |
+| `surveyor diff A B` | Compare two reports, for example before and after a fix. With `--from SINK`, compare two stored runs |
 | `surveyor skills install` | Install the agent skills (see below) |
 
 Every command takes `--json` and then prints one JSON document to stdout. `scan` exits with 0 on
@@ -85,6 +85,30 @@ Each command has a Python function that returns the same content: `surveyor.surv
 `profile_data()`, `list_checks()`, `explain()`, `tasks()`, `report_schema()`, `version_info()`,
 `digest()`, `diff()`, and `surveyor.skills.install()`, `list_skills()`, `path()` and
 `instructions()`.
+
+## Tables in Databricks
+
+`DATA` can be a Unity Catalog table, named `uc://catalog.schema.table`. In Python it can also be a
+Spark DataFrame.
+
+```bash
+surveyor scan uc://main.sales.orders --task classification --target churned
+```
+
+```python
+report = surveyor.survey("uc://main.sales.orders", task="classification", target="churned")
+report                                  # in a notebook, this shows the report
+report.write_to("uc://main.surveyor")   # optional: keep the result in two tables
+```
+
+Surveyor only reads the table, and reads it as you. A table with more than 1,000,000 rows is
+sampled the same way every time, and the report says so. In a Databricks notebook nothing more is
+needed. From your own computer, install `data-surveyor[databricks]` and name a SQL warehouse.
+[Surveyor in Databricks](docs/databricks.md) has the steps, and
+[Sampling large tables](docs/concepts/sampling-large-tables.md) explains the method.
+
+This part has been tested with stand-ins for Databricks and on a local Spark session. It has not
+run against a real workspace yet.
 
 ## Use it with an AI assistant
 
@@ -111,6 +135,9 @@ If your assistant doesn't load skills, `surveyor skills instructions` prints the
 one file for its instruction file, for example `AGENTS.md`.
 
 Then ask in your own words: "Is customers.csv good enough to predict churn?"
+
+Each assistant has a short checklist that shows it works: [Claude Code](docs/hosts/claude-code.md)
+(passed), [Codex](docs/hosts/codex.md) and [Genie Code](docs/hosts/genie-code.md) (not run yet).
 
 ## Privacy
 

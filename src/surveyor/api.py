@@ -31,13 +31,14 @@ from surveyor.report.models import (
     DatasetInfo,
     Report,
     ReportRubric,
+    make_run_id,
 )
 from surveyor.scoring import load_rubric
 from surveyor.task_setup import build_task, check_checked_columns, check_columns, check_task
 
 
 def survey(
-    data: pd.DataFrame | str | Path,
+    data: Any,
     task: str | TaskSpec | Mapping[str, Any] = "any",
     target: str | None = None,
     time: str | None = None,
@@ -51,10 +52,14 @@ def survey(
     text: str | Sequence[str] | None = None,
     rubric: str | Path | None = None,
     checked_columns: str | Sequence[str] | None = None,
+    table_version: int | None = None,
 ) -> Report:
     """Survey a dataset and return a report.
 
-    ``data`` is a DataFrame or a path to a file that ``surveyor.io.load`` can read. ``task`` is a
+    ``data`` is a pandas DataFrame, a Spark DataFrame, the path of a file that ``surveyor.io.load``
+    can read, or a table reference such as ``uc://catalog.schema.table``. A table with more rows
+    than ``connectors.max_load_rows`` is sampled, and the report says so. ``table_version`` reads
+    an older version of a table that keeps a history. ``task`` is a
     name such as ``"classification"``, a ``TaskSpec`` or a dict with its fields. ``target``,
     ``time``, ``groups``, ``horizon`` and ``text`` fill in, or replace, fields of the task.
     ``schema`` overrides inferred column types, for example ``{"zip": "categorical"}``. ``rubric``
@@ -76,26 +81,27 @@ def survey(
         reference=reference,
         on_check_start=on_check_start,
         on_check_end=on_check_end,
+        table_version=table_version,
     )
 
 
 def run_survey(
-    data: pd.DataFrame | str | Path,
+    data: Any,
     *,
     task: TaskSpec,
     config: SurveyConfig,
     reference: pd.DataFrame | None = None,
     on_check_start: Callable[[str], None] | None = None,
     on_check_end: Callable[[CheckResult], None] | None = None,
+    table_version: int | None = None,
 ) -> Report:
     """``survey()`` after the task and configuration are settled. The CLI calls this too."""
     registry = get_registry()
     check_against_registry(config, registry)
     rubric = load_rubric(config.rubric, (c.id for c in registry)).for_task(task.type)
 
-    source = None if isinstance(data, pd.DataFrame) else Path(data).name
-    loaded = io.read(data, na_values=config.io.na_values, thousands=config.io.thousands)
-    frame, renamed = named_frame(loaded.frame)
+    loaded, info = io.resolve(data, task=task, config=config, version=table_version)
+    frame, renamed = named_frame(loaded)
     check_columns(task, frame)
     check_checked_columns(config.target.checked_columns, frame)
     schema = infer_schema(frame, config=config)
@@ -108,11 +114,12 @@ def run_survey(
         schema=schema,
         rng_for=make_rng_for(config.seed),
         reference=reference,
-        total_rows=len(frame),
+        total_rows=info.total_rows,
+        sample_fraction=info.sample_fraction,
     )
     outcome = Runner(registry, on_check_start, on_check_end).run(ctx)
     categories, overall = aggregate(outcome.results, rubric, outcome.n_selected)
-    return Report(
+    report = Report(
         schema_version=SCHEMA_VERSION,
         surveyor_version=__version__,
         rubric_version=rubric.rubric_version,
@@ -124,10 +131,16 @@ def run_survey(
             n_rows=len(frame),
             n_columns=frame.shape[1],
             columns=[ColumnInfo(**vars(column)) for column in schema.values()],
-            fingerprint=dataset_fingerprint(loaded.frame),
-            source=source,
-            warnings=loaded.warnings + renamed + task_notes,
+            fingerprint=dataset_fingerprint(loaded),
+            source=info.source_ref,
+            warnings=info.warnings + renamed + task_notes,
             schema_overrides={n: t.value for n, t in config.schema_overrides.items()},
+            source_ref=info.source_ref,
+            table_version=info.table_version,
+            total_rows=info.total_rows,
+            loaded_rows=info.loaded_rows,
+            sample_fraction=info.sample_fraction,
+            sampling_method=info.sampling_method,
         ),
         results=outcome.results,
         category_scores=categories,
@@ -138,6 +151,7 @@ def run_survey(
             checks={r.check_id: rubric.checks.get(r.check_id, 1.0) for r in outcome.results},
         ),
     )
+    return report.model_copy(update={"run_id": make_run_id(report)})
 
 
 def dataset_fingerprint(df: pd.DataFrame) -> str:

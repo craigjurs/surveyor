@@ -104,6 +104,12 @@ checks data quality only.
 Many files need no preparation: a CSV, TSV, Parquet, Excel sheet, JSON or JSON Lines file with one
 row for each example. Use it as it is.
 
+A table in a data catalog needs none either. Pass its name as `uc://CATALOG.SCHEMA.TABLE` in place
+of `DATA`. In the Python form `DATA` can also be a Spark DataFrame. Do not convert, filter or sample
+a table yourself: the package counts the rows, and when there are more than it loads, it takes a
+fixed sample and records that in the report. A sample you take yourself hides the real size from
+the checks. Write `- none: the table was read as it is` in the log.
+
 When the data is in another form, change the form only (rule 2). `references/preparation.md` has a
 recipe for each common case: an Excel workbook with several sheets, nested JSON, a folder of CSV
 files, a database export.
@@ -137,6 +143,18 @@ Python:  report = surveyor.survey(DATA, task="classification", target="TARGET")
 Add `--groups COLUMN` (`groups="COLUMN"`) when rows belong together.
 
 The scan can take a few minutes on a large table, because some checks fit small models.
+
+If the table was sampled, the report says so (`dataset.sample_fraction` is below 1), and the digest
+repeats it. Tell the person in one sentence, with the two row counts from the digest.
+
+To keep the result in tables for later comparison, and only if the person asks for it:
+
+```
+Shell:   surveyor scan DATA --task classification --target TARGET --json --write-to SINK
+Python:  report.write_to("SINK")
+```
+
+`SINK` is `uc://CATALOG.SCHEMA` or a folder.
 
 If the scan fails, the shell form prints `{"error": {"code", "message", "hint", "details"}}` and the
 Python form raises an error with the same `code` and `hint`. Do what the hint says, fix the *form*
@@ -194,6 +212,11 @@ every time.
 Read the digest, not the raw report. Open the report JSON only when you need one detail that the
 digest leaves out, such as the full evidence of a check. Add `--top 0` (`top=None`) to see every
 check that did not pass.
+
+If the digest's "Data" line says the rows are a sample, say so in your first lines: how many rows
+were surveyed out of how many. Counts that the report marks as estimates (`"estimated": true`, or
+"about" in a summary) are scaled up from the sample, so call them estimates.
+`references/concepts/sampling-large-tables.md` explains the method.
 
 If the person has only the HTML file, ask for the JSON file that was written next to it, or run the
 scan again with the `surveyor-survey` skill.
@@ -294,6 +317,10 @@ by hand:
 Shell:   surveyor diff OLD.json NEW.json
 Python:  surveyor.diff("OLD.json", "NEW.json").to_text()
 ```
+
+When your answer names this step, write it in the form you used yourself in this session. If you
+ran Surveyor through Python, as in a notebook, write the Python line and leave the shell line out.
+A command the person can't run is no help to them.
 
 <!-- from surveyor-investigate/SKILL.md -->
 
@@ -413,6 +440,10 @@ The comparison shows the change in the overall score, the verdict, each category
 It also says whether the data changed (`same_data`) and whether the tool or its settings changed
 (`same_tool`). If `same_tool` is false, part of the change can come from the tool, so say that.
 
+When your answer names the rescan or the comparison as a next step, write it in the form you used
+yourself in this session. If you ran Surveyor through Python, as in a notebook, write the Python
+line and leave the shell line out. A command the person can't run is no help to them.
+
 A fix often moves more than one check. Removing rows with missing values, for example, raises
 `quality.missing` and can lower `quality.size`. Report both.
 
@@ -483,6 +514,7 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `reading-a-report.md`: A report gives the verdict first, then the category scores, then the evidence behind every check.
 - `robust-outliers.md`: Measure "far from normal" with the median, because an extreme value can't move it much.
 - `roc-auc.md`: AUC is the chance that a model gives a random row of one class a higher score than a random row of the other.
+- `sampling-large-tables.md`: When a table has more rows than Surveyor loads, it surveys a fixed sample and says so in the report.
 - `schema-inference.md`: Before any check runs, Surveyor works out what kind of thing each column holds, and you can overrule it.
 - `scoring.md`: Surveyor turns each measurement into a score from 0 to 1, averages the scores by category, and averages the categories into one overall score with a grade and a verdict.
 

@@ -1,5 +1,6 @@
 """Surveyor surveys a dataset before someone builds a model on it."""
 
+from surveyor import io, skills
 from surveyor._version import __version__
 from surveyor.api import survey
 from surveyor.config import SurveyConfig
@@ -21,9 +22,11 @@ __all__ = [
     "diff",
     "digest",
     "explain",
+    "io",
     "list_checks",
     "profile_data",
     "report_schema",
+    "skills",
     "survey",
     "tasks",
     "version_info",
