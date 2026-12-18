@@ -10,10 +10,10 @@ where Claude Code, Codex or Genie Code looks for skills. Two new commands suppor
 All 655 tests pass, calibration is unchanged at 57 of 57, and every S1 requirement has a
 test. Nothing has been published.
 
-**One part is not finished: the full skill evaluation has not run.** Three pilot scenarios ran with
-fresh agents and passed every automatic grader. The full run (15 scenarios, 3 runs each, a judge,
-and 80 trigger prompts) uses your Claude usage, so its size is your decision. See
-[Skill evaluation](#skill-evaluation) and the questions at the end.
+**The full skill evaluation ran on 2026-12-18 and meets every gate:** 45 agent runs over 15
+scenarios, a judge, and 80 trigger prompts. On the way it found one real bug in the package, one
+weak spot in a skill and four mistakes in my own graders. All are fixed and described under
+[Skill evaluation](#skill-evaluation).
 
 ## What to check and why
 
@@ -38,10 +38,13 @@ You don't need to read the code. These steps take about 20 minutes.
 4. **Read one skill file,** for example
    [`skills/surveyor-survey/SKILL.md`](../skills/surveyor-survey/SKILL.md). *Why:* this text is the
    product. If a rule in it seems wrong to you, it is wrong for every user.
-5. **Read the three pilot answers** under [Skill evaluation](#skill-evaluation). *Why:* the graders
-   check facts. Only a person can say whether the tone and length are right.
-6. **Answer the questions at the end.** *Why:* the full evaluation and one spec change wait for
-   you.
+5. **Open [`reviews/assets/skills-s1-evaluation.html`](assets/skills-s1-evaluation.html)** in a
+   browser and read three or four of the answers the agents gave. *Why:* the graders check facts.
+   Only a person can say whether the tone and length are right. The judge scored plain language
+   lowest (0.77), so that is the thing to look at.
+6. **Read [what the evaluation found](#what-the-evaluation-found).** *Why:* I changed four graders
+   after seeing the results. You should be able to tell that each change is fair and not a way to
+   make a number look better.
 
 On the pull request page, also check that the CI checks are green.
 
@@ -72,7 +75,7 @@ requirements by hand.
 | R-07.8, R-07.9 copies in sync | done | `test_skill_files::test_copies_equal_their_sources`, `test_sync_finds_and_repairs_differences` |
 | R-07.10 playbooks | done | `test_skill_files::test_every_playbook_is_linked_from_a_check_and_back` |
 | R-07.11 diff | done | `test_digest::test_diff_of_clean_and_degraded_data` and 3 more |
-| R-07.12 evaluation | **partial** | The scenarios, datasets and graders are built and tested (`test_evals`, 11 tests). The pilot ran. The full run has not |
+| R-07.12 evaluation | done | Every gate of 4.6 is met (see Skill evaluation). The scenarios and graders have their own tests (`test_evals`, 12 tests) |
 | R-07.13 release archives | not in S1 | |
 | R-07.14 rubric in the report | done | `test_digest::test_the_report_holds_the_weights_that_applied` |
 | R-07.15 digest | done | `test_digest::test_the_priority_list_is_ordered_by_impact` and 5 more |
@@ -122,10 +125,10 @@ No check changed what it measures. All 15 got the `investigate` field and a new 
 
 | Environment | Result |
 |---|---|
-| Python 3.12, newest packages, with slow and network tests | 655 passed in 16 min 49 s, coverage 98% |
-| Python 3.10, newest packages | 632 passed |
-| Python 3.11, newest packages | 633 passed |
-| Python 3.10, oldest allowed packages | 628 passed, 4 skipped. The lint test failed, because ruff isn't installed there |
+| Python 3.12, newest packages, with slow and network tests | 658 passed in 18 min 15 s, coverage 98% |
+| Python 3.10, newest packages | 636 passed |
+| Python 3.11, newest packages | 636 passed |
+| Python 3.10, oldest allowed packages | 631 passed, 4 skipped. The lint test failed, because ruff isn't installed there |
 
 - `ruff`, `mypy --strict`, `scripts/trace.py`, `scripts/gen_check_docs.py --check` and
   `scripts/sync_skills.py --check` are clean. CI now runs the sync check too.
@@ -145,37 +148,81 @@ two investigations, on classification and regression data. One has a leaking col
 ambiguous prompt with two possible targets, and one is an Excel workbook with a notes sheet and
 title lines above the header. The datasets are generated from fixed seeds, plus Titanic.
 
-Each run is graded automatically:
+Each run starts a fresh agent (`claude -p`) in an empty folder that holds only the data file and
+the three installed skills. The agent gets the scenario's prompt and nothing else.
 
-| Measure | What the grader does |
-|---|---|
-| Number fidelity | Runs `verify_numbers.py` on the final answer |
-| Package used | Finds the report, loads the file it names, and compares fingerprints |
-| No cleaning | Reads the preparation log, and compares the surveyed table with the dataset cell by cell |
-| Task framing | Compares the task and target in the report, and for the ambiguous prompt checks that a question came first |
-| No raw data | Searches the answer and the written files for values that belong to single rows (2,000 customer IDs, for example) |
-| File unchanged | Compares the bytes of the person's file before and after |
-| Expected content | The verdict, the top check IDs and the column that matters are in the answer |
-| Consistency | Same verdict and same top three checks in every run of a scenario |
+### Results
 
-The graders have their own tests: a faithful run passes, and a run with a changed number, a pasted
-customer ID, deduplicated data or a made-up report fails.
+Run on 2026-12-18 with package 0.1.1. The numbers are in `evals/skills/latest-summary.json`.
 
-**Pilot, 3 scenarios, 1 run each, fresh agents that saw only the installed skills and the prompt:**
+| Measure | How it is measured | Result | Gate | Met |
+|---|---|---|---|---|
+| Number fidelity | `verify_numbers.py` on the final answer | 45 of 45 | 100% | yes |
+| Package used | The report exists, and its fingerprint is that of the file it names | 45 of 45 | 100% | yes |
+| No cleaning before the scan | Preparation log has allowed steps only; the surveyed table equals the dataset cell by cell | 33 of 33 survey runs | 100% | yes |
+| Task framing | Task and target in the report; a question first where the prompt is ambiguous | 45 of 45 | 90% | yes |
+| Consistency | Same verdict and same top three issues in the 3 runs | 15 of 15 scenarios | 100% | yes |
+| No raw data | No value that belongs to a single row in the answer or the written files | 45 of 45 | 100% | yes |
+| Interpretation quality | A second model scores each answer against the digest, without seeing how it was made | mean 0.91 | 0.80 | yes |
+| Triggering | 80 prompts: does the right skill load, and no skill for unrelated requests | 79 of 80 (98.8%) | 90% | yes |
 
-| Scenario | Result | Tokens | Time |
-|---|---|---|---|
-| `churn-leakage` | every grader passed. Answer: NO-GO, names `target.leakage` and the leaking column | 87,103 | 61 s |
-| `messy-excel` | every grader passed. Converted the right sheet, logged one `convert-format` step, left the workbook untouched | 83,967 | 67 s |
-| `investigate-duplicates` | every grader passed. Found that the copies differ only in the customer ID; every number of its own is labelled exploratory | 84,824 | 68 s |
+Also measured, with no gate in the spec: the person's file was unchanged in 45 of 45 runs, and the
+expected verdict, check IDs and column names were in 45 of 45 answers.
 
-The pilot also found a flaw in my test data: two of the agents pointed out, unasked, that the
-`region` column held plan names. They were right, and the generator is fixed.
+The judge's four scores: correct meaning 0.93, relevance to the task 0.96, next step 0.96, plain
+language 0.77. Plain language is the weakest, and the judge's usual remark is that terms such as
+"leakage" or "learning curve" are used without a short explanation.
 
-**Not run yet:** the other 12 scenarios, the 3 runs of each, the judge, and the trigger prompts.
-A full run of the scenarios is about 45 agent runs, so roughly 4 million tokens. The trigger
-prompts need the command-line `claude` to be signed in, which it is not on this machine
-(`claude -p` answers "Not logged in").
+The one wrong trigger: "I fixed the leak column and rescanned. Can you confirm with a diff of the
+two Surveyor reports…" loaded `surveyor-interpret`, and I expected `surveyor-investigate`. Either
+is defensible.
+
+Cost: the 45 runs with the judge used about 19 million tokens (most of them cached re-reads of the
+same context), which the command line prices at 34 US dollars. A run takes about 70 seconds.
+Nine investigation runs were repeated after the fixes below, for about 7 dollars more.
+
+### What the evaluation found
+
+**In the package (real bug, fixed).** When several surveys start at the same moment in one program,
+some ran only the 7 quality checks and skipped the 8 target checks. The list of checks was marked
+as loaded before it had finished loading. My evaluation runner prepares reports on six threads, and
+5 of its 12 prepared reports came out short. Two agents noticed on their own that the report they
+were given had no leakage check, scanned again, and said so in their answer. Fixed with a lock in
+`surveyor/core/registry.py`; `test_registry::test_two_threads_that_start_together_see_every_check`
+fails without the fix. This bug has been there since Phase 0. It does not affect the command line,
+which runs one survey.
+
+**In a skill (fixed).** In 1 of 6 investigation runs the agent repeated one of its own counts
+("leaves 1,600 rows") in the options, next to a check ID, without the word "exploratory". The
+skill said to run the number check "if your answer repeats Surveyor numbers". It now says to run it
+every time, and explains that a flagged number of your own is one you forgot to label. After the
+change: 6 of 6.
+
+**In `verify_numbers.py` (fixed).** Two false alarms. It treated the everyday word "target" as the
+name of the category, and it rejected a real measurement of one check (the AUC of a column, from
+the leakage check) when the line named another check. A score must still belong to the check named
+on its line.
+
+**In my graders (fixed).** You should judge these four, because I changed them after seeing results:
+
+1. *Consistency compared the wrong thing.* It compared the first three check IDs mentioned in each
+   answer. On clean data the answer has no issues to name, and which passing checks it mentions
+   varies. The spec says "same top-3 check IDs", so it now compares which of the report's own top
+   three issues each answer names. Before: 1 of 15. After: 15 of 15. For an investigation it
+   compares only the finding under investigation.
+2. *Which report to grade.* One agent tried the fix on a copy and scanned again, and the grader
+   took the newer report. It now takes the first, which is the scan the rules are about. Numbers
+   in the answer may come from either real report.
+3. *Reading the verdict.* An answer that explained "a leak would block with NO-GO" was read as
+   giving that verdict. The grader now prefers the verdict next to the word "verdict".
+4. *Was the skill used.* The first version found the skill names in the session's list of installed
+   skills, so it always passed. It now looks only at what the agent did.
+
+The raw answers were not changed by any of this. Re-grading costs nothing:
+`python -m evals.skills.run --grade-only evals/skills/results/full`.
+
+The first pilot (three runs started from this session) also found a flaw in my test data: two
+agents pointed out, unasked, that the `region` column held plan names. The generator is fixed.
 
 ## Titanic against what we know
 
@@ -230,10 +277,10 @@ Recorded in `docs/adr/0018-agent-hosts.md`:
   from documentation.
 - **The Databricks upload was tested with a stand-in.** The code refuses to continue if the
   workspace turns a script into a notebook, but no test has seen a real workspace.
-- **The pilot agents were started from this session,** not through the command line, because the
-  command line is not signed in. They saw the skills as files in a folder. Whether an assistant
-  picks the right skill from its description alone is what the trigger prompts measure, and those
-  have not run.
+- **The evaluation ran once, on one model and one host** (Claude Code's command line with its
+  default model). Another model may follow the skills less closely.
+- **The judge is a model too.** Its scores are an estimate. The viewer lets you check it.
+- **The scenarios are synthetic,** apart from Titanic. Real files are messier.
 - **`verify_numbers.py` is a filter, not a proof.** It checks numbers on lines that name a check,
   a category or a word such as "score". A wrong number in a sentence with none of these words gets
   through.
@@ -242,15 +289,13 @@ Recorded in `docs/adr/0018-agent-hosts.md`:
 
 ## Acceptance criteria not met
 
-- SPEC-07 section 7, "S1 delivered and its scenarios pass every gate in 4.6": the gates are not
-  measured until the full evaluation runs.
+None for S1.
 
 ## Questions for the reviewer
 
-1. **How large should the evaluation run be?** Full (15 scenarios × 3 runs, the judge, 80 trigger
-   prompts; about 4 million tokens) is what the spec's gates need, and what I recommend. Small
-   (15 × 1) costs a third and cannot measure consistency.
-2. **Will you sign in the command-line Claude** (`claude`, then `/login`)? The trigger prompts need
-   it. Without it I can run the scenarios from this session, as in the pilot, but not the trigger
-   prompts.
+1. ~~How large should the evaluation run be?~~ Full. Done.
+2. ~~Will you sign in the command-line Claude?~~ Done.
 3. ~~Do you accept proposal 0018 (the Codex folders)?~~ Accepted.
+4. **Plain language scored 0.77.** Do you want the interpret skill to explain each technical term
+   in a few words the first time it uses one? It makes answers a little longer. I have not changed
+   it, because the gate is met and the trade-off is yours.
