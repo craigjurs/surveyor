@@ -202,3 +202,19 @@ def test_check_env_without_a_version_line(tmp_path: Path) -> None:
     found = check_env.check_env(skill)
     assert found["ok"] is False and "no version line" in str(found["action"])
     assert IRIS.exists()
+
+
+@pytest.mark.req("R-07.1")
+def test_verify_reads_everyday_words_and_measured_values_right(report: Path) -> None:
+    """A category is not an everyday word, and a measurement may be quoted beside another check."""
+    assert problems(report, "The copies agree on the target, which leaves 1,234 rows.") == []
+    assert len(problems(report, "The target category reaches 0.123.")) == 1
+    assert len(problems(report, "| target | 0.123 | 1.00 |")) == 1
+    found = json.loads(report.read_text())
+    leakage = next(r for r in found["results"] if r["check_id"] == "target.leakage")
+    auc = next(n for n in verify_numbers._walk(leakage["evidence"]) if "." in n and n != "1.00")
+    assert problems(report, f"`target.signal` may be inflated; one column reaches AUC {auc}.") == []
+    assert (
+        len(problems(report, "`target.signal` may be inflated; one column reaches AUC 0.4321."))
+        == 1
+    )

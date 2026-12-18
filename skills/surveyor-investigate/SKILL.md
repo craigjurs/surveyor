@@ -88,14 +88,18 @@ Write a short report:
 - **Options**: the playbook's fix options that fit what you found, each with its trade-off. Say
   which one you would choose and why. Say too when the right move is to change nothing.
 
-If your answer repeats Surveyor numbers, check them:
+Check the answer before you send it, every time:
 
 ```
 Shell:   python scripts/verify_numbers.py REPORT.json surveyor-work/investigations/SLUG/findings.md
 Python:  from verify_numbers import verify; verify("REPORT.json", open("surveyor-work/investigations/SLUG/findings.md").read())
 ```
 
-It skips lines and sections marked "exploratory", which is one more reason to mark them.
+It compares each number on a line that names a check with the report, and it skips lines and
+sections marked "exploratory". So a number of your own that it flags is one you forgot to label.
+This happens most in the options and the closing lines, where a count from your analysis is
+repeated ("leaves 1,600 rows"). Say "exploratory" there too, then run the check again until it
+finds nothing.
 
 ## 4. After a fix: scan again and compare
 

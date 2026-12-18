@@ -43,6 +43,7 @@ except ImportError:  # the package is only reachable as a command
 WORDS = ("score", "grade", "verdict", "confidence")
 VERDICTS = ("NO-GO", "INCOMPLETE", "CAUTION", "GO")
 SMALL = 10  # whole numbers up to this are counts such as "the top 3"
+EVIDENCE = "*evidence"  # key for what every check measured, without scores
 NUMBER = re.compile(r"(?<![\w.,-])-?\d[\d,]*(?:\.\d+)?(?![\w]|\.\d)")
 _HEADING = re.compile(r"^(#+)\s")
 _GRADE = re.compile(r"\bgrade\b[^A-Za-z0-9]{0,12}(?:of |is |an? )?\**`?([A-F])\b(?![a-z'-])")
@@ -87,6 +88,16 @@ def _walk(value: Any) -> set[str]:
     return set()
 
 
+def _names_category(lowered: str, category: str) -> bool:
+    """True when a line is about a category score. "target" alone is an everyday word here."""
+    name = re.escape(category)
+    return bool(
+        re.search(rf"\b{name}\b\W{{0,3}}category|category\W{{0,3}}`?{name}\b", lowered)
+        or re.search(rf"`{name}`", lowered)
+        or re.match(rf"\s*\|\s*{name}\s*\|", lowered)
+    )
+
+
 def allowed_numbers(report: dict[str, Any], digest: dict[str, Any]) -> dict[str, set[str]]:
     """The numbers of each check under its ID, and those of the whole report under ''."""
     overall = report["overall"]
@@ -97,11 +108,12 @@ def allowed_numbers(report: dict[str, Any], digest: dict[str, Any]) -> dict[str,
         whole |= _score_forms(scored["score"]) | _score_forms(scored["confidence"])
         whole |= _score_forms(scored["weight"]) | {format_metric(float(scored["weight"]))}
     impacts = {c["check_id"]: c["impact"] for c in digest.get("priorities", [])}
-    found = {"": whole}
+    found = {"": whole, EVIDENCE: set()}
     for result in report["results"]:
-        own = _score_forms(result["score"]) | _score_forms(result["confidence"])
-        own |= _walk(result["evidence"]) | _walk(result["summary"])
-        own |= _walk(result["recommendations"])
+        measured = _walk(result["evidence"]) | _walk(result["summary"])
+        measured |= _walk(result["recommendations"])
+        found[EVIDENCE] |= measured
+        own = _score_forms(result["score"]) | _score_forms(result["confidence"]) | measured
         if result["check_id"] in impacts:
             own.add(impacts[result["check_id"]])
         found[result["check_id"]] = own
@@ -142,14 +154,16 @@ def verify(report_path: str, draft: str) -> list[dict[str, Any]]:
     for number, line in _lines_to_check(draft):
         lowered = line.lower()
         named = [check for check in scores if check in line]
-        about_category = any(re.search(rf"\b{re.escape(c)}\b", lowered) for c in categories)
+        about_category = any(_names_category(lowered, c) for c in categories)
         if not (named or about_category or any(word in lowered for word in WORDS)):
             continue
         text = line
         for check in named:  # an ID such as text.pii2 must not give a number
             text = text.replace(check, " ")
         if named:
-            pool = set().union(allowed[""], *[allowed[c] for c in named])
+            # A score belongs to its own check. What a check measured, such as the AUC of one
+            # column, may be quoted beside another check.
+            pool = set().union(allowed[""], allowed[EVIDENCE], *[allowed[c] for c in named])
         elif "overall" in lowered:  # the headline numbers, not any number of some check
             pool = allowed[""]
         else:
