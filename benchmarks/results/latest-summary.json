@@ -1,5 +1,5 @@
 {
-  "git_sha": "a848a9e-dirty",
+  "git_sha": "50e03f5-dirty",
   "surveyor_version": "0.1.0",
   "rubric_version": "1.0.0",
   "results": {
@@ -58,10 +58,10 @@
       }
     },
     "breast_cancer": {
-      "overall": 0.8037877107849658,
+      "overall": 0.8184784902189595,
       "verdict": "CAUTION",
       "categories": {
-        "quality": 0.8904106685404286,
+        "quality": 0.9256685391820133,
         "target": 0.7419141695310639,
         "coverage": null,
         "information": null
@@ -71,7 +71,7 @@
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
         "quality.missing": 1.0,
-        "quality.outliers": 0.7797956128360346,
+        "quality.outliers": 0.9913428366855431,
         "quality.size": 0.562668398406537,
         "quality.types": 1.0,
         "target.balance": 1.0,
@@ -382,10 +382,10 @@
       }
     },
     "movies_clean": {
-      "overall": 0.7127003633465758,
+      "overall": 0.8555575062037187,
       "verdict": "CAUTION",
       "categories": {
-        "quality": 0.7127003633465758,
+        "quality": 0.8555575062037187,
         "coverage": null,
         "information": null,
         "target": null
@@ -395,7 +395,7 @@
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
         "quality.missing": 0.9889025434260308,
-        "quality.outliers": 0.0,
+        "quality.outliers": 1.0,
         "quality.size": 1.0,
         "quality.types": 1.0,
         "target.balance": null,
@@ -409,10 +409,10 @@
       }
     },
     "titanic": {
-      "overall": 0.7443253652960595,
+      "overall": 0.7739856459878899,
       "verdict": "CAUTION",
       "categories": {
-        "quality": 0.567725855490387,
+        "quality": 0.6389105291507801,
         "target": 0.8704678723001112,
         "coverage": null,
         "information": null
@@ -422,7 +422,7 @@
         "quality.constant": 1.0,
         "quality.duplicates": 0.96819589079651,
         "quality.missing": 0.3169649678053039,
-        "quality.outliers": 0.4032058441166094,
+        "quality.outliers": 0.9014985597393605,
         "quality.size": 1.0,
         "quality.types": 0.28571428571428575,
         "target.balance": 1.0,
@@ -466,7 +466,7 @@
       "overall": 0.49,
       "verdict": "NO-GO",
       "categories": {
-        "quality": 0.8892239652808778,
+        "quality": 0.9244818359224625,
         "target": 0.7404151759400524,
         "coverage": null,
         "information": null
@@ -476,7 +476,7 @@
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
         "quality.missing": 1.0,
-        "quality.outliers": 0.7797956128360346,
+        "quality.outliers": 0.9913428366855431,
         "quality.size": 0.555548178849232,
         "quality.types": 1.0,
         "target.balance": 1.0,
