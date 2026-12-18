@@ -56,9 +56,11 @@ def test_checks_list() -> None:
     make_check()
     lines = cli.invoke(app, ["checks", "list"]).stdout.splitlines()
     assert lines[0].split() == ["ID", "VERSION", "CATEGORY", "APPLIES", "TO"]
-    assert [line.split() for line in lines[1:9]] == [
-        [check_id, "1.0.0", "quality", "any"] for check_id in sorted([*QUALITY, "quality.fake"])
+    quality = [line.split() for line in lines[1:9]]
+    assert [(row[0], *row[2:]) for row in quality] == [
+        (check_id, "quality", "any") for check_id in sorted([*QUALITY, "quality.fake"])
     ]
+    assert {row[0]: row[1] for row in quality}["quality.outliers"] == "2.0.0"
     assert lines[9].split() == ["target.balance", "1.0.0", "target", "classification"]
 
 
