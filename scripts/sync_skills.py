@@ -8,6 +8,9 @@ Sources and where they go:
 - ``skills/_shared/scripts/``           -> ``skills/<skill>/scripts/``
 - ``skills/_shared/references/hosts/``  -> ``skills/<skill>/references/hosts/``
 - ``docs/concepts/``                    -> ``skills/surveyor-interpret/references/concepts/``
+- ``docs/checks/``                      -> ``skills/surveyor-interpret/references/checks/``
+
+The check pages go along because the concept docs link to them.
 
 It also stamps the package version into each ``SKILL.md``, because a skill ships inside the package
 and must match it (SPEC-09 4.2).
@@ -24,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
 SHARED = SKILLS / "_shared"
 CONCEPTS_FOR = "surveyor-interpret"
+DOCS = ("concepts", "checks")
 STAMP = re.compile(r"^Skill version \S+\. Requires data-surveyor ==\S+\.$", re.MULTILINE)
 
 
@@ -51,17 +55,16 @@ def planned(root: Path = ROOT) -> dict[Path, bytes]:
         if not STAMP.search(text):
             raise SystemExit(f"{skill.name}/SKILL.md has no 'Skill version' line")
         wanted[skill / "SKILL.md"] = STAMP.sub(stamp, text, count=1).encode("utf-8")
-    for source in sorted((root / "docs" / "concepts").glob("*.md")):
-        wanted[skills / CONCEPTS_FOR / "references" / "concepts" / source.name] = (
-            source.read_bytes()
-        )
+    for kind in DOCS:
+        for source in sorted((root / "docs" / kind).glob("*.md")):
+            wanted[skills / CONCEPTS_FOR / "references" / kind / source.name] = source.read_bytes()
     return wanted
 
 
 def generated_folders(root: Path = ROOT) -> list[Path]:
     """Folders that hold only generated files, so anything else in them is stale."""
     skills = root / "skills"
-    found = [skills / CONCEPTS_FOR / "references" / "concepts"]
+    found = [skills / CONCEPTS_FOR / "references" / kind for kind in DOCS]
     for skill in skill_folders(skills):
         found += [skill / "scripts", skill / "references" / "hosts"]
     return found

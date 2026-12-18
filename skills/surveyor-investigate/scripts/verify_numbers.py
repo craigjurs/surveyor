@@ -148,7 +148,12 @@ def verify(report_path: str, draft: str) -> list[dict[str, Any]]:
         text = line
         for check in named:  # an ID such as text.pii2 must not give a number
             text = text.replace(check, " ")
-        pool = set().union(allowed[""], *[allowed[c] for c in named]) if named else everything
+        if named:
+            pool = set().union(allowed[""], *[allowed[c] for c in named])
+        elif "overall" in lowered:  # the headline numbers, not any number of some check
+            pool = allowed[""]
+        else:
+            pool = everything
         for found in numbers_in(text):
             whole = "." not in found
             if whole and abs(int(found)) <= SMALL:

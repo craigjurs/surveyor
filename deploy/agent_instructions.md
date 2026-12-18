@@ -240,6 +240,9 @@ Each concept doc has the same parts: one sentence, an analogy, how Surveyor uses
 read the number, and pitfalls. Use its analogy and mention the pitfall that applies. Give the short
 version first and offer more.
 
+`references/checks/<check ID>.md` is the reference page of one check: what it measures, its
+settings and how the score is computed.
+
 If no concept doc covers the question, say so, then answer from general knowledge and mark the
 answer as such: "This is general background, not from Surveyor's documentation."
 

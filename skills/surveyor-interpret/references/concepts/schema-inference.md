@@ -44,6 +44,8 @@ To see the types without running a check:
 surveyor profile data.csv
 ```
 
+In Python that is `surveyor.profile_data("data.csv")`.
+
 To overrule one, use `--schema-override zip=categorical`, `schema={"zip": "categorical"}` in Python,
 or a `[schema]` table in `surveyor.toml`.
 
