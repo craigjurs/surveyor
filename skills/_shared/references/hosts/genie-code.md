@@ -11,8 +11,8 @@ Use these notes when you run inside a Databricks notebook and have no terminal.
   dbutils.library.restartPython()
   ```
 
-  Keep the two version limits. Without them the install can bring a NumPy that the runtime's own
-  libraries can't load, and the notebook's Python stops starting.
+  Keep the two version limits: without them the notebook's Python can stop starting. The install
+  lasts for the notebook's session. If `import surveyor` fails, run this cell again.
 
 - **Run a script from the skill as a function.** Add the skill's `scripts` folder to the path, then
   import it:

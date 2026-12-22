@@ -28,6 +28,12 @@ again with the limits. Seen and fixed this way on 2026-12-18 on a runtime with P
 pandas 1.5.3 and PyArrow 14. The install changes this notebook's session only. It also replaces
 pydantic 1 with pydantic 2 there.
 
+The install lasts as long as the notebook's session. After the notebook or its compute restarts,
+run the install cell again. Don't add `--no-deps` to it: on a fresh session the runtime's own
+pydantic 1 and pandas 1.5 are back, and Surveyor fails on import ("cannot import name
+'model_validator' from 'pydantic'"). The skills stay in the workspace folder and need no second
+install.
+
 Until the package is on PyPI, install it from the repository:
 
 ```python
