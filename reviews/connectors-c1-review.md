@@ -72,7 +72,7 @@ real, and I never connected to a workspace.
 
 ## Spec versions implemented
 
-SPEC-09@3.2.0, milestone C1: R-09.1 (Databricks part), R-09.2 to R-09.10, R-09.16, R-09.20, and
+SPEC-00@3.1.0 (dependency floors, proposal 0020) and SPEC-09@3.2.0, milestone C1: R-09.1 (Databricks part), R-09.2 to R-09.10, R-09.16, R-09.20, and
 R-09.25 to R-09.27. Package version 0.1.2, report schema 1.4.
 
 ## Requirements
@@ -168,7 +168,8 @@ numbers in this example are from the Adult data with a row limit of 5,000.
 | Python 3.12, newest packages, with slow and network tests | 718 passed, 1 skipped (the Spark file), in 22 min, coverage 98% |
 | Python 3.10, newest packages | 694 passed, 1 skipped |
 | Python 3.11, newest packages | 696 passed, 1 skipped |
-| Python 3.10, oldest allowed packages | 691 passed, 5 skipped. The lint test failed, because ruff isn't installed there, as in earlier phases |
+| Python 3.10, oldest allowed packages (before proposal 0020) | 691 passed, 5 skipped. The lint test failed, because ruff isn't installed there, as in earlier phases |
+| Python 3.11 with the versions of your Databricks runtime (pandas 1.5.3, NumPy 1.23.5, scikit-learn 1.3.0, PyArrow 14.0.1) | 700 passed, 1 skipped. CI has a new job "oldest" for this |
 | CI job "spark": real Spark on Ubuntu, Java 25 | 5 passed on the first run |
 
 The first run on Python 3.10 and 3.11 had two failures: two older tests pinned the old version
@@ -306,6 +307,13 @@ Three things need an explanation.
    showed the same variation. In the S1 evaluation this scenario was consistent. I did not change
    the measure. See question 4.
 
+4. **The guard (added 2026-12-22, at your word).** `verify_numbers.py`, which the skills already
+   run on a draft answer, now also reports a line that tells the reader to run a `surveyor`
+   command where that command isn't installed. A rerun of the same two scenarios (6 runs, $4.42):
+   6 of 6 answers name the Python form, where 3 of 6 named the shell command before. Consistency
+   was 2 of 2 this time. One run started `python3 -m surveyor --help` to see what exists, which
+   the "Python only" measure counts, rightly: 5 of 6. It did its work in Python.
+
 One run of `investigate-duplicates` didn't name the identifier column `cust_id` (expected content,
 no gate).
 
@@ -341,6 +349,11 @@ Recorded in [ADR 0019](../docs/adr/0019-unity-catalog-and-report-tables.md):
 - **0019, Accepted on 2026-12-18** and written into SPEC-09 3.2.0: when a table was sampled and
   the learning curve check doesn't pass, its summary says that it was measured on the sample, and
   its first advice is "raise the row limit". The score doesn't change. Built on this branch.
+- **0020, Accepted on 2026-12-22** and written into SPEC-00 3.1.0: the package allows pandas from
+  1.5 and NumPy from 1.23, the versions of your Databricks runtime, and CI tests on them. One code
+  change was needed, in how date columns are recognised. Calibration on those versions: the same
+  verdict for all 15 datasets that run offline, 13 scores identical, and two that differ by less
+  than 0.001.
 - **0009, still Proposed** from Phase 1 (outliers and whole numbers). Not touched here.
 
 ## Known limitations and risks
@@ -370,21 +383,15 @@ Recorded in [ADR 0019](../docs/adr/0019-unity-catalog-and-report-tables.md):
 ## Acceptance criteria not met
 
 - **SPEC-09 7.2, consistency gate of the Python-only evaluation:** 14 of 15 scenarios, and the
-  gate is 15 of 15. Every other gate is met.
-- **Host checklists for Codex and Genie Code** are unverified, as the build instructions expect.
+  gate is 15 of 15. **You accepted this miss for C1 on 2026-12-22.** The measure is unchanged.
+- **Host checklists:** Genie Code is run in part (see "Host checklists"). Codex is not run.
 
 ## Questions for the reviewer
 
 1. ~~How large should the Python-only skill evaluation be?~~ Full. Done.
 2. ~~Do you accept proposal 0019?~~ Accepted and built.
-3. **Do you want a fixed guard against advice that can't be run?** Since Genie Code will be the
-   main host, this matters. The skills already check a draft answer with `verify_numbers.py`. I
-   can make that script also flag a `surveyor ...` shell command in the answer when the command
-   doesn't exist where the agent runs, so the agent has to rewrite it in Python. It needs one more
-   small evaluation, about $4. I recommend yes.
-4. **Is the consistency miss acceptable?** It comes from a question about one check, where an
-   answer may or may not mention the third issue of the report.
-   - **Accept it for C1 (my recommendation):** the verdict and the numbers agree in every run.
-   - **Change the measure** so that a question about one check is compared on that check only,
-     as investigations already are. This needs your approval, because it changes how a gate is
-     measured.
+3. ~~A fixed guard against advice that can't be run?~~ Yes. Built and checked.
+4. ~~Is the consistency miss acceptable?~~ Accepted for C1.
+5. ~~Test on pandas 1.5 and lower the requirement?~~ Yes. Done (proposal 0020).
+
+Nothing is open but the review itself.
