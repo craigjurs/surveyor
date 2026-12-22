@@ -4,6 +4,11 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposal 0020 accepted.
+
+- SPEC-00 3.1.0: the package allows `numpy>=1.23` and `pandas>=1.5`, and CI tests on those
+  versions (proposal 0020).
+
 Proposal 0019 accepted.
 
 - SPEC-09 3.2.0: the learning curve of a sampled table says that it is of the sample, and advises

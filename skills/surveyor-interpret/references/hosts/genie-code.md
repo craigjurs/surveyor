@@ -7,12 +7,12 @@ Use these notes when you run inside a Databricks notebook and have no terminal.
 - **Install the package in a cell**, then restart Python so the notebook sees it:
 
   ```python
-  %pip install data-surveyor "numpy<2" "pandas>=2.0,<2.3"
+  %pip install data-surveyor
   dbutils.library.restartPython()
   ```
 
-  Keep the two version limits: without them the notebook's Python can stop starting. The install
-  lasts for the notebook's session. If `import surveyor` fails, run this cell again.
+  Install it whole, never with `--no-deps`. The install lasts for the notebook's session. If
+  `import surveyor` fails, run this cell again.
 
 - **Run a script from the skill as a function.** Add the skill's `scripts` folder to the path, then
   import it:

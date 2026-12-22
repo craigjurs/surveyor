@@ -19,14 +19,14 @@ you can read. For step 10 you also need a schema where you may create tables. Th
 - [ ] **1. Install the package and the skills.** In a notebook cell:
 
   ```python
-  %pip install "data-surveyor @ git+https://github.com/craigjurs/surveyor.git" "numpy<2" "pandas>=2.0,<2.3"
+  %pip install "data-surveyor @ git+https://github.com/craigjurs/surveyor.git"
   dbutils.library.restartPython()
   ```
 
   Until pull request 7 is merged, the new code is only on its branch. Use this line in its place:
 
   ```python
-  %pip install "data-surveyor @ git+https://github.com/craigjurs/surveyor.git@connectors-c1" "numpy<2" "pandas>=2.0,<2.3"
+  %pip install "data-surveyor @ git+https://github.com/craigjurs/surveyor.git@connectors-c1"
   ```
 
   Then in the next cell:

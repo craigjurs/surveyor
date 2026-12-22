@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-00
 title: Foundation - package, check contract, runner, report, test kit
-version: 3.0.0
+version: 3.1.0
 status: Approved
 depends_on: []
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # SPEC-00 Foundation
@@ -38,7 +38,7 @@ kit skeleton, calibration harness skeleton, traceability script.
   command is `surveyor`. Before the first release, check that `data-surveyor` is still free; if
   not, raise a proposal (fallback: `surveyor-ds`).
 - **R-00.3** Python 3.10, 3.11 and 3.12 are supported. Build backend: `hatchling`.
-- **R-00.4** Core runtime dependencies are limited to: `numpy>=1.24`, `pandas>=2.0`,
+- **R-00.4** Core runtime dependencies are limited to: `numpy>=1.23`, `pandas>=1.5`,
   `scipy>=1.11`, `scikit-learn>=1.3`, `pydantic>=2.5`, `typer>=0.20`, `jinja2>=3.1`,
   `tomli>=2.0; python_version<"3.11"`. Anything else is an optional extra (section 5.3).
 - **R-00.5** The package ships a `py.typed` marker and passes `mypy --strict` on `src/`.
@@ -486,6 +486,9 @@ ladder position and score ≤ −`min_spearman`.
 - mypy: `strict = true` for `src/`; tests are not type checked strictly.
 - pytest: `--strict-markers`, register markers `req(id)`, `slow`, `network`. CI runs
   `-m "not network"`. `slow` tests run in CI on Ubuntu with Python 3.12 only.
+- CI has one job on the oldest versions that R-00.4 allows: Python 3.11 with `pandas==1.5.3`,
+  `numpy==1.23.5`, `scipy==1.11.1`, `scikit-learn==1.3.0` and `pyarrow==14.0.1`. It runs the tests
+  that are neither slow nor need the network (proposal 0020).
 - coverage: `pytest-cov`, fail under 85% for `src/surveyor` (excluding `cli/` and `app/`).
 - pre-commit: ruff, ruff-format, end-of-file-fixer, trailing-whitespace.
 - Dev extra: `pytest>=8, pytest-cov, hypothesis>=6, ruff, mypy, pandas-stubs, pre-commit`.
@@ -628,3 +631,5 @@ non-error report. No score expectations yet.
   0004); `ramp` direction, rule 9, `--fail-under` with INCOMPLETE, weight of `other` (proposal
   0005); `typer>=0.20` (proposal 0006).
 - 3.0.0 (2026-12-17): one check below 0.30 keeps the verdict from being GO (proposal 0012).
+- 3.1.0 (2026-12-22): `numpy>=1.23` and `pandas>=1.5`, the versions of a Databricks runtime with
+  Python 3.11, with a CI job on them (proposal 0020).

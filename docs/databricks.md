@@ -16,28 +16,30 @@ It asks for no token and stores none.
 ### 1. Install the package
 
 ```python
-%pip install data-surveyor "numpy<2" "pandas>=2.0,<2.3"
+%pip install data-surveyor
 dbutils.library.restartPython()
 ```
 
-Keep the two version limits. Surveyor needs pandas 2, and many runtimes ship pandas 1.5. Without
-the limits, pip brings the newest pandas and with it NumPy 2, which the runtime's own PyArrow
-can't load: the notebook's Python then fails to start ("A module that was compiled using NumPy
-1.x cannot be run in NumPy 2"). If that happens, detach and re-attach the notebook and install
-again with the limits. Seen and fixed this way on 2026-12-18 on a runtime with Python 3.11,
-pandas 1.5.3 and PyArrow 14. The install changes this notebook's session only. It also replaces
-pydantic 1 with pydantic 2 there.
+Surveyor accepts the pandas and NumPy that a Databricks runtime ships (from pandas 1.5 and NumPy
+1.23), so this install leaves them alone. It adds what the runtime lacks, and it replaces
+pydantic 1 with pydantic 2 for this notebook's session only.
+
+If the notebook's Python stops starting after an install, with "A module that was compiled using
+NumPy 1.x cannot be run in NumPy 2", pip brought a NumPy that the runtime's own libraries can't
+load. Detach and re-attach the notebook, then install with limits:
+`%pip install data-surveyor "numpy<2" "pandas<2.3"`. This happened on 2026-12-18 with a version of
+Surveyor that still asked for pandas 2.
 
 The install lasts as long as the notebook's session. After the notebook or its compute restarts,
 run the install cell again. Don't add `--no-deps` to it: on a fresh session the runtime's own
-pydantic 1 and pandas 1.5 are back, and Surveyor fails on import ("cannot import name
+pydantic 1 is back, and Surveyor fails on import ("cannot import name
 'model_validator' from 'pydantic'"). The skills stay in the workspace folder and need no second
 install.
 
 Until the package is on PyPI, install it from the repository:
 
 ```python
-%pip install "data-surveyor @ git+https://github.com/craigjurs/surveyor.git" "numpy<2" "pandas>=2.0,<2.3"
+%pip install "data-surveyor @ git+https://github.com/craigjurs/surveyor.git"
 dbutils.library.restartPython()
 ```
 

@@ -221,6 +221,20 @@ def _text_type(values: Column, n_unique: int, config: SurveyConfig, notes: list[
     return ColumnType.CATEGORICAL
 
 
+_PANDAS_2 = int(pd.__version__.split(".")[0]) >= 2
+
+
+def parse_dates(values: Column) -> Column:
+    """Dates read one value at a time, so a column may mix formats. Bad values become ``NaT``.
+
+    pandas 2 needs ``format="mixed"`` for this. pandas 1.5 does it without the option and doesn't
+    know the word.
+    """
+    if _PANDAS_2:
+        return pd.to_datetime(values, errors="coerce", format="mixed", utc=True)
+    return pd.to_datetime(values, errors="coerce", utc=True)
+
+
 def _looks_like_dates(text: Column, is_number: Column, rng: np.random.Generator) -> bool:
     some = draw(text, _DATE_SAMPLE, rng)
     if is_number[some.index].mean() >= 0.5:
@@ -228,7 +242,7 @@ def _looks_like_dates(text: Column, is_number: Column, rng: np.random.Generator)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
-            parsed = pd.to_datetime(some, errors="coerce", format="mixed", utc=True)
+            parsed = parse_dates(some)
         except (ValueError, TypeError, OverflowError, AttributeError):
             # pandas 2.0 raises AttributeError for a weekday and a time, such as "Thu 20:00".
             return False

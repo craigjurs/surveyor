@@ -69,7 +69,8 @@ Every playbook has the same six parts:
 1. **When to use**: the results that lead here.
 2. **Questions to answer**: what the investigation should find out.
 3. **Steps**: analysis steps with short code sketches. Adapt the column names. Save the code you
-   run in the investigation folder so the person can rerun it.
+   run in the investigation folder so the person can rerun it. Save the code itself, also when
+   you ran it in a notebook cell. A file that only points at a cell or a chat is not saved code.
 4. **What to report**: the tables or charts to produce.
 5. **Fix options**: each with its trade-offs and when it is the wrong choice.
 6. **Stop when**: the limits. Respect them. An investigation that sprawls costs more than it finds.

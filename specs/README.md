@@ -50,7 +50,7 @@ result means, it belongs in a skill.
 
 | ID | File | Title | Version | Status |
 |----|------|-------|---------|--------|
-| SPEC-00 | `00-foundation.md` | Foundation: package, check contract, runner, report, test kit, agent interface | 3.0.0 | Approved |
+| SPEC-00 | `00-foundation.md` | Foundation: package, check contract, runner, report, test kit, agent interface | 3.1.0 | Approved |
 | SPEC-01 | `01-profile-and-quality.md` | Loading, schema inference, `profile` command, basic quality checks | 2.0.0 | Approved |
 | SPEC-02 | `02-tasks-and-scoring.md` | Task declaration, scoring rubric, supervised checks (v0.1 release) | 1.1.0 | Approved |
 | SPEC-03 | `03-coverage.md` | Coverage: Sobol probes, discrepancy, holes, density, categorical cells | 1.0.0 | Approved |
@@ -77,7 +77,8 @@ Accepted proposals: `proposals/0001-hybrid-package-and-skills.md`,
 `proposals/0014-leakage-by-rank.md`, `proposals/0015-many-classes.md`,
 `proposals/0016-long-tails-by-their-tails.md`, `proposals/0017-checked-columns.md`,
 `proposals/0018-codex-skill-folders.md`,
-`proposals/0019-learning-curve-on-a-sample.md`.
+`proposals/0019-learning-curve-on-a-sample.md`,
+`proposals/0020-databricks-runtime-versions.md`.
 
 ## Spec format
 

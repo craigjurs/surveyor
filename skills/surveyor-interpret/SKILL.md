@@ -124,7 +124,8 @@ Python:  from verify_numbers import verify; verify("REPORT.json", open("surveyor
 ```
 
 It compares every number near a check ID, a category name or the words score, grade, verdict and
-confidence with the report. For each mismatch it prints the line and the correct value. Fix the
+confidence with the report. Where the `surveyor` command is not installed, it also reports each
+line that tells the person to run that command: rewrite such a line in the Python form. For each mismatch it prints the line and the correct value. Fix the
 draft and run it again until it reports none (the Python form returns an empty list). Then send
 the text of the draft as your answer.
 

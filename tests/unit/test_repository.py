@@ -48,8 +48,8 @@ def test_python_versions_and_backend() -> None:
 @pytest.mark.req("R-00.4")
 def test_core_dependencies() -> None:
     assert {d.replace("'", '"') for d in PROJECT["dependencies"]} == {
-        "numpy>=1.24",
-        "pandas>=2.0",
+        "numpy>=1.23",
+        "pandas>=1.5",
         "scipy>=1.11",
         "scikit-learn>=1.3",
         "pydantic>=2.5",

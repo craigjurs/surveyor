@@ -12,6 +12,11 @@ local Spark session, not against a real workspace.
 
 ### Added
 
+- The package now allows pandas from 1.5 and NumPy from 1.23, the versions of a Databricks runtime
+  with Python 3.11, and CI tests on them (proposal 0020). Installing Surveyor in such a notebook
+  no longer replaces pandas and NumPy.
+- `check_env.py` names requirements that are missing or too old. `verify_numbers.py` reports a
+  line that tells the reader to run a `surveyor` command where that command is not installed.
 - `target.learning_curve` 2.1.0: on a sampled table where the check doesn't pass, the summary says
   that it was measured on the sample, and the first advice is to raise `connectors.max_load_rows`
   (proposal 0019). Scores are unchanged.

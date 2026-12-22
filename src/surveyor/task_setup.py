@@ -16,7 +16,7 @@ from surveyor.config import SurveyConfig, unknown_key_error
 from surveyor.core.errors import ErrorCode, InputError
 from surveyor.core.schema import ColumnSchema, ColumnType
 from surveyor.core.task import SUPPORTED_TASKS, TASKS, TaskSpec, TaskType
-from surveyor.profile import NUMERIC, hashable, is_text, numeric_values
+from surveyor.profile import NUMERIC, hashable, is_text, numeric_values, parse_dates
 
 if TYPE_CHECKING:
     Column = pd.Series[Any]
@@ -192,7 +192,7 @@ def _is_time(column: Column, info: ColumnSchema) -> bool:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
-            parsed = pd.to_datetime(present.astype(str), errors="coerce", format="mixed", utc=True)
+            parsed = parse_dates(present.astype(str))
         except (ValueError, TypeError, OverflowError, AttributeError):
             return False
     return bool(parsed.notna().mean() >= _PARSED)
