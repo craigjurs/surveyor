@@ -247,7 +247,8 @@ estimates for the whole table)".
 2. `surveyor.skills` was missing after `import surveyor`. Fixed, with a test in a fresh
    interpreter.
 3. Genie Code did not choose the survey skill for a plain question about a table. The skill's
-   description said "dataset", "file" and "spreadsheet", never "table". It is rewritten.
+   description said "dataset", "file" and "spreadsheet", never "table". It is rewritten, and on
+   2026-12-22 Genie Code chose the skill for the same plain question in a new chat.
 4. An install without requirements imported fine and surveyed on pandas 1.5.3, which Surveyor was
    never tested on. `check_env.py` now names requirements that are missing or too old and stops.
 
