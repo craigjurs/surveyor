@@ -2,7 +2,8 @@
 
     python scripts/check_env.py [--skill SKILL.md]
 
-Prints one JSON document: {"ok": bool, "version": ..., "expected": ..., "how": ..., "action": ...}.
+Prints one JSON document: {"ok": bool, "version": ..., "expected": ..., "how": ..., "action": ...,
+"unmet": [...]}. "unmet" lists the packages Surveyor needs that are missing or too old here.
 "how" says which form of the commands works here: "python" (import surveyor) or "shell" (the
 surveyor command). Exit code 0 when ok, 1 when not.
 
@@ -48,6 +49,44 @@ def installed_version() -> tuple[str | None, str | None]:
     return None, None
 
 
+_NEEDS = re.compile(r"^\s*([A-Za-z0-9_.\-]+)\s*(?:\[[^\]]*\])?\s*>=\s*([0-9][0-9A-Za-z.]*)")
+
+
+def _numbers(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", version)[:3])
+
+
+def unmet_requirements() -> list[str]:
+    """The packages that Surveyor needs and that are missing or too old in this Python.
+
+    An install that skipped the requirements can still import, and then measure on versions that
+    Surveyor was never tested on. Requirements of the optional extras are not looked at.
+    """
+    try:
+        from importlib import metadata
+
+        wanted = metadata.requires("data-surveyor") or []
+    except Exception:
+        return []
+    found = []
+    for line in wanted:
+        requirement, _, marker = line.partition(";")
+        if "extra" in marker or ("python_version" in marker and sys.version_info >= (3, 11)):
+            continue
+        match = _NEEDS.match(requirement)
+        if not match:
+            continue
+        name, least = match.groups()
+        try:
+            have = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            found.append(f"{name} is missing (needs >={least})")
+            continue
+        if _numbers(have) < _numbers(least):
+            found.append(f"{name} {have} (needs >={least})")
+    return found
+
+
 def check_env(skill: Path = SKILL) -> dict[str, object]:
     expected = expected_version(skill)
     version, how = installed_version()
@@ -63,12 +102,20 @@ def check_env(skill: Path = SKILL) -> dict[str, object]:
         )
     else:
         action = ""
+    unmet = unmet_requirements() if how == "python" else []
+    if unmet and not action:
+        action = (
+            "Surveyor is installed without all it needs: " + "; ".join(unmet) + ". Install it "
+            "again with its requirements (no --no-deps). In a notebook, follow the install step "
+            "of references/hosts/ for your host, then restart Python."
+        )
     return {
         "ok": not action,
         "version": version,
         "expected": expected,
         "how": how,
         "action": action,
+        "unmet": unmet,
     }
 
 

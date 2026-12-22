@@ -158,9 +158,35 @@ def test_check_env_here() -> None:
         "expected": surveyor.__version__,
         "how": "python",
         "action": "",
+        "unmet": [],
     }
     done = run("check_env.py")
     assert done.returncode == 0 and json.loads(done.stdout) == found
+
+
+@pytest.mark.req("R-07.7")
+def test_check_env_names_requirements_that_are_too_old(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Found in a workspace: an install without requirements ran on pandas 1.5 and said nothing."""
+    from importlib import metadata
+
+    real = metadata.version
+
+    def version(name: str) -> str:
+        if name == "pandas":
+            return "1.5.3"
+        if name == "jinja2":
+            raise metadata.PackageNotFoundError(name)
+        return real(name)
+
+    monkeypatch.setattr(metadata, "version", version)
+    found = check_env.check_env()
+    assert found["ok"] is False
+    assert isinstance(found["unmet"], list)
+    assert sorted(found["unmet"]) == [
+        "jinja2 is missing (needs >=3.1)",
+        "pandas 1.5.3 (needs >=2.0)",
+    ]
+    assert "no --no-deps" in str(found["action"])
 
 
 @pytest.mark.req("R-07.7")

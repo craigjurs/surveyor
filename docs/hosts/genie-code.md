@@ -1,9 +1,10 @@
 # Host checklist: Genie Code (Databricks)
 
-**Status: not run yet.** No Databricks workspace was available during the build. Everything below
-was tested with stand-ins for Databricks, and the Spark path also on a local Spark session. This
-checklist is for the owner to run in a real workspace. Tick each step and fill in the table at the
-bottom.
+**Status: run in part by the owner on 2026-12-18 and 2026-12-22.** Passed in a real workspace:
+install, a table read through Spark, the same sample twice, the report tables, and Genie Code with
+the skill (numbers equal to the report, Python forms only). Not tried yet: step 8 (a table without
+access), steps 5 and 6 (the follow-up questions), and the two laptop paths. The table at the
+bottom lists what the run found.
 
 Steps 1 to 6 are the same on every host (SPEC-09 7.3). Steps 7 to 10 are for Databricks only.
 
@@ -119,4 +120,6 @@ These paths were tested with stand-ins only:
 
 | Date | Run by | Runtime version | Surveyor version | Steps passed | Notes |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-18 | owner | Python 3.11, pandas 1.5.3, PyArrow 14 | 0.1.2 (branch `connectors-c1`) | 1, 7, 9, 10 | Found and fixed: the install broke the notebook's Python without limits on NumPy and pandas; `surveyor.skills` was missing after `import surveyor`. Step 9 gave `('hash_rows', 0.4529, True)` on `samples.nyctaxi.trips` |
+| 2026-12-18 | owner | same | 0.1.2 | 3, 4 with the skill named | Genie Code skipped the skill on the plain question (step 2 failed). The description of the survey skill was rewritten |
+| 2026-12-22 | owner | same | 0.1.2 | 3, 4 | Numbers in the answer equal the report. The package had been installed without its requirements, and the survey ran on pandas 1.5.3. `check_env.py` now refuses that |

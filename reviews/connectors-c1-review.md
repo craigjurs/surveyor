@@ -237,7 +237,23 @@ estimates for the whole table)".
 |---|---|---|
 | Claude Code | **Passed, 6 of 6**, on 2026-12-18 with Claude Code 2.1.352 and Surveyor 0.1.2 | Run by me, with a headless agent in an empty folder. Details in [`docs/hosts/claude-code.md`](../docs/hosts/claude-code.md) |
 | Codex | **Not run** | You, if you have Codex |
-| Genie Code | **Not run** | You, in a Databricks workspace. Ten steps |
+| Genie Code | **Run in part by you** on 2026-12-18 and 2026-12-22. Table read, sampling, report tables and Genie with the skill pass | Open: step 8, the follow-up questions, the laptop paths. See below |
+
+**What the first run in a real workspace found.** Four faults, all mine, all fixed on this branch:
+
+1. The install line let pip bring NumPy 2 into a runtime built for NumPy 1, and the notebook's
+   Python stopped starting. The guide, the checklist and the skill's host note now limit NumPy and
+   pandas.
+2. `surveyor.skills` was missing after `import surveyor`. Fixed, with a test in a fresh
+   interpreter.
+3. Genie Code did not choose the survey skill for a plain question about a table. The skill's
+   description said "dataset", "file" and "spreadsheet", never "table". It is rewritten.
+4. An install without requirements imported fine and surveyed on pandas 1.5.3, which Surveyor was
+   never tested on. `check_env.py` now names requirements that are missing or too old and stops.
+
+What passed there: reading `samples.nyctaxi.trips` through Spark (table version 673), the same
+45.3% sample twice with the same fingerprint, the two report tables in a schema, and Genie Code's
+answer with numbers equal to the report and no shell command in it.
 
 My first run of the Claude Code checklist was invalid, and it taught something. I had raised the
 package version to 0.1.2 before the skills were stamped again, so the skill's version check
