@@ -706,6 +706,10 @@ def test_columns_that_are_not_measurements_are_left_out() -> None:
     df = mixed_frame()
     settings: dict[str, Any] = {}
     result = run("coverage.holes", df, config={"coverage": settings})
+    assert result.summary.endswith(
+        "Left out of the gap search: grade (few distinct values: counted like a category); "
+        "mostly_empty (mostly missing); mostly_zero (one value fills most rows)."
+    )
     assert result.evidence["left_out_columns"] == {
         "grade": "few distinct values: counted like a category",
         "mostly_empty": "mostly missing",

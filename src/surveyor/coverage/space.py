@@ -193,6 +193,20 @@ class CoverageSpace:
         return note
 
 
+def left_out_sentence(left_out: dict[str, str]) -> str:
+    """One sentence that names the columns kept out of the gap search, grouped by reason."""
+    if not left_out:
+        return ""
+    reasons: dict[str, list[str]] = {}
+    for name, reason in left_out.items():
+        reasons.setdefault(reason, []).append(name)
+    parts = []
+    for reason, names in reasons.items():
+        more = f" and {len(names) - 5} more" if len(names) > 5 else ""
+        parts.append(f"{', '.join(names[:5])}{more} ({reason})")
+    return f" Left out of the gap search: {'; '.join(parts)}."
+
+
 def numeric_column(ctx: SurveyContext, name: str) -> pd.Series[Any]:
     """One column as float64. The same cached values as ``surveyor.checks._common`` gives, which
     this module can't import without a circle."""

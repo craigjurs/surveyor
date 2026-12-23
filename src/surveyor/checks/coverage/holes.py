@@ -9,7 +9,7 @@ from surveyor.core.registry import register_check
 from surveyor.core.scoring import ramp
 from surveyor.core.task import TaskType
 from surveyor.coverage import geometry, regions
-from surveyor.coverage.space import CoverageSpace, build_space
+from surveyor.coverage.space import CoverageSpace, build_space, left_out_sentence
 
 COVERAGE_TASKS = frozenset(
     {
@@ -95,6 +95,7 @@ class Holes(Check):
             advice = []
         if not found.probes.enough:
             summary += " Few test points fell inside the data, so this result is uncertain."
+        summary += left_out_sentence(space.left_out)
         evidence = {
             "hole_fraction": fraction,
             "n_inside_probes": found.n_inside,

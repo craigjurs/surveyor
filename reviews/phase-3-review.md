@@ -128,6 +128,12 @@ All anchors are the ones in SPEC-03. I changed none.
 | 7 | An outline at 1% and 99% is stretched by a few far rows | California | Outline at 5% and 95% (`envelope_quantile = 0.05`) | 0024 |
 
 An eighth cause is not fixed: codes stored as numbers (see point 2 of "What to check and why").
+The owner's view (2026-12-23): the schema should say that a postcode is a category, and Surveyor
+can't do much more. So this stays as it is, with `schema=` as the way to say so.
+
+A column that is left out of the space is still read by every other check. The sentence of
+`coverage.holes` names such columns and the reason, for example "Left out of the gap search:
+capital-gain, capital-loss (one value fills most rows)".
 
 While I wrote the Titanic walkthrough I found that fix 1 has a cost, and repaired it. With
 `pclass` counted like a category, `coverage.reference` no longer saw that a reference set held a
