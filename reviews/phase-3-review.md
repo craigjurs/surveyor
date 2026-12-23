@@ -17,7 +17,8 @@ without your answer so that the work could go on. It changes behaviour that the 
 it needs your approval: proposals 0021 to 0024 are still marked Proposed. If you prefer the spec
 as written (option B), it is a change of seven default values, and the tests already cover both.
 
-**State of the tests.** FILL-TESTS. Calibration passes 70 of 70 with the fixes, and 69 of 70 as
+**State of the tests.** All 790 tests pass on this Mac, slow tests included (1 skipped: the Spark
+file, which needs Java and runs in CI). Line coverage is 98%. Calibration passes 70 of 70 with the fixes, and 69 of 70 as
 specified.
 
 **What has not been done.**
@@ -137,7 +138,12 @@ the method as written never looked at. It is part of proposal 0021 and has its o
 
 ## Test results
 
-FILL-TESTS-DETAIL
+`pytest -m "not network" --cov=surveyor`, slow tests included: **790 passed, 1 skipped**, in 25
+minutes. The skipped file holds the real-Spark tests, which need Java and run in the CI job
+"spark". Line coverage 98% overall, and 97% to 100% for each new file.
+
+`tests/unit/test_coverage.py` has 61 tests, and one slow test for speed: 200,000 rows by 30
+columns take about 8 s (limit 60 s).
 
 ruff and mypy (strict) are clean on 79 source files.
 
