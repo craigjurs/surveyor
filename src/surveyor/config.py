@@ -94,6 +94,37 @@ class ConnectorsConfig(_Section):
     """The most rows that are loaded from a table. A larger table is sampled (SPEC-09 4.6)."""
 
 
+class CoverageConfig(_Section):
+    """Settings that all coverage checks share (SPEC-03 section 5)."""
+
+    max_rows: int = Field(default=20_000, ge=10)
+    """Rows that the coverage space is built on."""
+    max_dims: int = Field(default=8, ge=2, le=21)
+    """Above this many numeric columns the space is reduced with PCA."""
+    hole_factor: float = Field(default=1.5, gt=0.0)
+    """How many times the usual distance between neighbours counts as far from all data."""
+    envelope_directions: int = Field(default=256, ge=8)
+    envelope_quantile: float = Field(default=0.01, ge=0.0, lt=0.5)
+    max_pairs: int = Field(default=30, ge=1)
+    min_cell: int = Field(default=30, ge=1)
+    """Rows that a category, or a combination of two, needs to count as covered."""
+    min_group_rows: int = Field(default=200, ge=20)
+    max_groups: int = Field(default=50, ge=1)
+    counted_levels: int = Field(default=0, ge=0)
+    """A numeric column with at most this many distinct values is counted like a category column
+    and left out of the numeric space. 0 keeps every numeric column in the space."""
+    max_missing_rate: float = Field(default=1.0, ge=0.0, le=1.0)
+    """A numeric column with a higher share of missing values is left out of the numeric space."""
+    log_long_tails: bool = False
+    """Place a long-tailed column (the rule of ``quality.outliers``) on a log scale."""
+    grid_floor: bool = False
+    """The ruler for holes is never shorter than the step between the values of a column that
+    takes whole-number steps."""
+    max_mode_share: float = Field(default=1.0, gt=0.0, le=1.0)
+    """A numeric column where one value fills a higher share of the rows is left out of the
+    numeric space."""
+
+
 class SurveyConfig(_Section):
     seed: int = Field(default=0, ge=0)
     max_rows: int = Field(default=200_000, ge=1)
@@ -107,6 +138,7 @@ class SurveyConfig(_Section):
     profile: ProfileConfig = ProfileConfig()
     target: TargetConfig = TargetConfig()
     connectors: ConnectorsConfig = ConnectorsConfig()
+    coverage: CoverageConfig = CoverageConfig()
     rubric: str = ""
     """Path to a rubric file. Empty means the built-in rubric."""
     schema_overrides: dict[str, ColumnType] = Field(default={}, alias="schema")

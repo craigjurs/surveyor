@@ -304,15 +304,44 @@ def _later(phase: int) -> NoReturn:
 def with_hole(
     df: pd.DataFrame, cols: Sequence[str], center: Sequence[float], radius: float, seed: int = 0
 ) -> pd.DataFrame:
-    """An empty region inside the data."""
-    _later(3)
+    """An empty region inside the data: drop every row closer than ``radius`` to ``center``.
+
+    The distance is measured in ``cols`` only, in the units of the data. With two of five columns
+    the hole is a tube through the other three. Nothing is random, so ``seed`` has no effect.
+    """
+    if len(cols) != len(center) or not cols:
+        raise ValueError("cols and center need the same length, and at least one column")
+    if radius < 0:
+        raise ValueError(f"radius must not be negative, not {radius}")
+    offsets = np.column_stack([_as_numbers(df[c]) for c in cols]) - np.asarray(center, float)
+    inside = np.sqrt((offsets**2).sum(axis=1)) < radius
+    kept: pd.DataFrame = df.loc[~inside].reset_index(drop=True)
+    return kept
+
+
+CLUSTER_WIDTH = 0.05
+"""Spread of a planted cluster, as a share of each column's standard deviation."""
 
 
 def with_cluster(
     df: pd.DataFrame, cols: Sequence[str], center: Sequence[float], share: float, seed: int = 0
 ) -> pd.DataFrame:
-    """An over-dense region."""
-    _later(3)
+    """An over-dense region: move ``round(share * rows)`` rows to a tight pile around ``center``.
+
+    Only ``cols`` change. The pile is 5% as wide as each column's own spread.
+    """
+    if len(cols) != len(center) or not cols:
+        raise ValueError("cols and center need the same length, and at least one column")
+    _check_rate(share)
+    rng = child_generator(seed, "synth:with_cluster")
+    rows = np.sort(rng.choice(len(df), size=round(share * len(df)), replace=False))
+    out = df.copy()
+    for name, middle in zip(cols, center, strict=True):
+        values = _as_numbers(df[name]).copy()
+        width = CLUSTER_WIDTH * float(np.nanstd(values))
+        values[rows] = middle + width * rng.standard_normal(len(rows))
+        out[name] = values
+    return out
 
 
 # Phase 4

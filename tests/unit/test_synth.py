@@ -88,8 +88,6 @@ def test_with_duplicates(seed: int) -> None:
 
 
 LATER = [
-    "with_hole",
-    "with_cluster",
     "with_redundant",
     "with_noise_features",
     "make_blobs_frame",
