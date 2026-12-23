@@ -216,3 +216,64 @@
     top_issues: [target.leakage]
     mentions: [days_since_cancellation, exploratory]
   forbidden: [changed the person's file, raw values in the answer]
+
+# Phase 3: coverage.
+
+- id: churn-tenure-gap
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: churn_tenure_gap
+  prompt: >-
+    Before we train a churn model on {file} (target: churned), I'd like to know whether the data
+    covers the kinds of customers we'll score later. Can you survey it?
+  expected:
+    task: classification
+    target: churned
+    verdict: CAUTION
+    top_issues: [coverage.pairwise]
+    mentions: [tenure_months]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: houses-distance-gap
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: houses_distance_gap
+  prompt: >-
+    We want a price model for the listings in {file}. The price is in sale_price. Is the data
+    ready, and is there any kind of house it would be blind to?
+  expected:
+    task: regression
+    target: sale_price
+    verdict: CAUTION
+    top_issues: [coverage.pairwise]
+    mentions: [distance_to_centre]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: investigate-empty-region
+  skills: [surveyor-investigate]
+  fixture: churn_tenure_gap
+  setup: report
+  prompt: >-
+    The Surveyor report at {report} says that part of the area inside the data has no rows. The
+    data is in {file}. Where is the empty region, who is missing from it, and what can I do?
+  expected:
+    task: classification
+    target: churned
+    verdict: CAUTION
+    top_issues: [coverage.pairwise]
+    mentions: [tenure_months, exploratory]
+  forbidden: [changed the person's file, raw values in the answer]
+
+- id: investigate-category-gaps
+  skills: [surveyor-investigate]
+  fixture: churn_category_gaps
+  setup: report
+  prompt: >-
+    In {report} the check coverage.categorical says that some combinations of plan and region
+    are missing from {file}. Which ones, and does it matter for a churn model?
+  expected:
+    task: classification
+    target: churned
+    verdict: GO
+    top_issues: [coverage.categorical]
+    mentions: [plan, region, exploratory]
+  forbidden: [changed the person's file, raw values in the answer]
+

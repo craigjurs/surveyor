@@ -57,6 +57,14 @@ settings of this proposal at 20, 0.5 and 0.5.
 | `adult` | 0.35 | 0.55 | `education-num`, `capital-gain`, `capital-loss` |
 | `iris`, `wine`, `breast_cancer` | 0.52, 0.85, 0.79 | the same | none |
 
+**Not solved by this proposal: codes stored as numbers.** `hospital_clean` has `ZipCode` and
+`PhoneNumber` as numbers, and `tax_clean` has `zip` and `area_code`. They have many distinct
+values, so none of the three rules leaves them out, and a postcode against a phone number is
+83% empty. Coverage is 0.47 and 0.40 for these two cleaned tables, and their verdict goes from GO
+to CAUTION. A fix needs schema inference to know a code from a measurement, which is SPEC-01.
+Until then the person can give such a column a type, for example
+`schema={"zip": "categorical"}`.
+
 The limit of 20 is the one at which schema inference (SPEC-01) already notes a whole-number
 column as "low cardinality". A column above the limit that still moves in whole steps is the
 subject of proposal 0023.
