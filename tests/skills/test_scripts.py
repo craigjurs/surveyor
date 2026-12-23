@@ -147,6 +147,19 @@ def test_verify_flags_a_command_the_reader_cannot_run(report: Path) -> None:
 
 
 @pytest.mark.req("R-07.2")
+def test_verify_accepts_a_verdict_that_the_line_says_was_not_reached(report: Path) -> None:
+    """ "Holding it back from GO" names a verdict the dataset does not have."""
+    verdict = surveyor.digest(report).verdict
+    other = next(v for v in ("GO", "CAUTION", "NO-GO") if v != verdict)
+    fine = f"The verdict is {verdict}, and one check holds it back from {other}.\n"
+    also = f"Verdict {verdict}. Not {other}, because of one check.\n"
+    wrong = f"The verdict is {other}.\n"
+    assert verify_numbers.verify(str(report), fine, command_here=True) == []
+    assert verify_numbers.verify(str(report), also, command_here=True) == []
+    assert len(verify_numbers.verify(str(report), wrong, command_here=True)) == 1
+
+
+@pytest.mark.req("R-07.2")
 def test_verify_skips_what_is_marked_exploratory(report: Path) -> None:
     draft = (
         "## What I found (exploratory)\n\n"

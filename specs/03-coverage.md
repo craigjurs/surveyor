@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-03
 title: Coverage - Sobol probes, discrepancy, holes, density and categorical cells
-version: 1.0.0
+version: 1.1.0
 status: Approved
-depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2]
-last_updated: 2026-12-12
+depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2.2]
+last_updated: 2026-12-23
 ---
 
 # SPEC-03 Coverage
@@ -48,8 +48,26 @@ envelope, six coverage checks, an optional `reference` dataset.
 
 ### 4.1 Coverage space
 
-Input columns: `numeric_continuous` and `numeric_discrete` feature columns (target excluded).
-Requires at least 2 such columns; otherwise numeric coverage checks are SKIPPED.
+Input columns: `numeric_continuous` and `numeric_discrete` feature columns (target excluded),
+but leave out (proposal 0021):
+- a column with at most `coverage.counted_levels` (default 20) distinct values. It is counted
+  like a category column by `coverage.categorical` and may be a group column of
+  `coverage.stratified`;
+- a column with a missing rate above `coverage.max_missing_rate` (default 0.5);
+- a column where one value fills more than `coverage.max_mode_share` (default 0.5) of the rows.
+
+Evidence of every check that uses the space lists these columns with the reason, under
+`left_out_columns`, and the summary of `coverage.holes` names them. A column that is left out
+of the space is still read by every other check.
+
+Requires at least 2 input columns; otherwise numeric coverage checks are SKIPPED.
+
+If `coverage.log_long_tails` is true (default), a column that meets the long-tail rule of
+`quality.outliers` (SPEC-01 4.3: no negative value, quartile skewness above 0.2, tails more even
+on a log scale) is replaced by its logarithm before the scaling. Values below the column's
+smallest positive value count as that value. Regions are converted back, so they are still
+reported in original units. Evidence lists the columns under `log_scaled_columns` (proposal
+0023).
 
 1. Rows: `ctx.sample(coverage.max_rows=20_000, "coverage")`. Drop rows with any missing value in
    the input columns; record `dropped_missing_rows`. If more than 50% would be dropped, impute
@@ -75,6 +93,10 @@ Fit `sklearn.neighbors.NearestNeighbors` (KD-tree, Euclidean) on `U`.
 
 `tau` is the "how far is too far" ruler, set by the data's own spacing so it adapts to n and d.
 
+If `coverage.grid_floor` is true (default), `tau` is at least the largest, over the dimensions
+of the point set, of the median gap between neighbouring distinct values of that dimension. A
+column of whole numbers then has no holes between its steps (proposal 0023).
+
 ### 4.3 Support envelope
 
 Not every empty part of the cube is a problem: correlated features leave corners empty on
@@ -83,7 +105,8 @@ slabs (a polytope approximation of the convex hull):
 
 1. Draw `M = coverage.envelope_directions (256)` random unit vectors in R^d (Gaussian, normalised;
    include the d coordinate axes as the first d directions).
-2. For each direction `w`, project the data `U @ w` and store the 1% and 99% quantiles.
+2. For each direction `w`, project the data `U @ w` and store the quantiles at
+   `coverage.envelope_quantile` (0.05) and one minus it (proposal 0024; 1.0.0 said 0.01).
 3. A point `x` is inside the envelope if, for every direction, `x @ w` lies within its quantile
    interval.
 
@@ -114,8 +137,10 @@ Score: `ramp(hole_fraction, good=0.02, bad=0.25)`.
 Confidence: `0.5` if PCA used with explained variance < 0.8; `0.75` if `d >= 7`; else `1.0`;
 minimum of applicable values.
 
-Evidence: `hole_fraction, n_inside_probes, tau, regions: [...]`, plus a figure spec: scatter of
-the first two dimensions with data (subsample 2,000) and hole probes.
+Evidence: `hole_fraction, n_inside_probes, tau, regions: [...]`, plus a figure spec: the first two
+dimensions divided into a 40 by 40 grid. One series holds the centres of the cells that contain
+at least `privacy.min_label_count` rows, and one holds up to 400 hole probes. No row of the data
+is in the figure (proposal 0026, R-00.23).
 
 #### 4.5.2 coverage.density (v1.0.0)
 
@@ -149,7 +174,9 @@ Score: `ramp(quantile(pair_hole_fractions, 0.9), good=0.05, bad=0.35)`.
 
 #### 4.5.4 coverage.discrepancy (v1.0.0)
 
-Global evenness score using the centred L2 discrepancy, as an interpretable summary (low weight).
+Global evenness score using the centred L2 discrepancy, as an interpretable summary. The check has
+weight 0 in the built-in rubric for every task. It appears in the report with its score and
+evidence, and it doesn't enter the category score or hold back a verdict (proposal 0022).
 1. `D_data = scipy.stats.qmc.discrepancy(U_s, method="CD")` where `U_s` is a 2,000-row sample of
    `U` (discrepancy is O(n² d)).
 2. Reference: `D_unif` = median of the same statistic over 20 uniform random samples of the same
@@ -211,12 +238,21 @@ Only when `reference` is given. Two parts:
    reference rows (sample up to 20,000). For each reference point, nearest-training distance;
    `ooc_share` = share with distance > `tau`. Report the largest out-of-coverage regions
    (DBSCAN as in holes) in original units.
+
+   If `coverage.count_unseen_levels` is true (default), a reference row is also not covered
+   when its value in a counted column (a category column with at most 50 levels, or a numeric
+   column left out of the space for its few values) occurs in no training row.
+   `unseen_level_share` is the share of such rows, `unseen_levels` lists the values with their
+   row counts (a value with fewer than `privacy.min_label_count` rows is shown as `<rare>`),
+   and `not_covered_share` is the share of rows that are far or have such a value (proposal
+   0021).
 2. **Adversarial validation.** Label training rows 0 and reference rows 1 (balanced sample, up to
    20,000 each), fit `HistGradientBoostingClassifier(max_iter=100)` with 5-fold stratified CV on
    all shared feature columns (prep as SPEC-02), out-of-fold AUC `adv_auc`. AUC near 0.5 means
    the two sets look alike. Report the top 10 features by permutation importance on one fold.
 
-Score: `blend([(ramp(ooc_share, 0.02, 0.20), 0.6), (ramp(adv_auc, 0.60, 0.90), 0.4)])`.
+Score: `blend([(ramp(not_covered_share, 0.02, 0.20), 0.6), (ramp(adv_auc, 0.60, 0.90), 0.4)])`.
+Without `count_unseen_levels`, `not_covered_share` equals `ooc_share`.
 Applies to any, classification, regression, clustering and representation. Not blocking.
 
 ## 5. Configuration
@@ -227,12 +263,21 @@ max_rows = 20_000
 max_dims = 8
 hole_factor = 1.5
 envelope_directions = 256
-envelope_quantile = 0.01
+envelope_quantile = 0.05
 max_pairs = 30
 min_cell = 30
 min_group_rows = 200
 max_groups = 50
+counted_levels = 20
+max_missing_rate = 0.5
+max_mode_share = 0.5
+log_long_tails = true
+grid_floor = true
+count_unseen_levels = true
 ```
+
+`envelope_quantile = 0.01`, `counted_levels = 0`, `max_missing_rate = 1.0`,
+`max_mode_share = 1.0` and `false` for the last three give the method of version 1.0.0.
 
 Per-check score anchors are configurable under `[checks."coverage.*"]` with the names used
 above (for example `good_hole_fraction = 0.02`).
@@ -247,10 +292,13 @@ hi]}, space: "original" | "pca", top_loadings: {component: [[feature, loading], 
 
 - Unit: robust scaling round-trip; PCA inverse; envelope contains the data's 1–99% core and
   excludes a far point; Sobol probe count rules; `tau` grows when data is thinned.
-- `coverage.holes`: `with_hole(cols=[x0,x1], center=(0,0), radius=1.0)` on 2D and 5D Gaussian
-  data → hole fraction rises by ≥ 0.05 over clean and a reported region centre lies within 0.5
-  (original units) of the planted centre. Clean Gaussian → score ≥ 0.8. Correlated 2D data
-  (ρ = 0.95) → no false hole (empty corners are outside the envelope).
+- `coverage.holes`: `with_hole(cols=[x0,x1], center=(0,0), radius=1.0)` on 2D Gaussian data →
+  hole fraction rises by ≥ 0.05 over clean and a reported region centre lies within 0.5
+  (original units) of the planted centre. The same hole in two of five columns:
+  `coverage.pairwise` lists that pair first, with a hole fraction above 0.10 (in 5D the hole is
+  a tube through the other dimensions, which `coverage.holes` can't see; proposal 0025). Clean
+  Gaussian → score ≥ 0.8. Correlated 2D data (ρ = 0.95) → no false hole (empty corners are
+  outside the envelope).
 - `coverage.density`: `with_cluster(share=0.4)` → score ≤ 0.5 and a dense region near the
   planted centre.
 - `coverage.pairwise`: a hole visible only in the (x2, x3) projection of 10D data → that pair in
@@ -269,9 +317,10 @@ hi]}, space: "original" | "pca", top_loadings: {component: [[feature, loading], 
 ## 8. Calibration additions
 
 Add `coverage` expectations to `wine`, `breast_cancer` and `california_housing` (network): no
-blocking failures, coverage category reported. Add degraded variants `wine+hole` (remove rows in a
-central region of the two top-variance features) and `california+region_drop` (drop one
-geographic box by latitude/longitude) with expected coverage drop ≥ 0.15 vs the clean version.
+blocking failures, coverage category reported. Add degraded variants: `wine+hole` removes a
+band in the middle of the column with the most variance and scores below `wine` on coverage.
+`california+region_drop` removes a box in the middle of the state and scores below
+`california_housing` on `coverage.pairwise`, by 0.15 or more (proposal 0025).
 
 ## 9. Concept docs to write
 

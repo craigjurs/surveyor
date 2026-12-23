@@ -4,6 +4,17 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposals 0021 to 0026 accepted.
+
+- SPEC-03 1.1.0: numeric columns with few values, mostly missing or filled by one value stay out
+  of the coverage space, and `coverage.reference` counts categories that training lacks
+  (proposal 0021). Long-tailed columns go on a log scale, and the ruler is no shorter than a
+  whole-number step (0023). The outline is at 5% and 95% (0024). The 5D hole test and the
+  expectations for the degraded variants are replaced (0025). The holes figure shows filled
+  cells, not rows (0026).
+- SPEC-02 2.2.0: `coverage.discrepancy` has weight 0 in the built-in rubric, which is version
+  1.1.0 (proposal 0022).
+
 Proposal 0020 accepted.
 
 - SPEC-00 3.1.0: the package allows `numpy>=1.23` and `pandas>=1.5`, and CI tests on those

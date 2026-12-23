@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-02
 title: Task declaration, scoring rubric and supervised checks
-version: 2.1.0
+version: 2.2.0
 status: Approved
 depends_on: [SPEC-00@^3, SPEC-01@^4]
-last_updated: 2026-12-17
+last_updated: 2026-12-23
 ---
 
 # SPEC-02 Tasks and scoring (first release, v0.1.0)
@@ -84,7 +84,7 @@ phase use category `target`.
 `src/surveyor/scoring/rubrics.toml`:
 
 ```toml
-rubric_version = "1.0.0"
+rubric_version = "1.1.0"
 
 [tasks.any.categories]
 quality = 0.50
@@ -132,10 +132,22 @@ coverage = 0.30
 "target.leakage" = 2.0
 "target.signal" = 2.0
 "target.balance" = 1.5
+"coverage.discrepancy" = 0.0
 
 [tasks.regression.checks]
 "target.leakage" = 2.0
 "target.signal" = 2.0
+"coverage.discrepancy" = 0.0
+
+# coverage.discrepancy is shown and not scored (proposal 0022).
+[tasks.any.checks]
+"coverage.discrepancy" = 0.0
+
+[tasks.clustering.checks]
+"coverage.discrepancy" = 0.0
+
+[tasks.representation.checks]
+"coverage.discrepancy" = 0.0
 ```
 
 Changing any number in this file bumps `rubric_version` (MAJOR if a default weight changes).

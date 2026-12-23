@@ -14,6 +14,7 @@ import pandas as pd
 
 from surveyor.core import cache_keys
 from surveyor.core.context import SurveyContext
+from surveyor.core.linalg import product
 from surveyor.profile import numeric_values
 
 if TYPE_CHECKING:
@@ -139,13 +140,15 @@ class CoverageSpace:
         scaled = self.scaler.scale(x, clip=clip)
         if self.components is None or self.mean is None or self.component_scaler is None:
             return scaled
-        return self.component_scaler.scale((scaled - self.mean) @ self.components.T, clip=clip)
+        return self.component_scaler.scale(
+            product(scaled - self.mean, self.components.T), clip=clip
+        )
 
     def to_scaled(self, u: Floats) -> Floats:
         """Points of this space on the scaled columns. After PCA this is an approximation."""
         if self.components is None or self.mean is None or self.component_scaler is None:
             return u
-        return self.mean + self.component_scaler.unscale(u) @ self.components
+        return self.mean + product(self.component_scaler.unscale(u), self.components)
 
     def to_original(self, u: Floats) -> Floats:
         """Points of this space in original units, one column per kept column."""
@@ -322,7 +325,7 @@ def _build(ctx: SurveyContext) -> CoverageSpace | None:
     share = np.cumsum(variance) / variance.sum()
     k = min(int(np.searchsorted(share, KEEP_VARIANCE - 1e-12) + 1), config.max_dims)
     components = _fixed_signs(directions[:k])
-    scores = (scaled - mean) @ components.T
+    scores = product(scaled - mean, components.T)
     component_scaler = Scaler.fit(scores)
     keep = component_scaler.usable
     components, component_scaler = components[keep], component_scaler.keep(keep)

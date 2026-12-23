@@ -106,13 +106,13 @@ class CoverageConfig(_Section):
     envelope_directions: int = Field(default=256, ge=8)
     envelope_quantile: float = Field(default=0.05, ge=0.0, lt=0.5)
     """The outline of the data leaves out this share of the rows on each side of every direction.
-    SPEC-03 1.0.0 says 0.01 (proposal 0024)."""
+    SPEC-03 1.0.0 said 0.01 (proposal 0024)."""
     max_pairs: int = Field(default=30, ge=1)
     min_cell: int = Field(default=30, ge=1)
     """Rows that a category, or a combination of two, needs to count as covered."""
     min_group_rows: int = Field(default=200, ge=20)
     max_groups: int = Field(default=50, ge=1)
-    # The six settings below are not in SPEC-03 1.0.0. Proposals 0021 and 0023 ask for them.
+    # The six settings below came with SPEC-03 1.1.0 (proposals 0021 and 0023).
     # ``counted_levels = 0``, ``max_missing_rate = 1``, ``max_mode_share = 1``,
     # ``log_long_tails = false``, ``count_unseen_levels = false`` and ``grid_floor = false`` give
     # the method as that version says.

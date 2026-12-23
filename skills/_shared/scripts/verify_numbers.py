@@ -53,6 +53,8 @@ NUMBER = re.compile(r"(?<![\w.,-])-?\d[\d,]*(?:\.\d+)?(?![\w]|\.\d)")
 _HEADING = re.compile(r"^(#+)\s")
 _GRADE = re.compile(r"\bgrade\b[^A-Za-z0-9]{0,12}(?:of |is |an? )?\**`?([A-F])\b(?![a-z'-])")
 _VERDICT = re.compile(r"(?<![A-Za-z-])(" + "|".join(VERDICTS) + r")(?![A-Za-z-])")
+_NOT_THIS_VERDICT = re.compile(r"\b(?:not|from|short of|reach|reaching)\s+$", re.IGNORECASE)
+"""Words before a verdict that say the dataset does not have it, as in "holding it back from GO"."""
 
 
 def numbers_in(text: str) -> list[str]:
@@ -241,6 +243,8 @@ def verify(report_path: str, draft: str, command_here: bool | None = None) -> li
                 )
         if "verdict" in lowered:
             for match in _VERDICT.finditer(line):
+                if _NOT_THIS_VERDICT.search(line[: match.start()]):
+                    continue
                 if match.group(1) != verdict:
                     problems.append(
                         {

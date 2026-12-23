@@ -1,8 +1,8 @@
 ---
 proposal: 0021
 title: Numeric columns that are not measurements stay out of the coverage space
-affects: [SPEC-03@1.0.0, sections 4.1, 4.4.5 and 5]
-status: Proposed
+affects: [SPEC-03@1.0.0 (now 1.1.0), sections 4.1, 4.4.5 and 5]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem

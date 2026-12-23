@@ -1,8 +1,8 @@
 ---
 proposal: 0024
 title: Draw the outline of the data at 5% and 95%
-affects: [SPEC-03@1.0.0, sections 4.3 and 5]
-status: Proposed
+affects: [SPEC-03@1.0.0 (now 1.1.0), sections 4.3 and 5]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem

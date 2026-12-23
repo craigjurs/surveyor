@@ -9,6 +9,7 @@ import pandas as pd
 from surveyor.checks._common import name_list, numeric_column, percent, sample_note
 from surveyor.core.check import Check, CheckResult, Explanation
 from surveyor.core.context import SurveyContext
+from surveyor.core.linalg import product
 from surveyor.core.registry import register_check
 from surveyor.core.scoring import blend, ramp
 from surveyor.core.task import TaskType
@@ -152,8 +153,8 @@ def pairwise_correlation(flags: Floats, values: Floats) -> Floats:
         scaled = np.where(present, values / np.where(biggest > 0, biggest, 1.0), 0.0)
         n = present.sum(axis=0).astype("float64")
         centred = np.where(present, scaled - scaled.sum(axis=0) / np.maximum(n, 1), 0.0)
-        mean_flag = flags.T @ present / np.maximum(n, 1)
-        covariance = flags.T @ centred / np.maximum(n, 1)
+        mean_flag = product(flags.T, present) / np.maximum(n, 1)
+        covariance = product(flags.T, centred) / np.maximum(n, 1)
         spread = np.sqrt((centred**2).sum(axis=0) / np.maximum(n, 1))
         out = covariance / (np.sqrt(mean_flag * (1 - mean_flag)) * spread)
     out[~np.isfinite(out)] = 0.0
