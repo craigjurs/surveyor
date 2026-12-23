@@ -20,8 +20,11 @@ Phase 3: coverage. Not published to PyPI yet.
 - `reference=` in `survey()` takes a file path or a Unity Catalog table as well as a DataFrame.
   `surveyor scan` has `--reference`.
 - `[coverage]` settings. Six of them are not in SPEC-03 1.0.0: `counted_levels`,
-  `max_missing_rate`, `max_mode_share`, `log_long_tails`, `grid_floor`, and the default of
-  `envelope_quantile` is 0.05, not 0.01. Proposals 0021, 0023 and 0024 give the reasons.
+  `max_missing_rate`, `max_mode_share`, `log_long_tails`, `grid_floor` and
+  `count_unseen_levels`. The default of `envelope_quantile` is 0.05, not 0.01. Proposals 0021,
+  0023 and 0024 give the reasons.
+- `coverage.reference` also counts reference rows with a category that no training row has, and
+  names the most common one.
 - Generators `with_hole` and `with_cluster` in `surveyor.testing.synth`.
 - Six concept pages, four investigation playbooks, and four skill-evaluation scenarios for
   coverage.

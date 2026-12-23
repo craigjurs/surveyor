@@ -35,6 +35,18 @@ SPEC-03 4.1, replace the first step:
 
 SPEC-03 5, add the three settings to `[coverage]`.
 
+**A consequence for `coverage.reference`.** Once a column such as `pclass` is out of the space,
+the distance test of 4.5.7 can't see that the reference data has a class that training lacks.
+Train on first and second class of `titanic` and give all passengers as reference: as specified
+54.2% of the reference rows are far from every training row (score 0.27). With the column
+counted, 1.1% are (score 0.87, a pass). So this proposal adds to 4.5.7: a reference row is also
+not covered when its value in a counted column, numeric or categorical with at most 50 levels,
+occurs in no training row. The score uses the share of rows that are far or have such a value,
+with the same anchors. With that rule the example scores 0.27 again and names `pclass = 3`. A
+category column was never in the space, so for text categories this is new: as specified, a
+plan or a region that training never saw goes unnoticed by the distance test. The setting is
+`count_unseen_levels`, default true.
+
 **What the code does now:** the three settings exist with the defaults above. The owner was asked
 on 2026-12-23 whether to build with them or as written. The build went on with them while waiting,
 because the method as written fails on most real tables. Setting them to 0, 1.0 and 1.0 gives

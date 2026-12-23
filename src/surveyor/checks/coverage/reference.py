@@ -16,11 +16,13 @@ from surveyor.checks._common import name_list, percent
 from surveyor.checks.coverage.holes import COVERAGE_TASKS, space_confidence
 from surveyor.core.check import Check, CheckResult, Explanation
 from surveyor.core.context import SurveyContext
+from surveyor.core.evidence import RARE_LABEL
 from surveyor.core.registry import register_check
 from surveyor.core.schema import ColumnType
 from surveyor.core.scoring import blend, ramp
 from surveyor.coverage import geometry, regions
-from surveyor.coverage.space import CoverageSpace, build_space
+from surveyor.coverage.categories import category_features
+from surveyor.coverage.space import CoverageSpace, build_space, counted_columns
 from surveyor.models.prep import encode, model_features
 from surveyor.profile import numeric_values
 
@@ -31,6 +33,7 @@ MAX_ROWS = 20_000
 FOLDS = 5
 TOP_FEATURES = 10
 MIN_ROWS = 20
+MAX_UNSEEN_LEVELS = 10
 CATEGORY_TYPES = (ColumnType.CATEGORICAL, ColumnType.BOOLEAN)
 
 
@@ -51,8 +54,8 @@ class Reference(Check):
     }
     explanation = Explanation(
         what="Compares the data with a second dataset that shows where the model will be used. "
-        "It counts the reference rows that are far from every training row, and tests whether "
-        "a model can tell the two datasets apart.",
+        "It counts the reference rows that are far from every training row or have a category "
+        "that no training row has, and tests whether a model can tell the two datasets apart.",
         why="A model is only as good as the training data near the cases it meets. If the "
         "cases it will meet look different, its measured quality says little.",
         bad_means="Many of the cases the model will meet lie where the training data has no "
@@ -86,22 +89,46 @@ class Reference(Check):
         advice: list[str] = []
         confidence = 1.0
 
+        if len(reference) > MAX_ROWS:
+            rows = np.sort(rng.choice(len(reference), size=MAX_ROWS, replace=False))
+            reference = reference.iloc[rows]
+        far = np.zeros(len(reference), dtype=bool)
+        judged = np.zeros(len(reference), dtype=bool)
         space = build_space(ctx)
         if space is not None and all(name in reference.columns for name in space.columns):
-            ooc = self._out_of_coverage(ctx, space, reference, rng)
+            ooc = self._out_of_coverage(ctx, space, reference)
             if ooc is not None:
+                far, judged = ooc.pop("far"), ooc.pop("judged")
                 evidence.update(ooc, **space.evidence())
-                parts.append((ramp(ooc["ooc_share"], p["good_ooc_share"], p["bad_ooc_share"]), 0.6))
                 confidence = space_confidence(space)
                 sentences.append(
                     f"{percent(ooc['ooc_share'])} of the reference rows are far from every "
                     "training row."
                 )
-                if ooc["ooc_share"] > p["good_ooc_share"]:
-                    advice.append(
-                        "Collect training rows in the regions listed, or don't use the model "
-                        "for such cases."
-                    )
+        unseen = np.zeros(len(reference), dtype=bool)
+        if ctx.config.coverage.count_unseen_levels:
+            unseen, levels = self._unseen_levels(ctx, reference)
+            evidence["unseen_level_share"] = float(unseen.mean())
+            evidence["unseen_levels"] = levels[:MAX_UNSEEN_LEVELS]
+            if levels:
+                first = levels[0]
+                where = first["column"]
+                if first["level"] != RARE_LABEL:
+                    where += f" = {first['level']}"
+                sentences.append(
+                    f"{percent(float(unseen.mean()))} have a value that no training row has, "
+                    f"most often {'in ' if first['level'] == RARE_LABEL else ''}{where}."
+                )
+        counted = judged | unseen
+        if counted.any():
+            share = float((far | unseen)[counted].mean())
+            evidence["not_covered_share"] = share
+            parts.append((ramp(share, p["good_ooc_share"], p["bad_ooc_share"]), 0.6))
+            if share > p["good_ooc_share"]:
+                advice.append(
+                    "Collect training rows in the regions and for the values listed, or don't "
+                    "use the model for such cases."
+                )
         adversarial = self._adversarial(ctx, reference, shared, rng)
         if adversarial is not None:
             evidence.update(adversarial)
@@ -136,7 +163,6 @@ class Reference(Check):
         ctx: SurveyContext,
         space: CoverageSpace,
         reference: pd.DataFrame,
-        rng: np.random.Generator,
     ) -> dict[str, Any] | None:
         thousands = ctx.config.io.thousands
         x = np.column_stack(
@@ -151,8 +177,6 @@ class Reference(Check):
         complete = ~np.isnan(x).any(axis=1)
         dropped = int((~complete).sum())
         x = x[complete]
-        if len(x) > MAX_ROWS:
-            x = x[np.sort(rng.choice(len(x), size=MAX_ROWS, replace=False))]
         if len(x) < MIN_ROWS:
             return None
         # No clipping: a reference row beyond the range of the training data must stay beyond it.
@@ -160,6 +184,8 @@ class Reference(Check):
         tau = regions.all_rows_holes(ctx, space).tau
         far = geometry.nearest_distance(geometry.neighbours(space.u), points) > tau
         outside = points[far]
+        far_rows = np.zeros(len(complete), dtype=bool)
+        far_rows[np.flatnonzero(complete)[far]] = True
         found = geometry.regions(outside, geometry.REGION_EPS * tau)
         described = [
             regions.describe(
@@ -176,7 +202,41 @@ class Reference(Check):
             "reference_rows_dropped_missing": dropped,
             "tau": tau,
             "regions": described,
+            "far": far_rows,
+            "judged": complete,
         }
+
+    def _unseen_levels(
+        self, ctx: SurveyContext, reference: pd.DataFrame
+    ) -> tuple[npt.NDArray[np.bool_], list[dict[str, Any]]]:
+        """Reference rows with a value, in a column that is counted, that no training row has."""
+        private = ctx.config.privacy.min_label_count
+        thousands = ctx.config.io.thousands
+        numeric = set(counted_columns(ctx))
+        unseen = np.zeros(len(reference), dtype=bool)
+        levels: list[dict[str, Any]] = []
+        for name in category_features(ctx)[0]:
+            if name not in reference.columns:
+                continue
+            if name in numeric:
+                known = set(numeric_values(ctx.data[name], thousands).dropna().unique())
+                values: pd.Series[Any] = numeric_values(reference[name], thousands)
+            else:
+                known = set(ctx.data[name].dropna().astype(str).unique())
+                values = reference[name].astype(object).map(str, na_action="ignore")
+            new = (values.notna() & ~values.isin(known)).to_numpy()
+            unseen |= new
+            counts: dict[str, int] = {}
+            for level, rows in values[new].value_counts().items():
+                label = f"{level:g}" if name in numeric else str(level)
+                label = label if rows >= private else RARE_LABEL
+                counts[label] = counts.get(label, 0) + int(rows)
+            levels += [
+                {"column": name, "level": label, "rows": rows, "row_share": rows / len(reference)}
+                for label, rows in counts.items()
+            ]
+        levels.sort(key=lambda entry: (-entry["rows"], entry["column"], entry["level"]))
+        return unseen, levels
 
     def _adversarial(
         self,

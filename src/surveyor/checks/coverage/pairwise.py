@@ -133,11 +133,14 @@ class Pairwise(Check):
         worst = sorted(results, key=lambda entry: -entry["hole_fraction"])[:WORST_PAIRS]
         top = worst[0]
         if top["hole_fraction"] > p["good_hole_fraction"]:
-            summary = (
-                f"Of {len(results)} pairs of features, the emptiest is {top['features'][0]} with "
-                f"{top['features'][1]}: {percent(top['hole_fraction'])} of the area inside the "
-                "data has no rows."
-            )
+            empty = f"{percent(top['hole_fraction'])} of the area inside the data has no rows."
+            pair = f"{top['features'][0]} with {top['features'][1]}"
+            if len(results) == 1:
+                summary = f"For {pair}, {empty}"
+            else:
+                summary = f"Of {len(results)} pairs of features, the emptiest is {pair}: {empty}"
+            if scored <= p["good_hole_fraction"]:
+                summary += " Nearly all other pairs are full, so the score stays high."
             advice = [
                 f"Plot {top['features'][0]} against {top['features'][1]} and find out whether "
                 "the missing combinations can occur in use."

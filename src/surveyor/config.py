@@ -112,9 +112,10 @@ class CoverageConfig(_Section):
     """Rows that a category, or a combination of two, needs to count as covered."""
     min_group_rows: int = Field(default=200, ge=20)
     max_groups: int = Field(default=50, ge=1)
-    # The five settings below are not in SPEC-03 1.0.0. Proposals 0021 and 0023 ask for them.
+    # The six settings below are not in SPEC-03 1.0.0. Proposals 0021 and 0023 ask for them.
     # ``counted_levels = 0``, ``max_missing_rate = 1``, ``max_mode_share = 1``,
-    # ``log_long_tails = false`` and ``grid_floor = false`` give the method as that version says.
+    # ``log_long_tails = false``, ``count_unseen_levels = false`` and ``grid_floor = false`` give
+    # the method as that version says.
     counted_levels: int = Field(default=20, ge=0)
     """A numeric column with at most this many distinct values is counted like a category column
     and left out of the numeric space. 0 keeps every numeric column in the space."""
@@ -125,6 +126,9 @@ class CoverageConfig(_Section):
     numeric space."""
     log_long_tails: bool = True
     """Place a long-tailed column (the rule of ``quality.outliers``) on a log scale."""
+    count_unseen_levels: bool = True
+    """``coverage.reference`` counts a reference row as not covered when its value in a category
+    column, or in a numeric column that is counted like one, occurs in no training row."""
     grid_floor: bool = True
     """The ruler for holes is never shorter than the step between the values of a column that
     takes whole-number steps."""

@@ -3,7 +3,7 @@
 
 `coverage.reference` · version 1.0.0 · category coverage
 
-**What it measures.** Compares the data with a second dataset that shows where the model will be used. It counts the reference rows that are far from every training row, and tests whether a model can tell the two datasets apart.
+**What it measures.** Compares the data with a second dataset that shows where the model will be used. It counts the reference rows that are far from every training row or have a category that no training row has, and tests whether a model can tell the two datasets apart.
 
 **Why it matters.** A model is only as good as the training data near the cases it meets. If the cases it will meet look different, its measured quality says little.
 

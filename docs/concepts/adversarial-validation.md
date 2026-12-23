@@ -16,12 +16,15 @@ use (`reference=` in Python, `--reference` on the command line). It answers two 
 
 1. **Is the reference data inside what the training data covers?** `ooc_share` is the share of
    reference rows that lie farther from every training row than the ruler of `coverage.holes`
-   allows. The check groups those rows into regions and gives them in original units.
+   allows. The check groups those rows into regions and gives them in original units. A row
+   with a category that no training row has, such as a plan that is new, is not covered either.
+   `unseen_level_share` is the share of such rows, `unseen_levels` lists the values, and
+   `not_covered_share` is the share of rows that are one or the other.
 2. **Can a model tell the two apart?** It labels training rows 0 and reference rows 1, trains a
    gradient boosting model with 5-fold cross-validation and reports the AUC as `adv_auc`. The five
    features that the model relied on most are in `top_features`.
 
-The score has two parts. 60% comes from `ooc_share`: 0.02 or less scores 1, and 0.20 or more scores
+The score has two parts. 60% comes from `not_covered_share`: 0.02 or less scores 1, and 0.20 or more scores
 0. 40% comes from `adv_auc`: 0.60 or less scores 1, and 0.90 or more scores 0. The target column is
 left out, so the reference data doesn't need one.
 

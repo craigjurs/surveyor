@@ -4,7 +4,8 @@
 
 `coverage.reference` did not pass: the reference data, which shows where the model will be used,
 differs from the training data. The evidence gives `ooc_share` (reference rows with no training row
-nearby), `adv_auc` (how well a model tells the two apart) and `top_features`.
+nearby), `unseen_levels` (categories that no training row has), `adv_auc` (how well a model tells
+the two apart) and `top_features`.
 
 ## Questions to answer
 
@@ -49,8 +50,8 @@ features and run the survey again before you read anything else.
 
 - The features that differ, with the main numbers for both sides (exploratory), and for each
   whether the cause is real or technical.
-- `ooc_share` and `adv_auc` from the report, and the regions where reference rows have no training
-  rows nearby, in original units.
+- `ooc_share`, `unseen_level_share` and `adv_auc` from the report, the regions where reference
+  rows have no training rows nearby, in original units, and the categories that training lacks.
 - Whether the features that differ are among those the model relies on.
 - Columns present on one side only (`missing_columns`, `extra_columns`).
 

@@ -40,6 +40,7 @@ AS_SPECIFIED = {
     "max_mode_share": 1.0,
     "log_long_tails": False,
     "grid_floor": False,
+    "count_unseen_levels": False,
 }
 """The settings that give SPEC-03 1.0.0 as written. The defaults follow proposals 0021 to 0024."""
 
@@ -868,3 +869,44 @@ def test_coverage_is_fast_enough_on_a_large_table() -> None:
     assert all(r.error is None for r in report.results)
     assert coverage_time < 60.0, f"coverage checks took {coverage_time:.1f} s"
     assert elapsed < 120.0
+
+
+@pytest.mark.req("R-03.5")
+def test_reference_counts_values_that_training_never_saw() -> None:
+    """Proposal 0021: a counted column is out of the space, so its levels are compared instead."""
+    df, target = mixed_frame(), "target"
+    df[target] = (df["x0"] > 0).astype(int)
+    train = df[df["grade"] != 3]
+    result = run("coverage.reference", train, task="classification", target=target, reference=df)
+    share = float((df["grade"] == 3).mean())
+    assert result.evidence["unseen_level_share"] == pytest.approx(share)
+    assert result.evidence["not_covered_share"] >= share
+    first = result.evidence["unseen_levels"][0]
+    assert (first["column"], first["level"]) == ("grade", "3")
+    assert "grade = 3" in result.summary and result.score < 0.5
+    same = run("coverage.reference", train, task="classification", target=target, reference=train)
+    assert same.evidence["unseen_level_share"] == 0.0 and same.evidence["unseen_levels"] == []
+    off = run(
+        "coverage.reference",
+        train,
+        task="classification",
+        target=target,
+        reference=df,
+        config={"coverage": {"count_unseen_levels": False}},
+    )
+    assert "unseen_level_share" not in off.evidence and off.score > result.score
+
+
+@pytest.mark.req("R-03.5", "R-00.23")
+def test_reference_hides_unseen_values_of_single_rows() -> None:
+    train = gaussian(600)
+    train["plan"] = np.where(np.arange(600) % 2, "basic", "plus")
+    later = train.copy()
+    later.loc[:2, "plan"] = ["only-once-a", "only-once-b", "only-once-c"]
+    later.loc[3:12, "plan"] = "team"
+    result = run("coverage.reference", train, reference=later)
+    assert result.evidence["unseen_levels"] == [
+        {"column": "plan", "level": "team", "rows": 10, "row_share": 0.0166667},
+        {"column": "plan", "level": "<rare>", "rows": 3, "row_share": 0.005},
+    ]
+    assert "only-once" not in result.model_dump_json()
