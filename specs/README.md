@@ -50,14 +50,14 @@ result means, it belongs in a skill.
 
 | ID | File | Title | Version | Status |
 |----|------|-------|---------|--------|
-| SPEC-00 | `00-foundation.md` | Foundation: package, check contract, runner, report, test kit, agent interface | 3.1.0 | Approved |
-| SPEC-01 | `01-profile-and-quality.md` | Loading, schema inference, `profile` command, basic quality checks | 2.0.0 | Approved |
-| SPEC-02 | `02-tasks-and-scoring.md` | Task declaration, scoring rubric, supervised checks (v0.1 release) | 2.2.0 | Approved |
+| SPEC-00 | `00-foundation.md` | Foundation: package, check contract, runner, report, test kit, agent interface | 3.2.0 | Approved |
+| SPEC-01 | `01-profile-and-quality.md` | Loading, schema inference, `profile` command, basic quality checks | 4.1.0 | Approved |
+| SPEC-02 | `02-tasks-and-scoring.md` | Task declaration, scoring rubric, supervised checks (v0.1 release) | 2.3.0 | Approved |
 | SPEC-03 | `03-coverage.md` | Coverage: Sobol probes, discrepancy, holes, density, categorical cells | 1.1.0 | Approved |
 | SPEC-04 | `04-information.md` | Information: SVD/FAMD spectrum, noise floor, conditioning, mutual information | 1.0.0 | Approved |
 | SPEC-05 | `05-unsupervised-and-timeseries.md` | Clustering readiness and time series forecasting readiness | 1.1.0 | Approved |
 | SPEC-06 | `06-genai.md` | Text corpora for fine-tuning and retrieval (RAG) | 1.1.0 | Approved |
-| SPEC-07 | `07-skills.md` | Agent skill suite (replaces the chat tutor; runs from the end of Phase 2) | 2.1.0 | Approved |
+| SPEC-07 | `07-skills.md` | Agent skill suite (replaces the chat tutor; runs from the end of Phase 2) | 2.2.0 | Approved |
 | SPEC-08 | `08-app.md` | Streamlit app and optional HTTP service | 1.1.0 | Approved (optional) |
 | SPEC-09 | `09-connectors.md` | Agent hosts and data connections: host-neutral skills, installer, notebook use, Unity Catalog loader, report tables (milestones S1 and C1; optional MCP in C2) | 3.2.0 | Approved |
 | SPEC-CAL | `CAL-calibration.md` | Calibration benchmark (runs across all phases) | 1.0.0 | Approved |

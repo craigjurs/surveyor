@@ -5,7 +5,7 @@ description: Investigate a problem that a Surveyor report flagged, such as targe
 
 # Investigate a Surveyor finding
 
-Skill version 0.2.0. Requires data-surveyor ==0.2.0.
+Skill version 0.2.1. Requires data-surveyor ==0.2.1.
 
 A report says *that* something is wrong and how much it costs. An investigation finds out *why*,
 and what the person can do about it. Each check has a playbook for this. Follow the playbook and
@@ -44,7 +44,7 @@ The `investigate` field holds the slugs. The playbook is `references/playbooks/<
 | `missing-patterns` | `quality.missing` |
 | `duplicate-groups` | `quality.duplicates` |
 | `outlier-review` | `quality.outliers` |
-| `type-cleanup` | `quality.types`, `quality.cardinality`, `quality.constant` |
+| `type-cleanup` | `quality.types`, `quality.cardinality`, `quality.constant`, `quality.balance` |
 | `size-options` | `quality.size` |
 | `leakage-forensics` | `target.leakage` |
 | `imbalance-options` | `target.balance` |

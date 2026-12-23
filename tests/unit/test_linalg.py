@@ -5,7 +5,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+import surveyor
+import surveyor.api
 from surveyor.core.linalg import blas_is_sound, product
+from surveyor.testing import synth
 
 
 @pytest.mark.req("R-00.18")
@@ -33,3 +36,27 @@ def test_product_takes_flags_and_whole_numbers() -> None:
 def test_the_check_of_the_blas_library_runs() -> None:
     """On a machine with a faulty OpenBLAS kernel this is False, and the tests above still hold."""
     assert blas_is_sound() in (True, False)
+
+
+@pytest.mark.req("R-00.39")
+def test_a_survey_warns_on_a_machine_that_multiplies_wrongly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    df, _ = synth.make_tabular(n=400, n_numeric=4, seed=0)
+    kwargs = {"task": "classification", "target": "target"}
+    sound = surveyor.survey(df, **kwargs)
+    assert not any("multiplies matrices wrongly" in text for text in sound.dataset.warnings)
+    monkeypatch.setattr("surveyor.api.blas_is_sound", lambda: False)
+    faulty = surveyor.survey(df, **kwargs)
+    (warning,) = [t for t in faulty.dataset.warnings if "multiplies matrices wrongly" in t]
+    assert f"NumPy {np.__version__}" in warning and "OPENBLAS_CORETYPE=SKYLAKEX" in warning
+    before = {r.check_id: r for r in sound.results}
+    for result in faulty.results:
+        same = before[result.check_id]
+        assert result.score == same.score, result.check_id  # Surveyor's own numbers hold
+        if result.check_id in surveyor.api.MODEL_CHECKS and result.score is not None:
+            assert result.confidence == min(same.confidence, 0.5), result.check_id
+        else:
+            assert result.confidence == same.confidence, result.check_id
+    assert faulty.overall.confidence < sound.overall.confidence
+    assert "multiplies matrices wrongly" in surveyor.digest(faulty).to_markdown()

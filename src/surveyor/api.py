@@ -19,6 +19,7 @@ from surveyor._version import __version__
 from surveyor.config import SurveyConfig, check_against_registry, load_config
 from surveyor.core.check import CheckResult
 from surveyor.core.context import SurveyContext
+from surveyor.core.linalg import blas_is_sound
 from surveyor.core.registry import get_registry
 from surveyor.core.rng import make_rng_for
 from surveyor.core.runner import Runner
@@ -123,7 +124,10 @@ def run_survey(
         sample_fraction=info.sample_fraction,
     )
     outcome = Runner(registry, on_check_start, on_check_end).run(ctx)
-    categories, overall = aggregate(outcome.results, rubric, outcome.n_selected)
+    results, machine_notes = outcome.results, []
+    if not blas_is_sound():
+        results, machine_notes = [_less_sure(r) for r in results], [faulty_blas_warning()]
+    categories, overall = aggregate(results, rubric, outcome.n_selected)
     report = Report(
         schema_version=SCHEMA_VERSION,
         surveyor_version=__version__,
@@ -138,7 +142,7 @@ def run_survey(
             columns=[ColumnInfo(**vars(column)) for column in schema.values()],
             fingerprint=dataset_fingerprint(loaded),
             source=info.source_ref,
-            warnings=info.warnings + renamed + task_notes,
+            warnings=info.warnings + renamed + task_notes + machine_notes,
             schema_overrides={n: t.value for n, t in config.schema_overrides.items()},
             source_ref=info.source_ref,
             table_version=info.table_version,
@@ -147,13 +151,13 @@ def run_survey(
             sample_fraction=info.sample_fraction,
             sampling_method=info.sampling_method,
         ),
-        results=outcome.results,
+        results=results,
         category_scores=categories,
         overall=overall,
         environment=_environment(),
         rubric=ReportRubric(
             categories=dict(rubric.categories),
-            checks={r.check_id: rubric.checks.get(r.check_id, 1.0) for r in outcome.results},
+            checks={r.check_id: rubric.checks.get(r.check_id, 1.0) for r in results},
         ),
     )
     return report.model_copy(update={"run_id": make_run_id(report)})
@@ -172,6 +176,31 @@ def dataset_fingerprint(df: pd.DataFrame) -> str:
         total = int(np.add.reduce(hashes.to_numpy(dtype=np.uint64), dtype=np.uint64)) % 2**64
     text = json.dumps(columns, separators=(",", ":"), ensure_ascii=True) + str(total)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+MODEL_CHECKS = frozenset(
+    {"target.signal", "target.leakage", "target.learning_curve", "coverage.reference"}
+)
+"""Checks that fit models through scikit-learn, which calls the BLAS library of the machine."""
+FAULTY_BLAS_CONFIDENCE = 0.5
+
+
+def faulty_blas_warning() -> str:
+    """What a report says on a machine where ``a @ b`` is wrong (SPEC-00 R-00.39)."""
+    return (
+        f"This machine multiplies matrices wrongly (NumPy {version('numpy')} with OpenBLAS on "
+        "this processor). Surveyor's own numbers avoid the fault, but checks that fit models "
+        "may be affected, and so may your own work. Use NumPy 1.26 or later, or set "
+        "OPENBLAS_CORETYPE=SKYLAKEX before Python starts."
+    )
+
+
+def _less_sure(result: CheckResult) -> CheckResult:
+    """A model check on a machine with a faulty BLAS: its confidence is at most 0.5."""
+    if result.check_id not in MODEL_CHECKS or result.score is None:
+        return result
+    capped = min(result.confidence, FAULTY_BLAS_CONFIDENCE)
+    return result.model_copy(update={"confidence": capped})
 
 
 def _environment() -> dict[str, str]:

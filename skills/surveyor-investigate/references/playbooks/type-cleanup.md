@@ -9,6 +9,9 @@ One of these did not pass:
 - `quality.cardinality`: category columns with very many levels, or with most rows in rare levels.
 - `quality.constant`: columns with one value, or nearly so.
 
+Also when `quality.balance`, which never fails, shows a column where one value fills most rows
+and the person wants to know why: such a value is often a default or a code for "none".
+
 ## Questions to answer
 
 1. For each flagged column: what should it be (number, date, category, identifier, free text)?

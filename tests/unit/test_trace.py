@@ -51,6 +51,6 @@ def test_unknown_ids_in_tests_fail(tmp_path: Path) -> None:
 @pytest.mark.req("R-00.31")
 def test_this_repository_is_traced(capsys: pytest.CaptureFixture[str]) -> None:
     found = read_requirements(ROOT / "specs")
-    assert len([r for r in found if r.startswith("R-00.")]) == 38
+    assert len([r for r in found if r.startswith("R-00.")]) == 39
     assert len([r for r in found if r.startswith("R-CAL.")]) == 6
     assert main(["--markdown", "--spec", "SPEC-00"]) == 0, capsys.readouterr().out

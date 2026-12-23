@@ -3,6 +3,7 @@
 
 | Check | Title | Category |
 |---|---|---|
+| [`quality.balance`](quality.balance.md) | Balance of each column | quality |
 | [`quality.cardinality`](quality.cardinality.md) | Category levels | quality |
 | [`quality.constant`](quality.constant.md) | Constant columns | quality |
 | [`quality.duplicates`](quality.duplicates.md) | Duplicate rows | quality |

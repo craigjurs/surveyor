@@ -1,7 +1,7 @@
 ---
 spec_id: SPEC-02
 title: Task declaration, scoring rubric and supervised checks
-version: 2.2.0
+version: 2.3.0
 status: Approved
 depends_on: [SPEC-00@^3, SPEC-01@^4]
 last_updated: 2026-12-23
@@ -84,7 +84,7 @@ phase use category `target`.
 `src/surveyor/scoring/rubrics.toml`:
 
 ```toml
-rubric_version = "1.1.0"
+rubric_version = "1.2.0"
 
 [tasks.any.categories]
 quality = 0.50
@@ -148,6 +148,10 @@ coverage = 0.30
 
 [tasks.representation.checks]
 "coverage.discrepancy" = 0.0
+
+# quality.balance informs and doesn't judge (proposal 0028). The checks table of every task,
+# these five and forecasting, finetune and rag, also holds:
+#   "quality.balance" = 0.0
 ```
 
 Changing any number in this file bumps `rubric_version` (MAJOR if a default weight changes).
@@ -385,3 +389,7 @@ Expectations in SPEC-CAL.
   classes, and R-02.7 covers up to 10 classes (proposal 0015).
 - 2.1.0 (2026-12-17): `target.checked_columns` lets the user confirm strong features, so that they
   stop counting as suspects (proposal 0017).
+- 2.2.0 (2026-12-23): `coverage.discrepancy` has weight 0 in the built-in rubric, which is
+  version 1.1.0 (proposal 0022).
+- 2.3.0 (2026-12-23): `quality.balance` has weight 0 in the built-in rubric, which is version
+  1.2.0 (proposal 0028).

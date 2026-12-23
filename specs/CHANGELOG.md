@@ -4,6 +4,15 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposals 0028 and 0029 accepted.
+
+- SPEC-00 3.2.0: a survey warns on a machine that multiplies matrices wrongly, and is less
+  sure of the checks that fit models there (proposal 0029).
+- SPEC-01 4.1.0: `quality.balance` lists the share of every value of each column with few
+  values, and never judges (proposal 0028).
+- SPEC-02 2.3.0: `quality.balance` has weight 0 in the built-in rubric, which is version 1.2.0.
+- SPEC-07 2.2.0: the digest and the answer of the skills name the most lopsided columns.
+
 Proposals 0021 to 0026 accepted.
 
 - SPEC-03 1.1.0: numeric columns with few values, mostly missing or filled by one value stay out

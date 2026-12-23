@@ -342,3 +342,6 @@ band in the middle of the column with the most variance and scores below `wine` 
 ## 12. Change log
 
 - 1.0.0 (2026-12-12): initial version.
+- 1.1.0 (2026-12-23): proposals 0021 to 0026: which columns form the coverage space, long tails
+  and whole numbers, the outline at 5%, unseen categories in `coverage.reference`, the holes
+  figure, and the hole tests.
