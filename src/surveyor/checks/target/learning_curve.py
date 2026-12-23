@@ -32,7 +32,7 @@ CLEAR_GAIN = 0.02
 @register_check
 class LearningCurve(Check):
     id = "target.learning_curve"
-    version = "2.0.1"
+    version = "2.1.0"
     investigate = ("more-data-estimate",)
     category = "target"
     title = "Learning curve"
@@ -90,6 +90,16 @@ class LearningCurve(Check):
         else:
             summary = f"{metric} has nearly levelled off at {points[-1]['mean']:.2f}: more rows of "
             summary += "the same kind will probably change little."
+        recommendations = ["Collect more rows if you can."] if slope > CLEAR_GAIN else []
+        result = self.result(score=ramp(slope, 0.005, 0.05), summary=summary, evidence={})
+        if ctx.source_sampled and ctx.total_rows is not None and result.severity.value != "pass":
+            # The curve is of the rows that were loaded. The table has more (SPEC-09 4.6.4).
+            summary += f" This was measured on a sample of {len(ctx.data)} rows. The table has "
+            summary += f"{ctx.total_rows}."
+            recommendations.insert(
+                0,
+                "Raise `connectors.max_load_rows` and survey again before you collect more data.",
+            )
         return self.result(
             score=ramp(slope, 0.005, 0.05),
             summary=summary,
@@ -116,5 +126,5 @@ class LearningCurve(Check):
                 ],
                 **sample_note(ctx, ctx.data.iloc[data.rows]),
             },
-            recommendations=["Collect more rows if you can."] if slope > CLEAR_GAIN else [],
+            recommendations=recommendations,
         )

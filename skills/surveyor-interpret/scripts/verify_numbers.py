@@ -8,6 +8,10 @@ digest shows it (0.78), as a percentage of a score (78%), or as it appears in a 
 The grade and the verdict must match too. Lines and sections marked "exploratory" are skipped,
 because those numbers are yours and not Surveyor's.
 
+Where the ``surveyor`` command is not installed, as in a notebook, a line that tells the reader to
+run ``surveyor diff`` or another command is a mismatch too: the reader can't run it there. Write
+the Python form.
+
 Prints the mismatches with the correct values. Exit code 1 when there is one.
 
 From Python: ``from verify_numbers import verify; verify("REPORT.json", open("DRAFT.md").read())``.
@@ -19,6 +23,7 @@ import argparse
 import json
 import math
 import re
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -140,8 +145,51 @@ def _lines_to_check(draft: str) -> list[tuple[int, str]]:
     return kept
 
 
-def verify(report_path: str, draft: str) -> list[dict[str, Any]]:
-    """The mismatches between the draft and the report. An empty list means the draft is fine."""
+_SHELL_FORM = re.compile(
+    r"(?:^|[\s`(\"'])surveyor\s+(scan|profile|digest|diff|tasks|checks|explain|schema|version"
+    r"|skills)\b"
+)
+_PYTHON_FORM = {
+    "scan": "surveyor.survey(...)",
+    "profile": "surveyor.profile_data(...)",
+    "digest": "surveyor.digest(...)",
+    "diff": "surveyor.diff(OLD, NEW).to_text()",
+    "tasks": "surveyor.tasks()",
+    "checks": "surveyor.list_checks()",
+    "explain": "surveyor.explain(...)",
+    "schema": "surveyor.report_schema()",
+    "version": "surveyor.version_info()",
+    "skills": "surveyor.skills",
+}
+
+
+def commands_that_cannot_run(draft: str, command_here: bool | None = None) -> list[dict[str, Any]]:
+    """Lines that name a ``surveyor`` shell command where that command does not exist."""
+    if command_here is None:
+        command_here = shutil.which("surveyor") is not None
+    if command_here:
+        return []
+    problems = []
+    for number, line in enumerate(draft.splitlines(), start=1):
+        for match in _SHELL_FORM.finditer(line):
+            problems.append(
+                {
+                    "kind": "command",
+                    "line": number,
+                    "found": f"surveyor {match.group(1)}",
+                    "expected": "the surveyor command is not installed here, so write the Python "
+                    f"form: {_PYTHON_FORM[match.group(1)]}",
+                    "text": line.strip(),
+                }
+            )
+    return problems
+
+
+def verify(report_path: str, draft: str, command_here: bool | None = None) -> list[dict[str, Any]]:
+    """The mismatches between the draft and the report. An empty list means the draft is fine.
+
+    ``command_here`` says whether the ``surveyor`` command exists; by default it is looked up.
+    """
     report = json.loads(Path(report_path).read_text(encoding="utf-8"))
     digest = digest_data(report_path, 0)
     allowed = allowed_numbers(report, digest)
@@ -202,7 +250,7 @@ def verify(report_path: str, draft: str) -> list[dict[str, Any]]:
                             "text": line.strip(),
                         }
                     )
-    return problems
+    return problems + commands_that_cannot_run(draft, command_here)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -218,7 +266,12 @@ def main(argv: list[str] | None = None) -> int:
         print("Every number matches the report.")
     else:
         for p in problems:
-            print(f"Line {p['line']}: {p['found']} is not in the report ({p['expected']}).")
+            what = (
+                "cannot be run by the reader"
+                if p.get("kind") == "command"
+                else "is not in the report"
+            )
+            print(f"Line {p['line']}: {p['found']} {what} ({p['expected']}).")
             print(f"  {p['text']}")
     return 1 if problems else 0
 

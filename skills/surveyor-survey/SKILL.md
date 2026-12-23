@@ -1,11 +1,11 @@
 ---
 name: surveyor-survey
-description: Survey a dataset before building a model on it, using the Surveyor package. Use when someone asks whether their data is good enough, ready, or fit for a machine learning, forecasting, clustering, fine-tuning or RAG project, wants a data readiness or feasibility check, or asks what is wrong with a dataset before modelling. Use it even when they do not say "Surveyor", for example "can I build a churn model on this file?" or "is this spreadsheet usable for prediction?".
+description: Check whether a table, DataFrame or file is ready for a model, using the Surveyor package. Use when someone asks whether data is ready, good enough, usable or fit for a model that predicts something, or for a machine learning, forecasting, clustering, fine-tuning or RAG project; wants a data readiness, data quality or feasibility check before modelling; or asks what is wrong with a dataset. Use it first, before any profiling or analysis of your own, because Surveyor gives the verdict, the grade and the scores. Use it even when they do not say "Surveyor", for example "is catalog.schema.table ready for a model that predicts churn?", "can I build a churn model on this file?" or "is this spreadsheet usable for prediction?".
 ---
 
 # Survey a dataset
 
-Skill version 0.1.1. Requires data-surveyor ==0.1.1.
+Skill version 0.1.2. Requires data-surveyor ==0.1.2.
 
 Surveyor has two layers. The **package** is the instrument: it measures the data and produces every
 score, grade and verdict. **You** are the technician: you find out what the person wants to build,
@@ -89,6 +89,12 @@ checks data quality only.
 Many files need no preparation: a CSV, TSV, Parquet, Excel sheet, JSON or JSON Lines file with one
 row for each example. Use it as it is.
 
+A table in a data catalog needs none either. Pass its name as `uc://CATALOG.SCHEMA.TABLE` in place
+of `DATA`. In the Python form `DATA` can also be a Spark DataFrame. Do not convert, filter or sample
+a table yourself: the package counts the rows, and when there are more than it loads, it takes a
+fixed sample and records that in the report. A sample you take yourself hides the real size from
+the checks. Write `- none: the table was read as it is` in the log.
+
 When the data is in another form, change the form only (rule 2). `references/preparation.md` has a
 recipe for each common case: an Excel workbook with several sheets, nested JSON, a folder of CSV
 files, a database export.
@@ -122,6 +128,18 @@ Python:  report = surveyor.survey(DATA, task="classification", target="TARGET")
 Add `--groups COLUMN` (`groups="COLUMN"`) when rows belong together.
 
 The scan can take a few minutes on a large table, because some checks fit small models.
+
+If the table was sampled, the report says so (`dataset.sample_fraction` is below 1), and the digest
+repeats it. Tell the person in one sentence, with the two row counts from the digest.
+
+To keep the result in tables for later comparison, and only if the person asks for it:
+
+```
+Shell:   surveyor scan DATA --task classification --target TARGET --json --write-to SINK
+Python:  report.write_to("SINK")
+```
+
+`SINK` is `uc://CATALOG.SCHEMA` or a folder.
 
 If the scan fails, the shell form prints `{"error": {"code", "message", "hint", "details"}}` and the
 Python form raises an error with the same `code` and `hint`. Do what the hint says, fix the *form*

@@ -318,6 +318,63 @@ def skill_used(scenario: dict[str, Any], transcript: str) -> Grade:
     )
 
 
+_COMMAND_LINE = re.compile(
+    r"(?:^|[\s;&|(\"'`])surveyor\s+(?:scan|profile|digest|diff|tasks|checks|explain|schema|version"
+    r"|skills)\b|-m\s+surveyor\b|surveyor\.cli\b|CliRunner"
+)
+
+
+def python_only(transcript: str) -> Grade:
+    """In a run without the ``surveyor`` command, the agent used the Python forms (SPEC-09 7.2)."""
+    text = "The run used the Python forms and never the surveyor command"
+    if not transcript.strip():
+        return Grade("python_only", text, None, "no transcript")
+    found = sorted(
+        {
+            m.group(0).strip(" \"'`(;&|")
+            for m in _COMMAND_LINE.finditer(without_written_text(shell_commands(transcript)))
+        }
+    )
+    return Grade("python_only", text, not found, f"seen: {found}" if found else "none seen")
+
+
+_HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?")
+_RUNS_THE_TEXT = re.compile(r"\b(?:python3?|sh|bash|zsh)\b[^|;&]*<<")
+
+
+def without_written_text(commands: str) -> str:
+    """Shell commands without the text that a here-document writes into a file.
+
+    ``cat > answer.md <<'EOF'`` puts an answer into a file. A command that the answer names did
+    not run. The text of a here-document that goes to an interpreter stays, because it runs.
+    """
+    kept: list[str] = []
+    end: str | None = None
+    for line in commands.splitlines():
+        if end is not None:
+            if line.strip() == end:
+                end = None
+            continue
+        kept.append(line)
+        opened = _HEREDOC.search(line)
+        if opened and not _RUNS_THE_TEXT.search(line):
+            end = opened.group(1)
+    return "\n".join(kept)
+
+
+def shell_commands(transcript: str) -> str:
+    """The text of every shell command the agent ran."""
+    found = []
+    for line in tool_calls(transcript).splitlines():
+        try:
+            command = json.loads(line).get("command")
+        except (json.JSONDecodeError, AttributeError):
+            continue
+        if isinstance(command, str):
+            found.append(command)
+    return "\n".join(found)
+
+
 def tool_calls(transcript: str) -> str:
     """The inputs of every tool call in a stream of JSON events, as one text.
 
@@ -364,6 +421,9 @@ def grade_run(scenario: dict[str, Any], run: Path) -> list[Grade]:
     ]
     if "surveyor-survey" in scenario["skills"]:
         grades.insert(2, no_cleaning(scenario, report_path, work))
+    mode = run / "mode.txt"
+    if mode.exists() and mode.read_text().strip() == "python":
+        grades.append(python_only(transcript))
     return grades
 
 

@@ -62,7 +62,7 @@ def test_checks_list() -> None:
         (check_id, "quality", "any") for check_id in sorted([*QUALITY, "quality.fake"])
     ]
     assert {row[0]: row[1] for row in quality}["quality.outliers"] == "3.0.1"
-    assert lines[9].split() == ["target.balance", "1.0.1", "target", "classification"]
+    assert lines[9].split() == ["target.balance", "1.1.0", "target", "classification"]
 
 
 @pytest.mark.req("R-00.27")
@@ -118,8 +118,8 @@ def test_progress_goes_to_stderr(iris_path: Path) -> None:
 
 def test_human_output_of_the_other_commands() -> None:
     assert "required: target, time, horizon" in cli.invoke(app, ["tasks"]).stdout
-    assert "Report schema 1.3" in cli.invoke(app, ["schema"]).stdout
-    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.1.1 (rubric")
+    assert "Report schema 1.4" in cli.invoke(app, ["schema"]).stdout
+    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.1.2 (rubric")
 
 
 def test_json_error_document_is_valid_for_bad_config(iris_path: Path, tmp_path: Path) -> None:

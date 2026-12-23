@@ -27,6 +27,7 @@ from tests.conftest import make_check
 def strip_volatile(text: str) -> str:
     body = json.loads(text)
     body.pop("generated_at")
+    body.pop("run_id")  # made from generated_at (SPEC-09 6)
     for result in body["results"]:
         result.pop("runtime_s")
     return json.dumps(body)

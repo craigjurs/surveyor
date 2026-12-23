@@ -265,3 +265,13 @@ param = "minority_share"
 values = [0.5, 0.3, 0.2, 0.1, 0.05, 0.01]
 checks = ["target.balance"]
 phase = 2
+
+# Connector milestone C1 (SPEC-09 section 8). Loading a sample of a large table must not shift
+# the overall score. The first fraction is the whole table.
+
+[[sampling]]
+name = "sampling_400k"
+rows = 400_000
+fractions = [1.0, 0.5, 0.2, 0.1, 0.05]
+max_shift = 0.05
+phase = 2

@@ -15,7 +15,7 @@ MIN_ROWS = 30
 @register_check
 class Size(Check):
     id = "quality.size"
-    version = "1.0.1"
+    version = "1.1.0"
     investigate = ("size-options",)
     category = "quality"
     title = "Number of rows"
@@ -33,7 +33,9 @@ class Size(Check):
     )
 
     def run(self, ctx: SurveyContext) -> CheckResult:
-        n_rows = len(ctx.data)
+        # A sample of a large table says nothing about how many rows there are (SPEC-09 4.6.4).
+        sampled = ctx.source_sampled and ctx.total_rows is not None
+        n_rows = ctx.total_rows if sampled and ctx.total_rows is not None else len(ctx.data)
         n_features = len(ctx.feature_columns())
         rows_per_feature = n_rows / max(n_features, 1)
         score = blend(
@@ -54,11 +56,13 @@ class Size(Check):
             score=score,
             severity=severity,
             summary=f"The dataset has {n_rows:,} rows and {n_features:,} usable features, or "
-            f"{rows_per_feature:,.0f} rows for each feature.",
+            f"{rows_per_feature:,.0f} rows for each feature."
+            + (f" Surveyor loaded a sample of {len(ctx.data):,} rows." if sampled else ""),
             evidence={
                 "n_rows": n_rows,
                 "n_features": n_features,
                 "rows_per_feature": rows_per_feature,
-            },
+            }
+            | ({"loaded_rows": len(ctx.data)} if sampled else {}),
             recommendations=advice,
         )

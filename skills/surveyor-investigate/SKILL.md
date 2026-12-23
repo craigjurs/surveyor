@@ -5,7 +5,7 @@ description: Investigate a problem that a Surveyor report flagged, such as targe
 
 # Investigate a Surveyor finding
 
-Skill version 0.1.1. Requires data-surveyor ==0.1.1.
+Skill version 0.1.2. Requires data-surveyor ==0.1.2.
 
 A report says *that* something is wrong and how much it costs. An investigation finds out *why*,
 and what the person can do about it. Each check has a playbook for this. Follow the playbook and
@@ -69,7 +69,8 @@ Every playbook has the same six parts:
 1. **When to use**: the results that lead here.
 2. **Questions to answer**: what the investigation should find out.
 3. **Steps**: analysis steps with short code sketches. Adapt the column names. Save the code you
-   run in the investigation folder so the person can rerun it.
+   run in the investigation folder so the person can rerun it. Save the code itself, also when
+   you ran it in a notebook cell. A file that only points at a cell or a chat is not saved code.
 4. **What to report**: the tables or charts to produce.
 5. **Fix options**: each with its trade-offs and when it is the wrong choice.
 6. **Stop when**: the limits. Respect them. An investigation that sprawls costs more than it finds.
@@ -122,6 +123,10 @@ Python:  surveyor.diff("surveyor-work/surveyor-report.json", "surveyor-work/afte
 The comparison shows the change in the overall score, the verdict, each category and each check.
 It also says whether the data changed (`same_data`) and whether the tool or its settings changed
 (`same_tool`). If `same_tool` is false, part of the change can come from the tool, so say that.
+
+When your answer names the rescan or the comparison as a next step, write it in the form you used
+yourself in this session. If you ran Surveyor through Python, as in a notebook, write the Python
+line and leave the shell line out. A command the person can't run is no help to them.
 
 A fix often moves more than one check. Removing rows with missing values, for example, raises
 `quality.missing` and can lower `quality.size`. Report both.

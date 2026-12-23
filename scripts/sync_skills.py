@@ -8,6 +8,7 @@ Sources and where they go:
 - ``skills/_shared/scripts/``           -> ``skills/<skill>/scripts/``
 - ``skills/_shared/references/hosts/``  -> ``skills/<skill>/references/hosts/``
 - ``docs/concepts/``                    -> ``skills/surveyor-interpret/references/concepts/``
+  (without the page about agent products, which a skill must not name)
 - ``docs/checks/``                      -> ``skills/surveyor-interpret/references/checks/``
 
 The check pages go along because the concept docs link to them.
@@ -28,6 +29,8 @@ SKILLS = ROOT / "skills"
 SHARED = SKILLS / "_shared"
 CONCEPTS_FOR = "surveyor-interpret"
 DOCS = ("concepts", "checks")
+# Pages for people, about agent products. A skill names no product (SPEC-09 4.2), so they stay out.
+NOT_FOR_SKILLS = frozenset({"using-surveyor-with-an-agent.md"})
 STAMP = re.compile(r"^Skill version \S+\. Requires data-surveyor ==\S+\.$", re.MULTILINE)
 
 
@@ -57,6 +60,8 @@ def planned(root: Path = ROOT) -> dict[Path, bytes]:
         wanted[skill / "SKILL.md"] = STAMP.sub(stamp, text, count=1).encode("utf-8")
     for kind in DOCS:
         for source in sorted((root / "docs" / kind).glob("*.md")):
+            if source.name in NOT_FOR_SKILLS:
+                continue
             wanted[skills / CONCEPTS_FOR / "references" / kind / source.name] = source.read_bytes()
     return wanted
 

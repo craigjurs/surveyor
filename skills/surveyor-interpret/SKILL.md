@@ -5,7 +5,7 @@ description: Explain a Surveyor data readiness report and the methods behind it 
 
 # Explain a Surveyor report
 
-Skill version 0.1.1. Requires data-surveyor ==0.1.1.
+Skill version 0.1.2. Requires data-surveyor ==0.1.2.
 
 The report holds measurements. Your job is to say what they mean for this person's project, in
 words they can act on, without changing a single number.
@@ -38,6 +38,11 @@ every time.
 Read the digest, not the raw report. Open the report JSON only when you need one detail that the
 digest leaves out, such as the full evidence of a check. Add `--top 0` (`top=None`) to see every
 check that did not pass.
+
+If the digest's "Data" line says the rows are a sample, say so in your first lines: how many rows
+were surveyed out of how many. Counts that the report marks as estimates (`"estimated": true`, or
+"about" in a summary) are scaled up from the sample, so call them estimates.
+`references/concepts/sampling-large-tables.md` explains the method.
 
 If the person has only the HTML file, ask for the JSON file that was written next to it, or run the
 scan again with the `surveyor-survey` skill.
@@ -119,7 +124,8 @@ Python:  from verify_numbers import verify; verify("REPORT.json", open("surveyor
 ```
 
 It compares every number near a check ID, a category name or the words score, grade, verdict and
-confidence with the report. For each mismatch it prints the line and the correct value. Fix the
+confidence with the report. Where the `surveyor` command is not installed, it also reports each
+line that tells the person to run that command: rewrite such a line in the Python form. For each mismatch it prints the line and the correct value. Fix the
 draft and run it again until it reports none (the Python form returns an empty list). Then send
 the text of the draft as your answer.
 
@@ -138,3 +144,7 @@ by hand:
 Shell:   surveyor diff OLD.json NEW.json
 Python:  surveyor.diff("OLD.json", "NEW.json").to_text()
 ```
+
+When your answer names this step, write it in the form you used yourself in this session. If you
+ran Surveyor through Python, as in a notebook, write the Python line and leave the shell line out.
+A command the person can't run is no help to them.

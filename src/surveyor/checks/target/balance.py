@@ -21,7 +21,7 @@ SHOW_ALL_CLASSES = 20
 @register_check
 class Balance(Check):
     id = "target.balance"
-    version = "1.0.1"
+    version = "1.1.0"
     investigate = ("imbalance-options",)
     category = "target"
     title = "Class balance"
@@ -46,7 +46,11 @@ class Balance(Check):
             return self.skip("needs at least 2 classes")
         shares = counts / counts.sum()
         entropy = float(-(shares * np.log(shares)).sum() / np.log(len(counts)))
-        smallest, largest = int(counts.min()), int(counts.max())
+        seen_smallest, seen_largest, seen = int(counts.min()), int(counts.max()), int(counts.sum())
+        # With a sample of a large table, the counts are estimates for the table (SPEC-09 4.6.4).
+        # Shares and ratios need no scaling, and rare labels are hidden by the rows that were seen.
+        about = "about " if ctx.source_sampled else ""
+        smallest = ctx.population(seen_smallest)
         by_label = dict(zip(labels, counts.tolist(), strict=True))
         if len(labels) > SHOW_ALL_CLASSES:
             by_label = mask_rare_labels(by_label, ctx.config.privacy.min_label_count)
@@ -54,12 +58,15 @@ class Balance(Check):
         evidence: dict[str, Any] = {
             "n_classes": len(labels),
             "min_class_count": smallest,
-            "imbalance_ratio": largest / smallest,
+            "imbalance_ratio": seen_largest / seen_smallest,
             "norm_entropy": entropy,
             "classes": [
-                {"label": label, "count": n, "share": n / int(counts.sum())} for label, n in table
+                {"label": label, "count": ctx.population(n), "share": n / seen}
+                for label, n in table
             ],
         }
+        if ctx.source_sampled:
+            evidence["estimated"] = True
         advice = []
         if entropy < 0.7:
             advice.append(
@@ -68,13 +75,13 @@ class Balance(Check):
             )
         if smallest < 50:
             advice.append(
-                f"Collect more rows of the smallest class. It has {count(smallest, 'row')}."
+                f"Collect more rows of the smallest class. It has {about}{count(smallest, 'row')}."
             )
         return self.result(
             score=blend([(ramp(smallest, 200, 20), 0.5), (ramp(entropy, 0.90, 0.40), 0.5)]),
             severity=Severity.FAIL if smallest < 10 else None,
-            summary=f"{len(labels)} classes; the smallest has {count(smallest, 'row')} "
-            f"({percent(smallest / int(counts.sum()))}).",
+            summary=f"{len(labels)} classes; the smallest has {about}{count(smallest, 'row')} "
+            f"({percent(seen_smallest / seen)}).",
             evidence=evidence,
             recommendations=advice,
         )

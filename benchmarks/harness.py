@@ -79,12 +79,26 @@ class Ordering(_Entry):
     metric: str = "overall"
 
 
+class Sampling(_Entry):
+    """A large synthetic table, surveyed whole and from smaller and smaller samples (SPEC-09 8).
+
+    The overall score of every sample must stay within ``max_shift`` of the score of the whole
+    table, so that loading a sample of a large table does not change the verdict.
+    """
+
+    rows: int
+    fractions: list[float]
+    max_shift: float = 0.05
+    seed: int = 0
+
+
 class Manifest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     dataset: list[Dataset] = []
     variant: list[Variant] = []
     ladder: list[Ladder] = []
     ordering: list[Ordering] = []
+    sampling: list[Sampling] = []
 
 
 class Outcome(BaseModel):
@@ -103,7 +117,13 @@ class Outcome(BaseModel):
 
 def load_manifest(path: Path) -> Manifest:
     manifest = Manifest.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
-    groups = (manifest.dataset, manifest.variant, manifest.ladder, manifest.ordering)
+    groups = (
+        manifest.dataset,
+        manifest.variant,
+        manifest.ladder,
+        manifest.ordering,
+        manifest.sampling,
+    )
     names = [entry.name for group in groups for entry in group]
     if repeated := sorted({n for n in names if names.count(n) > 1}):
         raise ValueError(f"manifest names are used twice: {repeated}")
@@ -144,7 +164,8 @@ def run(
     ladders = [la for la in manifest.ladder if chosen(la)]
     needed = {name for o in orderings for name in (o.better, o.worse)}
     entries = {e.name: e for e in [*manifest.dataset, *manifest.variant]}
-    if only and not (orderings or ladders or only in entries):
+    samplings = [s for s in manifest.sampling if chosen(s)]
+    if only and not (orderings or ladders or samplings or only in entries):
         raise ValueError(f"nothing in the manifest is called {only!r}")
 
     outcome = Outcome()
@@ -192,6 +213,9 @@ def run(
             args = {**fixed, **ladder.args, ladder.param: step}
             reports.append(scan(flawed(ladder.base, ladder.transform, args), ladder.base))
         _test_ladder(outcome, ladder, reports)
+
+    for entry in samplings:
+        _test_sampling(outcome, entry, survey_fn)
 
     for order in orderings:
         if order.better in outcome.reports and order.worse in outcome.reports:
@@ -247,6 +271,48 @@ def _test_ladder(outcome: Outcome, ladder: Ladder, reports: list[Report]) -> Non
             continue
         rho = ladder_correlation(known)
         outcome.record(f"{ladder.name}:{key}", rho <= -ladder.min_spearman, f"Spearman {rho:.3f}")
+
+
+def sampling_table(rows: int, seed: int) -> pd.DataFrame:
+    """A classification table of ``rows`` rows with a rare class, missing values and copies."""
+    made = synth.make_tabular(n=2 * rows, seed=seed, signal=0.6)[0]
+    made = synth.with_imbalance(made, "target", minority_share=0.03, seed=seed)
+    made = made.head(rows).reset_index(drop=True)
+    made = synth.with_missing(made, 0.12, cols=["x0", "x1", "c0"], seed=seed)
+    return synth.with_duplicates(made, 0.04, seed=seed)
+
+
+def _test_sampling(outcome: Outcome, entry: Sampling, survey_fn: SurveyFn) -> None:
+    from surveyor.testing.fakes import FakeSparkFrame
+
+    table = sampling_table(entry.rows, entry.seed)
+    scores: list[float | None] = []
+    loaded: list[float | None] = []
+    for fraction in entry.fractions:
+        limit = max(1, round(len(table) * fraction))
+        report = survey_fn(
+            FakeSparkFrame(table),
+            task="classification",
+            target="target",
+            config={"connectors": {"max_load_rows": limit}},
+        )
+        scores.append(report.overall.score)
+        loaded.append(report.dataset.sample_fraction)
+    outcome.ladders[entry.name] = {
+        "value": list(entry.fractions),
+        "loaded_fraction": loaded,
+        "overall": scores,
+    }
+    whole = scores[0]
+    if whole is None or any(s is None for s in scores):
+        outcome.record(f"{entry.name}:overall", False, "some steps have no score")
+        return
+    shift = max(abs(s - whole) for s in scores if s is not None)
+    outcome.record(
+        f"{entry.name}:overall",
+        shift <= entry.max_shift,
+        f"largest shift {shift:.3f}, allowed {entry.max_shift:g}",
+    )
 
 
 def _test_ordering(outcome: Outcome, order: Ordering) -> None:

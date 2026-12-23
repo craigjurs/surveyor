@@ -10,6 +10,16 @@ from surveyor.report.json_io import load_report
 from surveyor.report.models import Report
 
 
+def _report(report: Report | str | Path, sink: str | Path | None) -> Report:
+    if isinstance(report, Report):
+        return report
+    if sink is None:
+        return load_report(report)
+    from surveyor.io.sinks import load_run
+
+    return load_run(sink, str(report))
+
+
 class Side(BaseModel):
     fingerprint: str
     config_digest: str
@@ -52,9 +62,15 @@ class ReportDiff(BaseModel):
         return _text(self)
 
 
-def diff(a: Report | str | Path, b: Report | str | Path) -> ReportDiff:
-    """What changed from report ``a`` to report ``b``."""
-    first, second = (r if isinstance(r, Report) else load_report(r) for r in (a, b))
+def diff(
+    a: Report | str | Path, b: Report | str | Path, sink: str | Path | None = None
+) -> ReportDiff:
+    """What changed from report ``a`` to report ``b``.
+
+    Each is a report or the path of a report file. With ``sink``, each is the ``run_id`` of a run
+    stored in the report tables of that sink (``uc://catalog.schema`` or a folder).
+    """
+    first, second = (_report(r, sink) for r in (a, b))
     in_a = {r.check_id: r for r in first.results}
     in_b = {r.check_id: r for r in second.results}
     shared = [name for name in in_a if name in in_b]

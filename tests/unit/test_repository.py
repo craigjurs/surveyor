@@ -48,8 +48,8 @@ def test_python_versions_and_backend() -> None:
 @pytest.mark.req("R-00.4")
 def test_core_dependencies() -> None:
     assert {d.replace("'", '"') for d in PROJECT["dependencies"]} == {
-        "numpy>=1.24",
-        "pandas>=2.0",
+        "numpy>=1.23",
+        "pandas>=1.5",
         "scipy>=1.11",
         "scikit-learn>=1.3",
         "pydantic>=2.5",
@@ -156,3 +156,49 @@ def test_release_workflow_is_safe() -> None:
     assert "test.pypi.org" in jobs["testpypi"]["steps"][-1]["with"]["repository-url"]
     assert "secrets." not in text
     assert "password" not in "".join(str(job) for job in jobs.values())
+
+
+@pytest.mark.req("R-09.1")
+def test_the_documentation_check_is_recorded() -> None:
+    record = (ROOT / "docs/adr/0019-unity-catalog-and-report-tables.md").read_text(encoding="utf-8")
+    for subject in ("databricks-sql-connector", "xxhash64", "DESCRIBE HISTORY", "Genie Code"):
+        assert subject in record
+    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'databricks = ["databricks-sql-connector[pyarrow]>=4.0,<5", "databricks-sdk>=' in project
+
+
+@pytest.mark.req("R-09.20")
+def test_the_databricks_guide_covers_what_the_spec_lists() -> None:
+    guide = (ROOT / "docs/databricks.md").read_text(encoding="utf-8")
+    for part in (
+        "%pip install data-surveyor",
+        'surveyor.skills.install(host="genie-code")',
+        'surveyor.survey(\n    "uc://main.sales.orders"',
+        'report.write_to("uc://main.surveyor")',
+        "Genie Agent",
+    ):
+        assert part in guide, part
+
+
+@pytest.mark.req("R-09.27")
+def test_each_host_has_a_checklist_with_the_same_six_steps() -> None:
+    hosts = tomllib.loads((ROOT / "src/surveyor/_hosts.toml").read_text(encoding="utf-8"))
+    for host in sorted(set(hosts) - {"generic"}):
+        page = (ROOT / "docs" / "hosts" / f"{host}.md").read_text(encoding="utf-8")
+        steps = re.findall(r"^- \[[ x]\] \*\*(\d+)\. (.+?)\*\*", page, re.MULTILINE)
+        assert [number for number, _ in steps][:6] == list("123456"), host
+        assert "**Status:" in page and "## Result" in page, host
+        assert "surveyor digest" in page or "surveyor.digest" in page, host
+    genie = (ROOT / "docs/hosts/genie-code.md").read_text(encoding="utf-8")
+    for extra in ("PERMISSION_DENIED", "fingerprint == b.dataset.fingerprint", "write_to"):
+        assert extra in genie
+
+
+@pytest.mark.req("R-09.21")
+def test_the_skill_and_io_functions_need_no_second_import() -> None:
+    """Found in the first run in a workspace: ``surveyor.skills`` was missing after the import."""
+    code = (
+        "import surveyor; surveyor.skills.install; surveyor.skills.list_skills; surveyor.io.resolve"
+    )
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr

@@ -25,7 +25,7 @@ _DELIMITERS = ",;\t|"
 
 
 @dataclass(frozen=True)
-class LoadedData:
+class FileData:
     frame: pd.DataFrame
     loader: str
     """``dataframe``, or the file kind: ``csv``, ``parquet``, ``excel``, ``json`` or ``jsonl``."""
@@ -60,10 +60,10 @@ def read(
     sheet: str | int | None = None,
     na_values: Sequence[str] = DEFAULT_NA_VALUES,
     thousands: str | None = None,
-) -> LoadedData:
+) -> FileData:
     """``load()`` that also says how the file was read."""
     if isinstance(path, pd.DataFrame):
-        return LoadedData(path, "dataframe")
+        return FileData(path, "dataframe")
     path = Path(path)
     if not path.exists():
         raise InputError(
@@ -137,15 +137,15 @@ def unique_names(names: Iterable[object]) -> tuple[list[str], list[str]]:
     ]
 
 
-def _read_parquet(path: Path) -> LoadedData:
+def _read_parquet(path: Path) -> FileData:
     _need("pyarrow", path)
     frame = pd.read_parquet(path, engine="pyarrow")
     if any(name is not None for name in frame.index.names):
         frame = frame.reset_index()  # a named index is data, and checks only look at columns
-    return LoadedData(frame, "parquet")
+    return FileData(frame, "parquet")
 
 
-def _read_excel(path: Path, sheet: str | int | None, options: dict[str, Any]) -> LoadedData:
+def _read_excel(path: Path, sheet: str | int | None, options: dict[str, Any]) -> FileData:
     _need("openpyxl", path)
     place = 0 if sheet is None else sheet
 
@@ -155,10 +155,10 @@ def _read_excel(path: Path, sheet: str | int | None, options: dict[str, Any]) ->
 
     frame = _parse_with_markers(parse, options)
     frame, notes = _restore_names(frame, parse)
-    return LoadedData(frame, "excel", warnings=notes)
+    return FileData(frame, "excel", warnings=notes)
 
 
-def _read_json(path: Path, encoding: str | None, *, lines: bool) -> LoadedData:
+def _read_json(path: Path, encoding: str | None, *, lines: bool) -> FileData:
     text, used, notes = _decode(path, encoding)
     # pandas would turn "007" into 7 and guess dates from column names, so parse here instead.
     records = (
@@ -168,7 +168,7 @@ def _read_json(path: Path, encoding: str | None, *, lines: bool) -> LoadedData:
     )
     if not isinstance(records, list) or not all(isinstance(r, dict) for r in records):
         raise ValueError("not a list of records")
-    return LoadedData(pd.DataFrame(records), "jsonl" if lines else "json", used, notes)
+    return FileData(pd.DataFrame(records), "jsonl" if lines else "json", used, notes)
 
 
 def _decode(path: Path, encoding: str | None) -> tuple[str, str, list[str]]:
@@ -196,7 +196,7 @@ def _encoding_note(used: str, asked: str | None) -> list[str]:
 
 def _read_text(
     path: Path, sep: str | None, encoding: str | None, options: dict[str, Any]
-) -> LoadedData:
+) -> FileData:
     with path.open("rb") as handle:
         head = handle.read(SNIFF_BYTES)
     candidates = [encoding] if encoding else _encodings(head)
@@ -205,7 +205,7 @@ def _read_text(
             frame, notes = _read_delimited(path, head, sep, candidate, options)
         except UnicodeDecodeError:
             continue
-        return LoadedData(frame, "csv", candidate, _encoding_note(candidate, encoding) + notes)
+        return FileData(frame, "csv", candidate, _encoding_note(candidate, encoding) + notes)
     raise ValueError("no encoding fits")
 
 

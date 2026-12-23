@@ -268,3 +268,69 @@ def test_trigger_prompts() -> None:
         assert sum(p["skill"] != name for p in prompts) >= 20
     assert sum(p["skill"] is None for p in prompts) >= 20
     assert all(len(p["prompt"]) > 40 for p in prompts)
+
+
+@pytest.mark.req("R-09.22")
+def test_a_python_only_run_is_graded_on_the_forms_it_used(tmp_path: Path) -> None:
+    """SPEC-09 7.2: the scenarios run again with the agent restricted to the Python forms."""
+    scenario = SCENARIOS[0]
+    folder = finished_run(scenario, tmp_path / "run-1")
+    assert "python_only" not in passed(scenario, folder)  # an ordinary run is not graded on it
+
+    def transcript(*commands: str) -> str:
+        calls = [{"type": "tool_use", "name": "Bash", "input": {"command": c}} for c in commands]
+        calls += [{"type": "tool_use", "name": "Write", "input": {"content": "surveyor scan x"}}]
+        return json.dumps({"message": {"content": calls}})
+
+    (folder / "mode.txt").write_text("python\n")
+    good = transcript(
+        "python scripts/check_env.py",
+        "python -c \"import surveyor; surveyor.survey('d.csv').to_json()\"",
+        "python .claude/skills/surveyor-survey/scripts/digest.py surveyor-work/report.json",
+        "ls surveyor-work && cat surveyor-work/prep_log.md",
+    )
+    (folder / "transcript.jsonl").write_text(good)
+    assert passed(scenario, folder)["python_only"] is True
+    for command in (
+        "surveyor scan d.csv --json",
+        "cd work && surveyor digest r.json",
+        "python -m surveyor scan d.csv",
+        "python -c 'from surveyor.cli.main import app; app()'",
+    ):
+        assert graders.python_only(transcript(command)).passed is False, command
+    # An answer that names the command is text in a file. A script fed to an interpreter runs.
+    written = "cat > surveyor-work/answer.md <<'EOF'\nCompare with `surveyor diff A B`.\nEOF\nls"
+    assert graders.python_only(transcript(written)).passed is True
+    fed = "sh <<'EOF'\nsurveyor scan d.csv\nEOF"
+    assert graders.python_only(transcript(fed)).passed is False
+    assert graders.python_only("").passed is None
+    assert run.GATES["python_only"] == 1.0
+
+
+def test_the_python_only_environment_has_no_surveyor_command(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import shutil
+    import subprocess
+    import sys
+
+    monkeypatch.setattr(run, "RESULTS", tmp_path)
+    usual, restricted = run.agent_env(), run.agent_env(python_only=True)
+    assert shutil.which("surveyor", path=usual["PATH"]) is not None
+    assert shutil.which("surveyor", path=restricted["PATH"]) is None
+    python = shutil.which("python", path=restricted["PATH"])
+    assert python is not None and Path(python).parent == tmp_path / ".python-only-bin"
+    done = subprocess.run(
+        [python, "-c", "import surveyor, sys; print(sys.executable)"],
+        capture_output=True,
+        text=True,
+        env=restricted,
+    )
+    assert done.returncode == 0 and Path(done.stdout.strip()) == Path(sys.executable)
+
+    other = tmp_path / "elsewhere"
+    other.mkdir()
+    (other / "surveyor").write_text("#!/bin/sh\n")
+    monkeypatch.setenv("PATH", f"{other}:/usr/bin:/bin")
+    with pytest.raises(SystemExit, match="outside this environment"):
+        run.agent_env(python_only=True)

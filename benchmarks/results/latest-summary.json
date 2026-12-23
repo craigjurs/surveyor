@@ -1,6 +1,6 @@
 {
-  "git_sha": "55ef60a-dirty",
-  "surveyor_version": "0.1.1",
+  "git_sha": "8eef08a",
+  "surveyor_version": "0.1.2",
   "rubric_version": "1.0.0",
   "results": {
     "iris": {
@@ -650,6 +650,7 @@
     "wine_label_noise:target.signal": "pass",
     "wine_label_noise:overall": "pass",
     "breast_cancer_minority:target.balance": "pass",
+    "sampling_400k:overall": "pass",
     "hospital_clean_over_dirty": "pass",
     "flights_clean_over_dirty": "pass",
     "beers_clean_over_dirty": "pass",

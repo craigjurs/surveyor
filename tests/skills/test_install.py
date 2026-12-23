@@ -130,7 +130,7 @@ def test_list_and_path() -> None:
     assert [s.name for s in found] == NAMES
     assert all(s.version == surveyor.__version__ for s in found)
     assert all("SKILL.md" in s.files and "scripts/digest.py" in s.files for s in found)
-    assert found[2].description.startswith("Survey a dataset before building a model")
+    assert found[2].description.startswith("Check whether a table, DataFrame or file is ready")
     assert (skills.path() / "surveyor-survey" / "SKILL.md").is_file()
     printed = cli.invoke(app, ["skills", "list"]).stdout
     assert printed.count(surveyor.__version__) == 3

@@ -25,7 +25,7 @@ def printed(*args: str) -> Any:
 
 def steady(report: dict[str, Any]) -> dict[str, Any]:
     """A report without the parts that differ from run to run."""
-    body = {k: v for k, v in report.items() if k != "generated_at"}
+    body = {k: v for k, v in report.items() if k not in ("generated_at", "run_id")}
     body["results"] = [{**r, "runtime_s": 0.0} for r in body["results"]]
     return body
 

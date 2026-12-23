@@ -74,7 +74,7 @@ def report_with(
 def test_the_report_holds_the_weights_that_applied() -> None:
     df = synth.make_tabular(n=300, seed=1)[0]
     report = surveyor.survey(df, task="classification", target="target")
-    assert report.schema_version == "1.3"
+    assert report.schema_version >= "1.3"
     assert report.rubric is not None
     assert report.rubric.categories == {k: c.weight for k, c in report.category_scores.items()}
     assert set(report.rubric.checks) == {r.check_id for r in report.results}
@@ -217,7 +217,7 @@ def test_diff_of_clean_and_degraded_data(tmp_path: Path) -> None:
     assert found.a.versions == {
         "surveyor": surveyor.__version__,
         "rubric": "1.0.0",
-        "schema": "1.3",
+        "schema": "1.4",
     }
 
     same = surveyor.diff(a, a)

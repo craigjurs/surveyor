@@ -134,6 +134,18 @@ def test_verify_checks_a_number_against_its_own_check(report: Path) -> None:
     assert len(problems(report, f"`{a}` has a score of {score_b}.")) == 1
 
 
+@pytest.mark.req("R-09.22")
+def test_verify_flags_a_command_the_reader_cannot_run(report: Path) -> None:
+    """In a place without the surveyor command, an answer must name the Python form."""
+    draft = "Scan again and compare the two reports with `surveyor diff OLD.json NEW.json`.\n"
+    python = 'Compare with `surveyor.diff("OLD.json", "NEW.json").to_text()`. Surveyor diffs.\n'
+    assert verify_numbers.verify(str(report), draft, command_here=True) == []
+    found = verify_numbers.verify(str(report), draft, command_here=False)
+    assert [(p["kind"], p["line"], p["found"]) for p in found] == [("command", 1, "surveyor diff")]
+    assert "surveyor.diff(OLD, NEW).to_text()" in found[0]["expected"]
+    assert verify_numbers.verify(str(report), python, command_here=False) == []
+
+
 @pytest.mark.req("R-07.2")
 def test_verify_skips_what_is_marked_exploratory(report: Path) -> None:
     draft = (
@@ -158,9 +170,35 @@ def test_check_env_here() -> None:
         "expected": surveyor.__version__,
         "how": "python",
         "action": "",
+        "unmet": [],
     }
     done = run("check_env.py")
     assert done.returncode == 0 and json.loads(done.stdout) == found
+
+
+@pytest.mark.req("R-07.7")
+def test_check_env_names_requirements_that_are_too_old(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Found in a workspace: an install without requirements said nothing about what it lacked."""
+    from importlib import metadata
+
+    real = metadata.version
+
+    def version(name: str) -> str:
+        if name == "pandas":
+            return "1.4.4"
+        if name == "jinja2":
+            raise metadata.PackageNotFoundError(name)
+        return real(name)
+
+    monkeypatch.setattr(metadata, "version", version)
+    found = check_env.check_env()
+    assert found["ok"] is False
+    assert isinstance(found["unmet"], list)
+    assert sorted(found["unmet"]) == [
+        "jinja2 is missing (needs >=3.1)",
+        "pandas 1.4.4 (needs >=1.5)",
+    ]
+    assert "no --no-deps" in str(found["action"])
 
 
 @pytest.mark.req("R-07.7")
