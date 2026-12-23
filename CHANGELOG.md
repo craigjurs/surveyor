@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+### Changed
+
+- The summary of `coverage.holes` names the columns that were left out of the gap search, and
+  why. No score changes.
+- Proposals 0021 to 0026 are accepted and written into SPEC-03 1.1.0 and SPEC-02 2.2.0. The
+  package already worked this way.
+
 ## [0.2.0] - 2026-12-23
 
 Phase 3: coverage. Not published to PyPI yet.

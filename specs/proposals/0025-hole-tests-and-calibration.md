@@ -1,8 +1,8 @@
 ---
 proposal: 0025
 title: Hole tests and calibration variants that the method can meet
-affects: [SPEC-03@1.0.0, sections 7 and 8, SPEC-CAL manifest]
-status: Proposed
+affects: [SPEC-03@1.0.0 (now 1.1.0), sections 7 and 8, SPEC-CAL manifest]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem

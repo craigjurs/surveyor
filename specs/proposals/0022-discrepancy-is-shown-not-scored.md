@@ -1,8 +1,8 @@
 ---
 proposal: 0022
 title: coverage.discrepancy is shown and does not count in the score
-affects: [SPEC-03@1.0.0, section 4.4.4, SPEC-02 rubric]
-status: Proposed
+affects: [SPEC-03@1.0.0 (now 1.1.0), section 4.4.4, SPEC-02 rubric]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem

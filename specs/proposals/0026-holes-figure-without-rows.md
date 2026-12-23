@@ -1,8 +1,8 @@
 ---
 proposal: 0026
 title: The holes figure shows filled areas, not single rows
-affects: [SPEC-03@1.0.0, section 4.4.1]
-status: Proposed
+affects: [SPEC-03@1.0.0 (now 1.1.0), section 4.4.1]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem
