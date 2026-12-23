@@ -25,6 +25,9 @@ if TYPE_CHECKING:
 
 PAIR_PROBE_POWER = 10
 PAIR_DIRECTIONS = 64
+PAIR_REGION_EPS = 2.0 / 2 ** (PAIR_PROBE_POWER / 2)
+"""Twice the usual distance between two of the 1,024 probes of a pair. With many rows the ruler
+is shorter than that, and hole probes would never join into a region."""
 RANK_ROWS = 10_000
 WORST_PAIRS = 5
 SCORED_QUANTILE = 0.9
@@ -101,6 +104,7 @@ class Pairwise(Check):
                 grid_floor=config.grid_floor,
                 rng=rng,
                 power=PAIR_PROBE_POWER,
+                min_region_eps=PAIR_REGION_EPS,
             )
             entry: dict[str, Any] = {
                 "features": [space.columns[a], space.columns[b]],

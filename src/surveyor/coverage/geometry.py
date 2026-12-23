@@ -197,6 +197,7 @@ def find_holes(
     rng: np.random.Generator,
     power: int | None = None,
     grid_floor: bool = False,
+    min_region_eps: float = 0.0,
 ) -> HoleAnalysis:
     """Envelope, probes, ruler and hole regions of one set of points in the unit cube."""
     envelope = Envelope.fit(points, n_directions, quantile, rng)
@@ -209,7 +210,7 @@ def find_holes(
         envelope=envelope,
         probes=probes,
         hole=hole,
-        regions=regions(probes.inside_points[hole], REGION_EPS * tau),
+        regions=regions(probes.inside_points[hole], max(REGION_EPS * tau, min_region_eps)),
     )
 
 

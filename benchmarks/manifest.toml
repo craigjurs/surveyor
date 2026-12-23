@@ -23,6 +23,7 @@ phase = 1
 expect.categories.quality.min_score = 0.8
 expect.verdict = ["GO", "CAUTION"]
 expect.checks."target.signal".min_score = 0.8
+expect.categories.coverage.min_score = 0.0
 
 [[dataset]]
 name = "breast_cancer"
@@ -34,6 +35,7 @@ phase = 1
 expect.categories.quality.min_score = 0.8
 expect.verdict = ["GO", "CAUTION"]
 expect.min_overall = 0.70
+expect.categories.coverage.min_score = 0.0
 
 [[dataset]]
 name = "diabetes"
@@ -275,3 +277,62 @@ rows = 400_000
 fractions = [1.0, 0.5, 0.2, 0.1, 0.05]
 max_shift = 0.05
 phase = 2
+
+# Phase 3 (SPEC-03 section 8). Coverage is reported for well-known datasets, and an empty region
+# that is cut into the data lowers it.
+
+[[dataset]]
+name = "california_housing"
+source = "sklearn:fetch_california_housing"
+task = "regression"
+target = "MedHouseVal"
+phase = 3
+expect.verdict = ["GO", "CAUTION"]
+expect.categories.coverage.min_score = 0.0
+
+[[dataset]]
+name = "gaussian_4d"
+source = "gaussian:4x20000"
+offline = true
+phase = 3
+
+# A band in the middle of the column with the most variance (proline, median 673.5).
+[[variant]]
+name = "wine+hole"
+base = "wine"
+transform = "with_hole"
+args = { cols = ["proline", "magnesium"], center = [673.5, 98.0], radius = 150.0 }
+phase = 3
+
+[[ordering]]
+name = "wine_over_wine_with_hole"
+better = "wine"
+worse = "wine+hole"
+metric = "coverage"
+phase = 3
+
+# A tube through two of four columns. Under radius 1 nothing can be seen in 4D.
+[[ladder]]
+name = "gaussian_hole"
+base = "gaussian_4d"
+transform = "with_hole"
+param = "radius"
+values = [0.0, 0.5, 1.0, 1.5, 2.0]
+args = { cols = ["x0", "x1"], center = [0.0, 0.0] }
+checks = ["coverage.holes", "coverage.pairwise"]
+phase = 3
+
+# The Central Valley around Fresno: 1.2 degrees around 36.7 N, 119.8 W.
+[[variant]]
+name = "california+region_drop"
+base = "california_housing"
+transform = "with_hole"
+args = { cols = ["Latitude", "Longitude"], center = [36.7, -119.8], radius = 1.2 }
+phase = 3
+
+[[ordering]]
+name = "california_over_region_drop"
+better = "california_housing"
+worse = "california+region_drop"
+metric = "coverage.pairwise"
+phase = 3

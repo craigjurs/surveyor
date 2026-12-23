@@ -22,5 +22,4 @@ COVERAGE_SPACE = "coverage_space"
 or None when the data has fewer than two usable numeric columns."""
 
 COVERAGE_HOLES = "coverage_holes"
-"""The hole analysis of all rows: a ``surveyor.coverage.holes.HoleAnalysis``."""
-
+"""The hole analysis of all rows: a ``surveyor.coverage.geometry.HoleAnalysis``."""
