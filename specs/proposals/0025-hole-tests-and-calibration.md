@@ -17,7 +17,7 @@ Three expectations in SPEC-03 can't be met by the method that the same spec defi
    hole fraction of 0.13. The spec gives `coverage.pairwise` exactly this purpose in 4.4.3.
 2. **Section 8, `wine+hole` with a coverage drop of 0.15 or more.** `wine` has 178 rows and 13
    columns. Removing a band of 150 around the median of `proline`, the column with the most
-   variance, leaves 118 rows. Coverage goes from 0.88 to 0.83 as specified, and from 1.00 to 0.90
+   variance, leaves 118 rows. Coverage goes from 0.88 to 0.83 as specified, and from 1.00 to 0.86
    with proposals 0021 to 0024. The variant scores lower, as SPEC-CAL asks. A drop of 0.15 is
    out of reach: `coverage.holes` works in 8 combined dimensions and sees nothing, so only
    `coverage.pairwise` reacts, and the category is a mean of several checks.
@@ -26,8 +26,8 @@ Three expectations in SPEC-03 can't be met by the method that the same spec defi
    and 0024), so nothing can drop: coverage is 0.18 with and without the region. With proposals
    0021 to 0024, removing the Central Valley around Fresno (1.2 degrees around 36.7 N, 119.8 W,
    1,099 rows) raises the empty share of latitude with longitude from 0.25 to 0.46 and lowers
-   `coverage.pairwise` from 0.72 to 0.50. The coverage category goes from 0.91 to 0.83, a drop of
-   0.07, because the category is a mean of several checks. A region at the edge of the data, such
+   `coverage.pairwise` from 0.72 to 0.50. The coverage category goes from 0.86 to 0.75, a drop of
+   0.11, because the category is a mean of several checks. A region at the edge of the data, such
    as Los Angeles, moves the outline and opens no hole: it is not found either way.
 
 ## Proposed change (exact new text or formula)

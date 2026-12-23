@@ -42,6 +42,10 @@ brackets.
 | Gaussian, 3,000 rows, clean: holes / density | 1.00 / 1.00 | 1.00 / 0.93 | 1.00 / 0.55 |
 | The same with a planted hole of radius 1: holes | 0.59 | 0.26 | 0.00 |
 
+These were measured before `coverage.density` got its rule of 20 cells (ADR-0020). With that
+rule and the outline at 5%, the calibration run gives `california_housing` 0.86 (0.953 GO) and
+`iris` 0.69, because the density check no longer adds a 1.00 from a handful of cells.
+
 At 5% the planted hole is found more clearly, because it fills a larger share of a smaller
 outline, and clean data still passes. At 10% `coverage.density` starts to raise a false alarm on a
 clean Gaussian, so 5% is the widest setting that works on all of these.

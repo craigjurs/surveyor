@@ -33,8 +33,6 @@ most real tables. Each cause has a proposal with numbers, and each fix is a sett
 
 Smaller readings are in ADR-0020.
 
-- The header of SPEC-03 depends on `SPEC-01@^4` and `SPEC-02@^2`. Those specs are at 2.0.0 and
-  1.1.0. I read it as a slip in the header.
 - 4.4.4 says "low weight" and gives none (proposal 0022).
 - 4.1 doesn't say what happens to a numeric column whose clipped range is zero. It is dropped and
   listed.
