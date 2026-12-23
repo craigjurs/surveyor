@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+### Fixed
+
+- Coverage results no longer depend on the processor. With NumPy 1.23.5, on a processor that its
+  OpenBLAS takes for Cooper Lake, `a @ b` returns wrong numbers, and the coverage checks then
+  skipped or reported other scores. Surveyor's own matrix products now avoid BLAS (ADR-0021).
+
 ### Changed
 
 - `verify_numbers.py` of the skills no longer reads "holding it back from GO" as a claim that

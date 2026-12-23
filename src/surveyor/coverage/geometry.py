@@ -17,6 +17,8 @@ from scipy.stats import qmc
 from sklearn.cluster import DBSCAN
 from sklearn.neighbors import NearestNeighbors
 
+from surveyor.core.linalg import product
+
 if TYPE_CHECKING:
     Floats = npt.NDArray[np.float64]
     Ints = npt.NDArray[np.intp]
@@ -100,13 +102,13 @@ class Envelope:
         extra = rng.standard_normal((max(n_directions - d, 0), d))
         extra /= np.linalg.norm(extra, axis=1, keepdims=True)
         directions = np.vstack([np.eye(d), extra])[: max(n_directions, d)]
-        lo, hi = np.quantile(points @ directions.T, [quantile, 1.0 - quantile], axis=0)
+        lo, hi = np.quantile(product(points, directions.T), [quantile, 1.0 - quantile], axis=0)
         return cls(directions=directions, lo=np.asarray(lo), hi=np.asarray(hi))
 
     def contains(self, points: Floats) -> Flags:
         inside = np.ones(len(points), dtype=bool)
         for start in range(0, len(points), 8192):  # bounded memory for many probes
-            projected = points[start : start + 8192] @ self.directions.T
+            projected = product(points[start : start + 8192], self.directions.T)
             inside[start : start + 8192] = ((projected >= self.lo) & (projected <= self.hi)).all(
                 axis=1
             )
