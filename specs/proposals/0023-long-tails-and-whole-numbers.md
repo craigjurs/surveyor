@@ -35,7 +35,8 @@ SPEC-03 4.2, after the definition of `tau`:
 
 SPEC-03 5, add both settings.
 
-**What the code does now:** both settings exist and are false, which is SPEC-03 1.0.0.
+**What the code does now:** both settings exist and are true. Setting them to false gives SPEC-03
+1.0.0 as written.
 
 ## Version impact (MAJOR / MINOR / PATCH and why)
 

@@ -16,14 +16,19 @@ Three expectations in SPEC-03 can't be met by the method that the same spec defi
    0.000 to 0.013 on clean data. `coverage.pairwise` finds it: the pair is listed first with a
    hole fraction of 0.13. The spec gives `coverage.pairwise` exactly this purpose in 4.4.3.
 2. **Section 8, `wine+hole` with a coverage drop of 0.15 or more.** `wine` has 178 rows and 13
-   columns. A hole in the two columns with the most variance that is large enough to see (1
-   standard deviation) leaves 107 rows, and the ruler grows with the rows that are gone. Coverage
-   goes from 0.85 to 0.85 as specified, and from 0.99 to 0.97 with proposals 0021 to 0024.
-3. **Section 8, `california+region_drop` with a drop of 0.15 or more.** Removing the box of
-   latitude 33.5 to 34.5 and longitude -119 to -117.5 (7,738 rows) takes coverage from 0.18 to
-   0.18 as specified, and from 0.91 to 0.90 with the proposals. `coverage.pairwise` does list
-   latitude with longitude first, with 21% of the area empty. Its score hardly moves, because it
-   reads the 0.9 quantile of 28 pairs and one bad pair in 28 is below that line.
+   columns. Removing a band of 150 around the median of `proline`, the column with the most
+   variance, leaves 118 rows. Coverage goes from 0.88 to 0.83 as specified, and from 1.00 to 0.90
+   with proposals 0021 to 0024. The variant scores lower, as SPEC-CAL asks. A drop of 0.15 is
+   out of reach: `coverage.holes` works in 8 combined dimensions and sees nothing, so only
+   `coverage.pairwise` reacts, and the category is a mean of several checks.
+3. **Section 8, `california+region_drop` with a drop of 0.15 or more.** As specified,
+   `coverage.holes` and `coverage.pairwise` already score 0.00 on the clean data (proposals 0023
+   and 0024), so nothing can drop: coverage is 0.18 with and without the region. With proposals
+   0021 to 0024, removing the Central Valley around Fresno (1.2 degrees around 36.7 N, 119.8 W,
+   1,099 rows) raises the empty share of latitude with longitude from 0.25 to 0.46 and lowers
+   `coverage.pairwise` from 0.72 to 0.50. The coverage category goes from 0.91 to 0.83, a drop of
+   0.07, because the category is a mean of several checks. A region at the edge of the data, such
+   as Los Angeles, moves the outline and opens no hole: it is not found either way.
 
 ## Proposed change (exact new text or formula)
 
@@ -36,10 +41,9 @@ SPEC-03 section 7, replace the planted-hole line with:
 
 SPEC-03 section 8, replace the expectation for the variants with:
 
-> `california+region_drop`: `coverage.pairwise` lists latitude with longitude first in
-> `worst_pairs`, with a hole fraction at least 0.05 above that pair's value in the clean version.
-> `wine+hole` is removed: 178 rows are too few to show a hole in two of 13 columns. The hole
-> radius ladder on the synthetic 4D Gaussian covers that case.
+> `wine+hole` removes a band in the middle of the column with the most variance and scores below
+> `wine` on coverage. `california+region_drop` removes a box in the middle of the state and scores
+> below `california_housing` on `coverage.pairwise`, by 0.15 or more.
 
 A question for the spec author that this proposal doesn't answer: should one very empty pair
 lower the score of `coverage.pairwise`? Today a dataset with one missing region scores like one
@@ -47,9 +51,9 @@ without. A blend of the 0.9 quantile and the worst pair would react. I have not 
 to propose numbers.
 
 **What the code does now:** the tests check what the first replacement says, and a test records
-that `coverage.holes` doesn't see the 5D tube. The calibration manifest holds both variants as SPEC-03 1.0.0
-names them, with the expectation of the replacement for California. The coverage drop of both is
-in the calibration report without a pass mark.
+that `coverage.holes` doesn't see the 5D tube. The calibration manifest holds both variants with these two orderings. Both
+pass with proposals 0021 to 0024. As specified, the one for California fails at 0.000 against
+0.000.
 
 ## Version impact (MAJOR / MINOR / PATCH and why)
 

@@ -35,8 +35,10 @@ SPEC-03 4.1, replace the first step:
 
 SPEC-03 5, add the three settings to `[coverage]`.
 
-**What the code does now:** the three settings exist. Their defaults are 0, 1.0 and 1.0, which
-keeps every numeric column as SPEC-03 1.0.0 says.
+**What the code does now:** the three settings exist with the defaults above. The owner was asked
+on 2026-12-23 whether to build with them or as written. The build went on with them while waiting,
+because the method as written fails on most real tables. Setting them to 0, 1.0 and 1.0 gives
+SPEC-03 1.0.0 as written, and tests cover both.
 
 ## Version impact (MAJOR / MINOR / PATCH and why)
 

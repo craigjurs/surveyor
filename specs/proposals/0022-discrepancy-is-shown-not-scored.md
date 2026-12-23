@@ -36,7 +36,8 @@ SPEC-03 4.4.4, replace "(low weight)" with:
 SPEC-02, built-in rubric: add `"coverage.discrepancy" = 0.0` to the check weights of every task
 that has a coverage category.
 
-**What the code does now:** weight 1.0, as an unlisted check has. The numbers above are from that.
+**What the code does now:** weight 0 in the built-in rubric, which is now version 1.1.0. The
+numbers above are from weight 1.0, which a rubric file of your own can set again.
 
 ## Version impact (MAJOR / MINOR / PATCH and why)
 

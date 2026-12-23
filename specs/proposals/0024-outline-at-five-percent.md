@@ -21,7 +21,7 @@ area "empty", and `coverage.pairwise` 0.00.
 
 SPEC-03 4.3 and 5: `coverage.envelope_quantile` has the default 0.05 in place of 0.01.
 
-**What the code does now:** 0.01.
+**What the code does now:** 0.05. Setting it to 0.01 gives SPEC-03 1.0.0 as written.
 
 ## Version impact (MAJOR / MINOR / PATCH and why)
 
@@ -47,3 +47,26 @@ outline, and clean data still passes. At 10% `coverage.density` starts to raise 
 clean Gaussian, so 5% is the widest setting that works on all of these.
 
 Before Phase 3 `adult` scored 0.987 and GO. With all the proposals it scores 0.959 and GO.
+
+**What it costs.** A tighter outline holds fewer test points when there are many dimensions,
+because 256 directions each cut off 10% of the rows. Test points inside the outline, for
+`coverage.holes`:
+
+| Data | Dimensions | At 1% | At 5% |
+|---|---|---|---|
+| `titanic` | 2 | 5,283 | 2,887 |
+| `adult` | 3 | 11,432 | 3,740 |
+| Gaussian, 20,000 rows | 4 | 6,808 | 1,798 |
+| Gaussian, 20,000 rows | 6 | 2,191 | 274 |
+| `diabetes` | 6 | 318 | 48 |
+| `breast_cancer` | 7 | 219 | 8 |
+| `california_housing` | 8 | 210 | 10 |
+| `wine` | 8 | 32 | 3 |
+
+Up to about 5 dimensions both settings have enough points. With 7 or 8, `coverage.holes` has too
+few at either setting: it reports confidence 0.5 and "Few test points fell inside the data". At 1%
+it then scores `california_housing` 0.00 from 210 points. At 5% it scores 1.00 from 10 points and
+leaves the judgement to `coverage.pairwise`, which always works in 2 dimensions with enough
+points. Neither is a measurement. The honest fix is a way to place probes inside the outline
+directly, which is a larger change than this proposal.
+
