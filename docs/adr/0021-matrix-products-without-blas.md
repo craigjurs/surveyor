@@ -39,6 +39,10 @@ against 0.01 s with BLAS.
 `surveyor.core.linalg.blas_is_sound()` compares the two on a small example. Nothing calls it
 yet. Whether a survey should run it and warn is a change of behaviour, so that is proposal 0029.
 
+Proof: with this change the whole fast test suite passes on the Cooperlake code path, 770 tests
+in each of five jobs (Intel Xeon 6973P, and AMD EPYC 9V45 and 9V74 with the path forced), where
+`blas_is_sound()` is False.
+
 ## What this does not cover
 
 The models of scikit-learn, its PCA, and `np.linalg.svd` in the coverage space call BLAS and
