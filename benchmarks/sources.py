@@ -49,7 +49,8 @@ def load_source(
             return fetch_openml(data_id=int(name), as_frame=True, parser="liac-arff").frame
 
         return cached(f"openml-{name}", fetch, sha256=sha256, cache_dir=cache_dir)
-    raise ValueError(f"unknown source {source!r}; use sklearn:, synth:, gaussian:, reference: or openml:")
+    kinds = "sklearn:, synth:, gaussian:, reference: or openml:"
+    raise ValueError(f"unknown source {source!r}; use {kinds}")
 
 
 def cached(
