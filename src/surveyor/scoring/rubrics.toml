@@ -1,6 +1,6 @@
 # How much each category and check counts, for each task (SPEC-02 4.3).
 # Changing a default weight here is a MAJOR change of rubric_version.
-rubric_version = "1.0.0"
+rubric_version = "1.1.0"
 
 [tasks.any.categories]
 quality = 0.50
@@ -48,7 +48,20 @@ coverage = 0.30
 "target.leakage" = 2.0
 "target.signal" = 2.0
 "target.balance" = 1.5
+"coverage.discrepancy" = 0.0
 
 [tasks.regression.checks]
 "target.leakage" = 2.0
 "target.signal" = 2.0
+"coverage.discrepancy" = 0.0
+
+# coverage.discrepancy is shown and not scored: observed data is never as even as a designed
+# set of points (proposal 0022).
+[tasks.any.checks]
+"coverage.discrepancy" = 0.0
+
+[tasks.clustering.checks]
+"coverage.discrepancy" = 0.0
+
+[tasks.representation.checks]
+"coverage.discrepancy" = 0.0

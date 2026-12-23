@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -84,7 +85,9 @@ def manifest_path(tmp_path: Path) -> Path:
 
 
 def fake_load(source: str, **_: Any) -> pd.DataFrame:
-    return pd.DataFrame({"a": range(1000), "b": range(1000)}) + (source == "fake:remote")
+    # Two unrelated measured columns, so that the coverage checks have nothing to say.
+    values = np.random.default_rng(0).standard_normal((1000, 2))
+    return pd.DataFrame(values, columns=["a", "b"]) + (source == "fake:remote")
 
 
 def execute(path: Path, **kwargs: Any) -> Any:

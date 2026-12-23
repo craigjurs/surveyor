@@ -76,6 +76,8 @@ def findings(report: Report) -> dict[str, list[str]]:
     """Column name to the problems that the quality checks name for it."""
     found: dict[str, list[str]] = {}
     for result in report.results:
+        if result.category != "quality":
+            continue
         for column in result.evidence.get("columns", []):
             if result.check_id == "quality.types":
                 notes = [flag.replace("_", " ") for flag in column["flags"]]

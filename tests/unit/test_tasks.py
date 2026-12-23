@@ -156,7 +156,7 @@ def test_declared_columns_are_not_features(frame: pd.DataFrame) -> None:
 @pytest.mark.req("R-02.4")
 def test_the_built_in_rubric() -> None:
     rubric = load_rubric(check_ids=[c.id for c in get_registry()])
-    assert rubric.rubric_version == "1.0.0"
+    assert rubric.rubric_version == "1.1.0"
     assert set(rubric.tasks) == set(TaskType)
     for weights in rubric.tasks.values():
         assert sum(weights.categories.values()) == pytest.approx(1.0)

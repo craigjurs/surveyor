@@ -1,15 +1,15 @@
 {
-  "git_sha": "8eef08a",
-  "surveyor_version": "0.1.2",
-  "rubric_version": "1.0.0",
+  "git_sha": "8eb9762-dirty",
+  "surveyor_version": "0.2.0",
+  "rubric_version": "1.1.0",
   "results": {
     "iris": {
-      "overall": 0.8161909390208953,
-      "verdict": "GO",
+      "overall": 0.7839300332446173,
+      "verdict": "CAUTION",
       "categories": {
         "quality": 0.9150270351072031,
         "target": 0.7455937275306755,
-        "coverage": null,
+        "coverage": 0.6871473159157837,
         "information": null
       },
       "checks": {
@@ -27,16 +27,23 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": 0.7958800173440752,
         "target.signal": 1.0,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 1.0,
+        "coverage.density": 1.0,
+        "coverage.discrepancy": 0.41379519960273825,
+        "coverage.holes": 0.2964426877470355,
+        "coverage.pairwise": 0.4521465759160994,
+        "coverage.reference": null,
+        "coverage.stratified": null
       }
     },
     "wine": {
-      "overall": 0.8566069043629747,
+      "overall": 0.8924551782722309,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.8810202906476085,
         "target": 0.8391687713025219,
-        "coverage": null,
+        "coverage": 1.0,
         "information": null
       },
       "checks": {
@@ -54,16 +61,23 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": 0.26626788940476925,
         "target.signal": 1.0,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 1.0,
+        "coverage.density": null,
+        "coverage.discrepancy": 0.41085799533248885,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": null
       }
     },
     "breast_cancer": {
-      "overall": 0.8184784902189595,
+      "overall": 0.8638588676642196,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.9256685391820133,
         "target": 0.7419141695310639,
-        "coverage": null,
+        "coverage": 1.0,
         "information": null
       },
       "checks": {
@@ -81,16 +95,23 @@
         "target.learning_curve": 1.0,
         "target.sample_sufficiency": 0.5481846105451078,
         "target.signal": 1.0,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 1.0,
+        "coverage.density": null,
+        "coverage.discrepancy": 0.018600398845443126,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
       }
     },
     "diabetes": {
-      "overall": 0.8627710590478659,
+      "overall": 0.8970782942858994,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.9465903203300368,
         "target": 0.8029001581320296,
-        "coverage": null,
+        "coverage": 1.0,
         "information": null
       },
       "checks": {
@@ -108,16 +129,23 @@
         "target.learning_curve": 0.0,
         "target.sample_sufficiency": 0.9464522650130731,
         "target.signal": 0.6398245790875966,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 1.0,
+        "coverage.density": 1.0,
+        "coverage.discrepancy": 0.30241636415155476,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
       }
     },
     "adult": {
-      "overall": 0.9885173109797546,
+      "overall": 0.9559986252294912,
       "verdict": "GO",
       "categories": {
         "quality": 0.996373794866895,
         "target": 0.9829055367746544,
-        "coverage": null,
+        "coverage": 0.8584425679787009,
         "information": null
       },
       "checks": {
@@ -135,15 +163,22 @@
         "target.learning_curve": 0.9968368403125775,
         "target.sample_sufficiency": 1.0,
         "target.signal": 1.0,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 0.7456521739130434,
+        "coverage.density": 0.6255555555555555,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 0.9210051104249056,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
       }
     },
     "hospital_dirty": {
-      "overall": 0.7533438910271025,
+      "overall": 0.6800625940180683,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7533438910271025,
-        "coverage": null,
+        "coverage": 0.5335,
         "information": null,
         "target": null
       },
@@ -162,15 +197,22 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": null,
         "target.signal": null,
-        "target.validity": null
+        "target.validity": null,
+        "coverage.categorical": 0.9673333333333333,
+        "coverage.density": null,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 0.0,
+        "coverage.reference": null,
+        "coverage.stratified": 0.16666666666666669
       }
     },
     "hospital_clean": {
-      "overall": 0.8689935064935065,
-      "verdict": "GO",
+      "overall": 0.7348845598845598,
+      "verdict": "CAUTION",
       "categories": {
         "quality": 0.8689935064935065,
-        "coverage": null,
+        "coverage": 0.4666666666666667,
         "information": null,
         "target": null
       },
@@ -189,15 +231,22 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": null,
         "target.signal": null,
-        "target.validity": null
+        "target.validity": null,
+        "coverage.categorical": 0.7,
+        "coverage.density": null,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 0.0,
+        "coverage.reference": null,
+        "coverage.stratified": 0.16666666666666669
       }
     },
     "flights_dirty": {
-      "overall": 0.7031906365239698,
+      "overall": 0.7905576933354711,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7031906365239698,
-        "coverage": null,
+        "coverage": 0.9652918069584735,
         "information": null,
         "target": null
       },
@@ -216,15 +265,22 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": null,
         "target.signal": null,
-        "target.validity": null
+        "target.validity": null,
+        "coverage.categorical": 0.9652918069584735,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null
       }
     },
     "flights_clean": {
-      "overall": 0.9377480158730158,
+      "overall": 0.9469292795681684,
       "verdict": "GO",
       "categories": {
         "quality": 0.9377480158730158,
-        "coverage": null,
+        "coverage": 0.9652918069584735,
         "information": null,
         "target": null
       },
@@ -243,15 +299,22 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": null,
         "target.signal": null,
-        "target.validity": null
+        "target.validity": null,
+        "coverage.categorical": 0.9652918069584735,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null
       }
     },
     "beers_dirty": {
-      "overall": 0.7164730547066054,
+      "overall": 0.7936657600493465,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7164730547066054,
-        "coverage": null,
+        "coverage": 0.9480511707348287,
         "information": null,
         "target": null
       },
@@ -270,15 +333,22 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": null,
         "target.signal": null,
-        "target.validity": null
+        "target.validity": null,
+        "coverage.categorical": 0.9952973720608574,
+        "coverage.density": 0.7449584816132859,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
       }
     },
     "beers_clean": {
-      "overall": 0.80484555949879,
+      "overall": 0.8638603980420297,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.80484555949879,
-        "coverage": null,
+        "coverage": 0.9818900751285092,
         "information": null,
         "target": null
       },
@@ -297,15 +367,22 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": null,
         "target.signal": null,
-        "target.validity": null
+        "target.validity": null,
+        "coverage.categorical": 1.0,
+        "coverage.density": 0.9094503756425465,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
       }
     },
     "tax_dirty": {
-      "overall": 0.7777777777777778,
+      "overall": 0.6518518518518519,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7777777777777778,
-        "coverage": null,
+        "coverage": 0.4,
         "information": null,
         "target": null
       },
@@ -324,15 +401,22 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": null,
         "target.signal": null,
-        "target.validity": null
+        "target.validity": null,
+        "coverage.categorical": 1.0,
+        "coverage.density": 0.0,
+        "coverage.discrepancy": 0.1217537937690378,
+        "coverage.holes": 0.0,
+        "coverage.pairwise": 0.0,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
       }
     },
     "tax_clean": {
-      "overall": 0.8412698412698413,
-      "verdict": "GO",
+      "overall": 0.6941798941798942,
+      "verdict": "CAUTION",
       "categories": {
         "quality": 0.8412698412698413,
-        "coverage": null,
+        "coverage": 0.4,
         "information": null,
         "target": null
       },
@@ -351,15 +435,22 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": null,
         "target.signal": null,
-        "target.validity": null
+        "target.validity": null,
+        "coverage.categorical": 1.0,
+        "coverage.density": 0.0,
+        "coverage.discrepancy": 0.12511808033988436,
+        "coverage.holes": 0.0,
+        "coverage.pairwise": 0.0,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
       }
     },
     "movies_dirty": {
-      "overall": 0.7695473578752974,
+      "overall": 0.761627607344058,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7695473578752974,
-        "coverage": null,
+        "coverage": 0.7457881062815792,
         "information": null,
         "target": null
       },
@@ -378,15 +469,22 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": null,
         "target.signal": null,
-        "target.validity": null
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": 0.23736431884473772,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": null
       }
     },
     "movies_clean": {
-      "overall": 0.8555575062037187,
+      "overall": 0.8668542388692887,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.8555575062037187,
-        "coverage": null,
+        "coverage": 0.8894477042004284,
         "information": null,
         "target": null
       },
@@ -405,16 +503,23 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": null,
         "target.signal": null,
-        "target.validity": null
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": 0.6683431126012853,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": null
       }
     },
     "titanic": {
-      "overall": 0.7798488269557851,
+      "overall": 0.8154450668809909,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.6529821634737285,
         "target": 0.8704678723001112,
-        "coverage": null,
+        "coverage": 0.9222337866566084,
         "information": null
       },
       "checks": {
@@ -432,16 +537,23 @@
         "target.learning_curve": 0.9875614514905992,
         "target.sample_sufficiency": 0.44855000202712486,
         "target.signal": 1.0,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 0.9625777583760776,
+        "coverage.density": 0.6485911749069645,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
       }
     },
     "adult_raw": {
-      "overall": 0.9871497141538373,
+      "overall": 0.9589242510314656,
       "verdict": "GO",
       "categories": {
         "quality": 0.9956911155277298,
         "target": 0.9810487131724854,
-        "coverage": null,
+        "coverage": 0.8742478616643508,
         "information": null
       },
       "checks": {
@@ -459,7 +571,82 @@
         "target.learning_curve": 0.9753868423352922,
         "target.sample_sufficiency": 1.0,
         "target.signal": 1.0,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 0.7558823529411764,
+        "coverage.density": 0.6376666666666666,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 0.9776902887139107,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
+      }
+    },
+    "california_housing": {
+      "overall": 0.9527911668917963,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.9843458405110536,
+        "target": 0.9842980472083678,
+        "coverage": 0.8582107843137254,
+        "information": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 0.906075043066322,
+        "quality.size": 1.0,
+        "quality.types": 1.0,
+        "target.balance": null,
+        "target.distribution": 1.0,
+        "target.label_consistency": 1.0,
+        "target.leakage": 1.0,
+        "target.learning_curve": 0.85868242487531,
+        "target.sample_sufficiency": 1.0,
+        "target.signal": 1.0,
+        "target.validity": 1.0,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 0.716421568627451,
+        "coverage.reference": null,
+        "coverage.stratified": null
+      }
+    },
+    "gaussian_4d": {
+      "overall": 1.0,
+      "verdict": "GO",
+      "categories": {
+        "quality": 1.0,
+        "coverage": 1.0,
+        "information": null,
+        "target": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 1.0,
+        "quality.types": 1.0,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": 1.0,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": null
       }
     },
     "breast_cancer+copy_leak": {
@@ -468,7 +655,7 @@
       "categories": {
         "quality": 0.9244818359224625,
         "target": 0.7404151759400524,
-        "coverage": null,
+        "coverage": 0.825,
         "information": null
       },
       "checks": {
@@ -486,7 +673,14 @@
         "target.learning_curve": 1.0,
         "target.sample_sufficiency": 0.5339441714304975,
         "target.signal": 1.0,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 0.3,
+        "coverage.density": null,
+        "coverage.discrepancy": 0.018600398845443126,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
       }
     },
     "diabetes+copy_leak": {
@@ -495,7 +689,7 @@
       "categories": {
         "quality": 0.9431409299001846,
         "target": 0.7548142592356268,
-        "coverage": null,
+        "coverage": 1.0,
         "information": null
       },
       "checks": {
@@ -513,16 +707,23 @@
         "target.learning_curve": 0.8882687532657939,
         "target.sample_sufficiency": 0.9050595798548482,
         "target.signal": 1.0,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 1.0,
+        "coverage.density": 1.0,
+        "coverage.discrepancy": 0.30794942256793867,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
       }
     },
     "wine+random_labels": {
-      "overall": 0.7193520024021903,
+      "overall": 0.7895140018016428,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.8810202906476085,
         "target": 0.603874653655463,
-        "coverage": null,
+        "coverage": 1.0,
         "information": null
       },
       "checks": {
@@ -540,16 +741,23 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": 0.26626788940476925,
         "target.signal": 0.0,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 1.0,
+        "coverage.density": null,
+        "coverage.discrepancy": 0.41085799533248885,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": null
       }
     },
     "iris+minority_1pct": {
-      "overall": 0.7439605014945065,
+      "overall": 0.6851264945046672,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.8964146323870814,
         "target": 0.635064693714096,
-        "coverage": null,
+        "coverage": 0.5086244735351494,
         "information": null
       },
       "checks": {
@@ -567,16 +775,23 @@
         "target.learning_curve": null,
         "target.sample_sufficiency": 0.0,
         "target.signal": 0.49259259259259236,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 0.7,
+        "coverage.density": 0.8492849284928493,
+        "coverage.discrepancy": 0.5309577194562528,
+        "coverage.holes": 0.17292490118577072,
+        "coverage.pairwise": 0.31228806446197743,
+        "coverage.reference": null,
+        "coverage.stratified": null
       }
     },
     "adult+minority_1pct": {
-      "overall": 0.8833441271176942,
+      "overall": 0.8814595770860141,
       "verdict": "GO",
       "categories": {
         "quality": 0.9648408257520967,
         "target": 0.8251321995216924,
-        "coverage": null,
+        "coverage": 0.8758059269909737,
         "information": null
       },
       "checks": {
@@ -594,7 +809,82 @@
         "target.learning_curve": 0.7022453485648218,
         "target.sample_sufficiency": 0.3865105468912558,
         "target.signal": 1.0,
-        "target.validity": 1.0
+        "target.validity": 1.0,
+        "coverage.categorical": 0.7965851905104242,
+        "coverage.density": 0.5824444444444445,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 1.0,
+        "coverage.reference": null,
+        "coverage.stratified": 1.0
+      }
+    },
+    "wine+hole": {
+      "overall": 0.831677260199454,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": 0.860878966502641,
+        "target": 0.7941176470588235,
+        "coverage": 0.8609044503165738,
+        "information": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 1.0,
+        "quality.size": 0.16527379901584544,
+        "quality.types": 1.0,
+        "target.balance": 0.5,
+        "target.distribution": null,
+        "target.label_consistency": 1.0,
+        "target.leakage": 1.0,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": 0.0,
+        "target.signal": 1.0,
+        "target.validity": 1.0,
+        "coverage.categorical": 0.8073446327683615,
+        "coverage.density": null,
+        "coverage.discrepancy": 0.6144018488963123,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 0.7753687181813598,
+        "coverage.reference": null,
+        "coverage.stratified": null
+      }
+    },
+    "california+region_drop": {
+      "overall": 0.9221153153949913,
+      "verdict": "GO",
+      "categories": {
+        "quality": 0.985219585790181,
+        "target": 0.9767189110027515,
+        "coverage": 0.7476786850874236,
+        "information": null
+      },
+      "checks": {
+        "quality.cardinality": null,
+        "quality.constant": 1.0,
+        "quality.duplicates": 1.0,
+        "quality.missing": 1.0,
+        "quality.outliers": 0.9113175147410857,
+        "quality.size": 1.0,
+        "quality.types": 1.0,
+        "target.balance": null,
+        "target.distribution": 1.0,
+        "target.label_consistency": 1.0,
+        "target.leakage": 1.0,
+        "target.learning_curve": 0.7904701990247635,
+        "target.sample_sufficiency": 1.0,
+        "target.signal": 1.0,
+        "target.validity": 1.0,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": 0.0,
+        "coverage.holes": 1.0,
+        "coverage.pairwise": 0.49535737017484727,
+        "coverage.reference": null,
+        "coverage.stratified": null
       }
     }
   },
@@ -605,11 +895,13 @@
     "wine:no_errors": "pass",
     "wine:verdict": "pass",
     "wine:quality": "pass",
+    "wine:coverage": "pass",
     "wine:target.signal": "pass",
     "breast_cancer:no_errors": "pass",
     "breast_cancer:verdict": "pass",
     "breast_cancer:overall": "pass",
     "breast_cancer:quality": "pass",
+    "breast_cancer:coverage": "pass",
     "diabetes:no_errors": "pass",
     "diabetes:verdict": "pass",
     "diabetes:quality": "pass",
@@ -629,6 +921,10 @@
     "titanic:target.leakage": "pass",
     "adult_raw:no_errors": "pass",
     "adult_raw:verdict": "pass",
+    "california_housing:no_errors": "pass",
+    "california_housing:verdict": "pass",
+    "california_housing:coverage": "pass",
+    "gaussian_4d:no_errors": "pass",
     "breast_cancer+copy_leak:no_errors": "pass",
     "breast_cancer+copy_leak:verdict": "pass",
     "diabetes+copy_leak:no_errors": "pass",
@@ -641,6 +937,8 @@
     "iris+minority_1pct:target.balance": "pass",
     "adult+minority_1pct:no_errors": "pass",
     "adult+minority_1pct:target.balance": "pass",
+    "wine+hole:no_errors": "pass",
+    "california+region_drop:no_errors": "pass",
     "wine_missing:quality.missing": "pass",
     "wine_missing:overall": "pass",
     "wine_duplicates:quality.duplicates": "pass",
@@ -650,12 +948,16 @@
     "wine_label_noise:target.signal": "pass",
     "wine_label_noise:overall": "pass",
     "breast_cancer_minority:target.balance": "pass",
+    "gaussian_hole:coverage.holes": "pass",
+    "gaussian_hole:coverage.pairwise": "pass",
     "sampling_400k:overall": "pass",
     "hospital_clean_over_dirty": "pass",
     "flights_clean_over_dirty": "pass",
     "beers_clean_over_dirty": "pass",
     "tax_clean_over_dirty": "pass",
     "movies_clean_over_dirty": "pass",
-    "signal_over_noise": "pass"
+    "signal_over_noise": "pass",
+    "wine_over_wine_with_hole": "pass",
+    "california_over_region_drop": "pass"
   }
 }

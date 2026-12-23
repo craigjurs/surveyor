@@ -369,6 +369,10 @@ The `investigate` field holds the slugs. The playbook is `references/playbooks/<
 | `label-noise-review` | `target.label_consistency` |
 | `signal-diagnosis` | `target.signal`, `target.validity`, `target.distribution` |
 | `more-data-estimate` | `target.learning_curve`, `target.sample_sufficiency` |
+| `hole-characterisation` | `coverage.holes`, `coverage.pairwise`, `coverage.stratified` |
+| `density-review` | `coverage.density`, `coverage.discrepancy` |
+| `category-gaps` | `coverage.categorical` |
+| `deployment-shift` | `coverage.reference` |
 
 If the person did not name a finding, take the first entry of the digest's priority list:
 
@@ -503,10 +507,15 @@ Identifier columns need no flag. The profile finds them, and the checks leave th
 
 Plain-language explanations of the methods, in `surveyor-interpret/references/concepts/`.
 
+- `adversarial-validation.md`: Adversarial validation trains a model to tell two datasets apart: if it can, the two are different.
 - `calibration.md`: Calibration runs Surveyor on datasets we already understand and checks that good data scores above bad data.
 - `cardinality.md`: Cardinality is how many different values a column has, and both extremes cause trouble.
+- `category-combinations.md`: A dataset can have plenty of rows for every category and still have none for a combination of two that should be common.
 - `class-imbalance.md`: Classes are imbalanced when one of them has far fewer rows than another.
+- `coverage-holes.md`: A coverage hole is a region inside the range of the data where there are no rows, so a model has nothing to learn from there.
 - `cross-validation.md`: Cross-validation trains a model several times, each time hiding a different part of the rows, and tests it on the part it didn't see.
+- `curse-of-dimensionality.md`: Every feature you add multiplies the space the data has to fill, so the same number of rows covers it more and more thinly.
+- `discrepancy.md`: Discrepancy is one number for how unevenly a set of points fills a box: 0 for a perfectly even spread, larger for clumps and gaps.
 - `duplicates.md`: A copied row adds weight without adding information.
 - `events-per-variable.md`: Events per variable is the number of rows in the smallest class divided by the number of features.
 - `leakage.md`: Leakage is when the training data holds information that you won't have at the moment you need a prediction.
@@ -519,12 +528,17 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `sampling-large-tables.md`: When a table has more rows than Surveyor loads, it surveys a fixed sample and says so in the report.
 - `schema-inference.md`: Before any check runs, Surveyor works out what kind of thing each column holds, and you can overrule it.
 - `scoring.md`: Surveyor turns each measurement into a score from 0 to 1, averages the scores by category, and averages the categories into one overall score with a grade and a verdict.
+- `sobol-sequences.md`: A Sobol sequence is a recipe for placing points so that they fill a space evenly, without the clumps and gaps that random points leave.
 
 ## Playbooks
 
 One for each kind of finding, in `surveyor-investigate/references/playbooks/`. The table under "Pick the playbook" above says which check leads to which playbook.
 
+- `category-gaps.md`
+- `density-review.md`
+- `deployment-shift.md`
 - `duplicate-groups.md`
+- `hole-characterisation.md`
 - `imbalance-options.md`
 - `label-noise-review.md`
 - `leakage-forensics.md`

@@ -5,6 +5,49 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
+Phase 3: coverage. Not published to PyPI yet.
+
+### Added
+
+- Seven coverage checks (SPEC-03). `coverage.holes` finds empty regions inside the area that the
+  data spans. `coverage.pairwise` does the same for each pair of features. `coverage.density`
+  finds crowded regions. `coverage.categorical` finds rare categories and missing combinations
+  of two categories. `coverage.stratified` compares groups with the whole. `coverage.reference`
+  compares with a sample of the data the model will meet. `coverage.discrepancy` measures how
+  evenly the rows fill the range.
+- `reference=` in `survey()` takes a file path or a Unity Catalog table as well as a DataFrame.
+  `surveyor scan` has `--reference`.
+- `[coverage]` settings. Six of them are not in SPEC-03 1.0.0: `counted_levels`,
+  `max_missing_rate`, `max_mode_share`, `log_long_tails`, `grid_floor` and
+  `count_unseen_levels`. The default of `envelope_quantile` is 0.05, not 0.01. Proposals 0021,
+  0023 and 0024 give the reasons.
+- `coverage.reference` also counts reference rows with a category that no training row has, and
+  names the most common one.
+- Generators `with_hole` and `with_cluster` in `surveyor.testing.synth`.
+- Six concept pages, four investigation playbooks, and four skill-evaluation scenarios for
+  coverage.
+- The Databricks guide says how to survey a single file in a volume.
+
+### Changed
+
+- Rubric 1.1.0: `coverage.discrepancy` has weight 0. The report shows it and the score doesn't
+  use it (proposal 0022).
+- Scores change for every dataset, because the coverage category now has a score. Without a
+  task it weighs 0.25 of the total, and with a classification or regression task 0.20.
+- The calibration answer key reads the columns of quality checks only.
+
+### Known limits
+
+- With 7 or 8 combined dimensions, few test points fall inside the data. `coverage.holes` then
+  reports confidence 0.5 and says so, and `coverage.density` is skipped below 20 cells.
+- A hole in one pair of features among 10 or more is named in the summary of
+  `coverage.pairwise` and does not lower its score, which comes from the 0.9 quantile of the
+  pairs.
+- Codes stored as numbers, such as postcodes, count as measurements and raise false alarms.
+  Give them a type with `schema=`, for example `schema={"zip": "categorical"}`.
+
 ## [0.1.2] - 2026-12-18
 
 Connector milestone C1. Not published to PyPI yet. Tested with stand-ins for Databricks and on a

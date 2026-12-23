@@ -115,6 +115,27 @@ def churn_missing() -> pd.DataFrame:
     )
 
 
+def churn_tenure_gap() -> pd.DataFrame:
+    """No customer with a tenure near the middle of the range: a band of one feature is empty."""
+    frame = churn(n=4000, seed=31)
+    return synth.with_hole(frame, ["tenure_months"], (0.0,), 0.6, seed=31)
+
+
+def churn_category_gaps() -> pd.DataFrame:
+    """Five combinations of plan and region that should be common have no rows."""
+    frame = churn(n=4000, seed=31)
+    absent = [
+        ("team", "east"),
+        ("team", "centre"),
+        ("team", "north"),
+        ("pro", "south"),
+        ("basic", "east"),
+    ]
+    for plan, region in absent:
+        frame = frame[~((frame["plan"] == plan) & (frame["region"] == region))]
+    return frame.reset_index(drop=True)
+
+
 def houses(seed: int = 21) -> pd.DataFrame:
     frame, _ = synth.make_tabular(n=1500, task="regression", seed=seed)
     frame = _tidy(frame, HOUSE_COLUMNS)
@@ -130,6 +151,11 @@ def houses_missing() -> pd.DataFrame:
 
 def houses_outliers() -> pd.DataFrame:
     return synth.with_outliers(houses(seed=23), 0.06, cols=["living_area", "lot_size"], seed=23)
+
+
+def houses_distance_gap() -> pd.DataFrame:
+    """No listing at a middle distance from the centre."""
+    return synth.with_hole(houses(seed=41), ["distance_to_centre"], (0.0,), 0.8, seed=41)
 
 
 def titanic() -> pd.DataFrame:
@@ -169,9 +195,12 @@ FIXTURES: dict[
     "churn_two_targets": ("customers.csv", churn_two_targets, _csv),
     "churn_missing": ("customers.csv", churn_missing, _csv),
     "churn_excel": ("customer export.xlsx", churn, _messy_excel),
+    "churn_tenure_gap": ("customers.csv", churn_tenure_gap, _csv),
+    "churn_category_gaps": ("customers.csv", churn_category_gaps, _csv),
     "houses": ("listings.csv", houses, _csv),
     "houses_missing": ("listings.csv", houses_missing, _csv),
     "houses_outliers": ("listings.csv", houses_outliers, _csv),
+    "houses_distance_gap": ("listings.csv", houses_distance_gap, _csv),
     "titanic": ("titanic.csv", titanic, _copy),
 }
 

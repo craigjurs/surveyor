@@ -16,3 +16,10 @@ MODEL_MATRIX = "model_matrix"
 
 CV_PREDICTIONS = "cv_predictions"
 """Out-of-fold predictions and folds of ``target.signal``: a ``surveyor.models.cv.CVResult``."""
+
+COVERAGE_SPACE = "coverage_space"
+"""The numeric features as points in the unit cube: a ``surveyor.coverage.space.CoverageSpace``,
+or None when the data has fewer than two usable numeric columns."""
+
+COVERAGE_HOLES = "coverage_holes"
+"""The hole analysis of all rows: a ``surveyor.coverage.geometry.HoleAnalysis``."""

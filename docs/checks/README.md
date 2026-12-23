@@ -18,3 +18,10 @@
 | [`target.sample_sufficiency`](target.sample_sufficiency.md) | Rows for each feature | target |
 | [`target.signal`](target.signal.md) | Learnable signal | target |
 | [`target.validity`](target.validity.md) | Usable target | target |
+| [`coverage.categorical`](coverage.categorical.md) | Rare categories and missing combinations | coverage |
+| [`coverage.density`](coverage.density.md) | Crowded regions | coverage |
+| [`coverage.discrepancy`](coverage.discrepancy.md) | Evenness of coverage | coverage |
+| [`coverage.holes`](coverage.holes.md) | Empty regions inside the data | coverage |
+| [`coverage.pairwise`](coverage.pairwise.md) | Empty regions in pairs of features | coverage |
+| [`coverage.reference`](coverage.reference.md) | Coverage of the data the model will meet | coverage |
+| [`coverage.stratified`](coverage.stratified.md) | Empty regions within groups | coverage |

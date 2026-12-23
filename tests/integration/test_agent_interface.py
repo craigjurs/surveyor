@@ -90,7 +90,7 @@ def test_scan_json_writes_files_only_when_asked(tmp_path: Path) -> None:
 
 @pytest.mark.req("R-00.33", "R-00.28")
 def test_fail_under_still_prints_the_report() -> None:
-    assert call("scan", str(IRIS), "--fail-under", "0.99", exit_code=1)["overall"]["grade"] == "A"
+    assert call("scan", str(IRIS), "--fail-under", "0.99", exit_code=1)["overall"]["grade"] == "B"
 
 
 @pytest.mark.req("R-00.34")
@@ -176,7 +176,7 @@ def test_tasks() -> None:
 def test_schema_and_version() -> None:
     assert call("schema") == report_schema()
     assert call("version") == {
-        "surveyor_version": "0.1.2",
-        "rubric_version": "1.0.0",
+        "surveyor_version": "0.2.0",
+        "rubric_version": "1.1.0",
         "report_schema_version": "1.4",
     }

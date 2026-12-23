@@ -146,7 +146,7 @@ def test_every_playbook_is_linked_from_a_check_and_back() -> None:
     written = {path.stem for path in PLAYBOOKS.glob("*.md")}
     assert named - written == set(), "a check names a playbook that does not exist"
     assert written - named == set(), "a playbook is not named by any check"
-    assert len(written) == 10
+    assert len(written) == 14
     table = (SKILLS / "surveyor-investigate" / "SKILL.md").read_text(encoding="utf-8")
     for check in get_registry():
         assert check.investigate, f"{check.id} names no playbook"

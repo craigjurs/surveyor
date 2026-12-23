@@ -67,6 +67,16 @@ def test_scan_and_survey_agree() -> None:
     assert steady(from_command) == steady(from_python.model_dump(mode="json"))
 
 
+@pytest.mark.req("R-09.21", "R-03.6")
+def test_scan_and_survey_agree_with_reference_data() -> None:
+    from_command = printed("scan", str(IRIS), "--reference", str(IRIS))
+    from_python = surveyor.survey(IRIS, reference=IRIS)
+    assert steady(from_command) == steady(from_python.model_dump(mode="json"))
+    by_id = {r["check_id"]: r for r in from_command["results"]}
+    assert by_id["coverage.reference"]["score"] == 1.0
+    assert by_id["coverage.reference"]["evidence"]["ooc_share"] == 0.0
+
+
 @pytest.mark.req("R-09.21")
 def test_schema_command_and_function_agree() -> None:
     assert printed("schema") == surveyor.report_schema()

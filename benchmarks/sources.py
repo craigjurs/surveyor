@@ -20,7 +20,8 @@ class HashMismatchError(RuntimeError):
 def load_source(
     source: str, *, sha256: str | None = None, cache_dir: Path = CACHE_DIR
 ) -> pd.DataFrame:
-    """``kind:name``, where kind is ``sklearn``, ``synth``, ``reference`` or ``openml``."""
+    """``kind:name``, where kind is ``sklearn``, ``synth``, ``gaussian``, ``reference`` or
+    ``openml``. ``gaussian:4x20000`` is 20,000 rows of 4 independent standard normal columns."""
     kind, _, name = source.partition(":")
     if kind == "sklearn":
         from sklearn import datasets
@@ -29,6 +30,12 @@ def load_source(
     if kind == "synth":
         made = getattr(synth, name)()
         return made[0] if isinstance(made, tuple) else made
+    if kind == "gaussian":
+        import numpy as np
+
+        d, n = (int(part) for part in name.split("x"))
+        values = np.random.default_rng(0).standard_normal((n, d))
+        return pd.DataFrame(values, columns=[f"x{i}" for i in range(d)])
     if kind == "reference":
         from benchmarks.reference import reference_file
         from surveyor.io import read
@@ -42,7 +49,8 @@ def load_source(
             return fetch_openml(data_id=int(name), as_frame=True, parser="liac-arff").frame
 
         return cached(f"openml-{name}", fetch, sha256=sha256, cache_dir=cache_dir)
-    raise ValueError(f"unknown source {source!r}; use sklearn:, synth:, reference: or openml:")
+    kinds = "sklearn:, synth:, gaussian:, reference: or openml:"
+    raise ValueError(f"unknown source {source!r}; use {kinds}")
 
 
 def cached(

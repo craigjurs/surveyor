@@ -79,6 +79,24 @@ report = surveyor.survey(recent, task="classification", target="churned")
 Don't call `.toPandas()` yourself on a large table. Surveyor counts the rows first and loads a
 sample if there are too many.
 
+### Files in a volume
+
+A data file in a Unity Catalog volume is read by its path, like any file:
+
+```python
+report = surveyor.survey(
+    "/Volumes/main/sales/landing/orders.parquet", task="classification", target="churned"
+)
+```
+
+This works for CSV, Parquet, Excel and JSON files. The whole file is loaded, so the row
+limit and the sampling of tables don't apply. For a large file, register it as a table and survey
+the table.
+
+Folders of documents (PDFs, Office documents, code) are for the text checks, which are not built
+yet. This step has not been tried in a workspace yet. If it fails, the error message is what the
+maintainers need.
+
 ### 4. Large tables
 
 Surveyor loads up to 1,000,000 rows. A larger table is sampled by a hash of each row, so the
