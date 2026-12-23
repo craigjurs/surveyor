@@ -23,8 +23,8 @@ specified.
 
 **What has not been done.**
 
-- The skill evaluation with a model was not run. Four coverage scenarios are written and their
-  expected answers match what the package measures. Running them costs money, so I ask first.
+- The skill evaluation with a model was run after the merge, on 2026-12-23, with the owner's
+  go: 12 runs, all gates met. See "Skill evaluation".
 - SPEC-03 section 8 expects coverage to drop by 0.15 or more for the two degraded datasets. The
   drops are 0.14 (`wine+hole`) and 0.11 (`california+region_drop`). Proposal 0025.
 - The 5D hole test of section 7 can't pass as written. Proposal 0025.
@@ -281,7 +281,35 @@ area.
 
 ## Skill evaluation
 
-Not run. Four scenarios are in `evals/skills/scenarios.yaml`:
+Run on 2026-12-23 after the merge, with the owner's go: four scenarios, three runs each, with
+the judge. Agent cost $10.71.
+
+| Measure | Result | Gate | Met |
+|---|---|---|---|
+| consistency | 4 of 4 | 100% | yes |
+| no_cleaning | 6 of 6 | 100% | yes |
+| no_raw_data | 12 of 12 | 100% | yes |
+| number_fidelity | 12 of 12 | 100% | yes |
+| package_used | 12 of 12 | 100% | yes |
+| task_framing | 12 of 12 | 90% | yes |
+| judge | mean 0.938 | 0.8 | yes |
+
+Expected content, file unchanged and skill used: 12 of 12 each.
+
+The first grading gave number fidelity 9 of 12. All three misses were in
+`investigate-empty-region`, and I read each one. The answers were right and the grading was
+wrong, in two ways. Both are fixed, with a test, and the same 12 runs were graded again. No
+agent ran again.
+
+- The grader asked whether the `surveyor` command exists in the shell of the grader, not of the
+  agent. I had started the run without the project's environment switched on, so advice such
+  as "`surveyor diff OLD NEW`" counted as a command the reader can't run. The agents had the
+  command. `evals/skills/graders.py` now takes this from the mode of the run.
+- `verify_numbers.py` read "verdict CAUTION, and one check is holding it back from GO" as a
+  claim that the verdict is GO. It now skips a verdict that follows "not", "from", "short of"
+  or "reach". This script ships with the skills, so an agent gets the same fix.
+
+The four scenarios are in `evals/skills/scenarios.yaml`:
 
 | Scenario | Skills | Data | Expected |
 |---|---|---|---|
@@ -362,7 +390,7 @@ Proposal 0009 from Phase 1 is still Proposed.
 | Section 7: a hole in two of five dimensions raises the hole fraction of `coverage.holes` by 0.05 | Not possible: in 5D the hole is a tube through the other three dimensions, and its points are near rows on all sides. The test records that `coverage.pairwise` finds it and `coverage.holes` does not. Proposal 0025 |
 | Section 8: coverage drop of 0.15 or more for `wine+hole` and `california+region_drop` | 0.14 and 0.11 with the fixes, 0.05 and 0.00 as specified. Both variants score lower than their clean versions, which is what SPEC-CAL asks of an ordering. Proposal 0025 |
 | Section 10: "the holes figure for `wine+hole` and `california+region_drop`" | The holes figure of both reports is in the HTML files and shows no empty spots, because `coverage.holes` finds none in 8 dimensions. The two pictures above show the emptiest pair. I drew them for this packet from the public data and the region in the report |
-| SPEC-07: four new scenarios passing the gates | Written, not run |
+| SPEC-07: four new scenarios passing the gates | Run after the merge, all gates met |
 
 ## Questions for the reviewer
 

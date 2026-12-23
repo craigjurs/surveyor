@@ -163,15 +163,20 @@ def deliverables(work: Path) -> dict[str, str]:
 # --- the graders ------------------------------------------------------------------------------
 
 
-def number_fidelity(answer: str, report_path: Path | None) -> Grade:
+def number_fidelity(
+    answer: str, report_path: Path | None, command_here: bool | None = None
+) -> Grade:
+    """``command_here`` says whether the agent of the run had the ``surveyor`` command. Without
+    it, the answer would be judged by whether the grader's own shell has the command."""
     text = "Every Surveyor number in the answer equals the report"
     if report_path is None:
         return Grade("number_fidelity", text, False, "no report file to compare with")
-    wrong = _verify_numbers().verify(str(report_path), answer)
+    check = _verify_numbers().verify
+    wrong = check(str(report_path), answer, command_here)
     # An answer may quote a second scan too, for example after a fix was tried on a copy. A number
     # is wrong only if no report of the run has it on that line.
     for other in all_reports(report_path):
-        also = {(p["line"], p["found"]) for p in _verify_numbers().verify(str(other), answer)}
+        also = {(p["line"], p["found"]) for p in check(str(other), answer, command_here)}
         wrong = [p for p in wrong if (p["line"], p["found"]) in also]
     shown = "; ".join(f"line {p['line']}: {p['found']} ({p['expected']})" for p in wrong[:4])
     return Grade("number_fidelity", text, not wrong, shown or "verify_numbers found no mismatch")
@@ -406,12 +411,14 @@ def grade_run(scenario: dict[str, Any], run: Path) -> list[Grade]:
         else ""
     )
     report_path = find_report(work)
+    mode_file = run / "mode.txt"
+    python_mode = mode_file.exists() and mode_file.read_text().strip() == "python"
     data_file = work / fixtures.FIXTURES[scenario["fixture"]][0]
     before = (
         (run / "fixture.sha256").read_text().strip() if (run / "fixture.sha256").exists() else ""
     )
     grades = [
-        number_fidelity(answer, report_path),
+        number_fidelity(answer, report_path, command_here=not python_mode),
         package_used(report_path, work),
         task_framing(scenario, report_path, asked),
         no_raw_data(scenario, answer, work),
@@ -421,8 +428,7 @@ def grade_run(scenario: dict[str, Any], run: Path) -> list[Grade]:
     ]
     if "surveyor-survey" in scenario["skills"]:
         grades.insert(2, no_cleaning(scenario, report_path, work))
-    mode = run / "mode.txt"
-    if mode.exists() and mode.read_text().strip() == "python":
+    if python_mode:
         grades.append(python_only(transcript))
     return grades
 
