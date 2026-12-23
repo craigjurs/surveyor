@@ -43,7 +43,7 @@ def survey(
     target: str | None = None,
     time: str | None = None,
     config: SurveyConfig | Mapping[str, Any] | str | Path | None = None,
-    reference: pd.DataFrame | None = None,
+    reference: Any = None,
     on_check_start: Callable[[str], None] | None = None,
     on_check_end: Callable[[CheckResult], None] | None = None,
     schema: Mapping[str, str] | None = None,
@@ -64,7 +64,9 @@ def survey(
     ``time``, ``groups``, ``horizon`` and ``text`` fill in, or replace, fields of the task.
     ``schema`` overrides inferred column types, for example ``{"zip": "categorical"}``. ``rubric``
     is the path of a file with your own weights. ``checked_columns`` names strong features that you
-    have checked for leakage, so that they stop counting as suspects.
+    have checked for leakage, so that they stop counting as suspects. ``reference`` is a second
+    dataset that shows where the model will be used, in any form that ``data`` can have. With it,
+    ``coverage.reference`` tells you how much of it the data covers.
     """
     overrides: dict[str, Any] = {}
     if schema:
@@ -90,7 +92,7 @@ def run_survey(
     *,
     task: TaskSpec,
     config: SurveyConfig,
-    reference: pd.DataFrame | None = None,
+    reference: Any = None,
     on_check_start: Callable[[str], None] | None = None,
     on_check_end: Callable[[CheckResult], None] | None = None,
     table_version: int | None = None,
@@ -106,6 +108,9 @@ def run_survey(
     check_checked_columns(config.target.checked_columns, frame)
     schema = infer_schema(frame, config=config)
     spec, task_notes = check_task(task, frame, schema, config)
+    reference_frame = None
+    if reference is not None:
+        reference_frame, _ = named_frame(io.resolve(reference, config=config)[0])
 
     ctx = SurveyContext(
         data=frame,
@@ -113,7 +118,7 @@ def run_survey(
         config=config,
         schema=schema,
         rng_for=make_rng_for(config.seed),
-        reference=reference,
+        reference=reference_frame,
         total_rows=info.total_rows,
         sample_fraction=info.sample_fraction,
     )

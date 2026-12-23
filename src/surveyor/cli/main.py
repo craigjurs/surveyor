@@ -145,6 +145,13 @@ def scan(
             "counting as suspects."
         ),
     ] = None,
+    reference: Annotated[
+        str | None,
+        typer.Option(
+            help="A second dataset that shows where the model will be used: a file or a table "
+            "reference. With it, coverage.reference runs."
+        ),
+    ] = None,
     out: Annotated[Path | None, typer.Option(help="Folder for the report files.")] = None,
     format_: Annotated[
         str | None, typer.Option("--format", help="Report files to write: json, html or both.")
@@ -200,6 +207,7 @@ def scan(
         path,
         task=spec,
         config=settings,
+        reference=reference,
         on_check_start=None if quiet else on_start,
         on_check_end=None if quiet else on_end,
         table_version=table_version,
