@@ -34,6 +34,9 @@ the spec defines are in proposals 0021 to 0026, not here.
 - **`coverage.categorical` checks for its columns itself.** It has no `requires` entry, because a
   numeric column can be counted like a category (`coverage.counted_levels`, proposal 0021), which
   `categorical>=1` doesn't know. Without a column to count it is skipped with a reason, as before.
+- **`coverage.density` needs 20 cells.** With fewer than 20 probes inside the outline, "the 5% of
+  cells with the highest counts" is less than one cell and the comparison means nothing. The check
+  is skipped with a reason. This happens with few rows in 7 or 8 dimensions.
 - **Group sizes** in `coverage.stratified` are counted in the rows of the coverage space, after
   sampling and after rows with missing values are dropped, because those are the rows that are
   mapped.

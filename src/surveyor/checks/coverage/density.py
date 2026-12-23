@@ -17,6 +17,8 @@ from surveyor.coverage.space import build_space
 TOP_CELLS = 0.05
 DENSE_QUANTILE = 0.999
 MIN_DENSE_ROWS = 10
+MIN_CELLS = round(1 / TOP_CELLS)
+"""With fewer cells, "the fullest 5% of the cells" is less than one cell."""
 CONFIDENCE = 0.75
 
 
@@ -48,8 +50,10 @@ class Density(Check):
         p = self.params(ctx)
         found = regions.all_rows_holes(ctx, space)
         cells = found.probes.inside_points
-        if len(cells) == 0:
-            return self.skip("no test point fell inside the area that the data spans")
+        if len(cells) < MIN_CELLS:
+            return self.skip(
+                f"fewer than {MIN_CELLS} test points fell inside the area that the data spans"
+            )
         n = len(space.u)
         counts, cell_of_row = geometry.cell_counts(cells, space.u)
         expected = n / len(cells)

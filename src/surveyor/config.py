@@ -104,25 +104,30 @@ class CoverageConfig(_Section):
     hole_factor: float = Field(default=1.5, gt=0.0)
     """How many times the usual distance between neighbours counts as far from all data."""
     envelope_directions: int = Field(default=256, ge=8)
-    envelope_quantile: float = Field(default=0.01, ge=0.0, lt=0.5)
+    envelope_quantile: float = Field(default=0.05, ge=0.0, lt=0.5)
+    """The outline of the data leaves out this share of the rows on each side of every direction.
+    SPEC-03 1.0.0 says 0.01 (proposal 0024)."""
     max_pairs: int = Field(default=30, ge=1)
     min_cell: int = Field(default=30, ge=1)
     """Rows that a category, or a combination of two, needs to count as covered."""
     min_group_rows: int = Field(default=200, ge=20)
     max_groups: int = Field(default=50, ge=1)
-    counted_levels: int = Field(default=0, ge=0)
+    # The five settings below are not in SPEC-03 1.0.0. Proposals 0021 and 0023 ask for them.
+    # ``counted_levels = 0``, ``max_missing_rate = 1``, ``max_mode_share = 1``,
+    # ``log_long_tails = false`` and ``grid_floor = false`` give the method as that version says.
+    counted_levels: int = Field(default=20, ge=0)
     """A numeric column with at most this many distinct values is counted like a category column
     and left out of the numeric space. 0 keeps every numeric column in the space."""
-    max_missing_rate: float = Field(default=1.0, ge=0.0, le=1.0)
+    max_missing_rate: float = Field(default=0.5, ge=0.0, le=1.0)
     """A numeric column with a higher share of missing values is left out of the numeric space."""
-    log_long_tails: bool = False
-    """Place a long-tailed column (the rule of ``quality.outliers``) on a log scale."""
-    grid_floor: bool = False
-    """The ruler for holes is never shorter than the step between the values of a column that
-    takes whole-number steps."""
-    max_mode_share: float = Field(default=1.0, gt=0.0, le=1.0)
+    max_mode_share: float = Field(default=0.5, gt=0.0, le=1.0)
     """A numeric column where one value fills a higher share of the rows is left out of the
     numeric space."""
+    log_long_tails: bool = True
+    """Place a long-tailed column (the rule of ``quality.outliers``) on a log scale."""
+    grid_floor: bool = True
+    """The ruler for holes is never shorter than the step between the values of a column that
+    takes whole-number steps."""
 
 
 class SurveyConfig(_Section):

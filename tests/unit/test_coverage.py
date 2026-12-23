@@ -33,6 +33,16 @@ CHECKS = [
     "coverage.reference",
     "coverage.stratified",
 ]
+AS_SPECIFIED = {
+    "envelope_quantile": 0.01,
+    "counted_levels": 0,
+    "max_missing_rate": 1.0,
+    "max_mode_share": 1.0,
+    "log_long_tails": False,
+    "grid_floor": False,
+}
+"""The settings that give SPEC-03 1.0.0 as written. The defaults follow proposals 0021 to 0024."""
+
 NUMERIC_CHECKS = ["coverage.density", "coverage.discrepancy", "coverage.holes", "coverage.pairwise"]
 
 
@@ -138,21 +148,26 @@ def test_missing_values_drop_rows_or_are_filled() -> None:
     assert len(space.u) == 900 and space.rows[0] == 100
     many = df.copy()
     many.loc[:599, "x0"] = np.nan
-    space = build_space(context(many))
+    space = build_space(context(many, max_missing_rate=1.0))
     assert space is not None and space.imputed and space.dropped_missing_rows == 0
     assert len(space.u) == 1000
     assert space.evidence()["imputed"] is True
+    # By default a column that is mostly missing is left out, so nothing has to be filled.
+    space = build_space(context(many))
+    assert space is not None and space.columns == ["x1", "x2"] and not space.imputed
+    assert space.left_out == {"x0": "mostly missing"}
 
 
 @pytest.mark.req("R-03.1")
 def test_columns_without_a_range_are_dropped_and_listed() -> None:
     df = gaussian(1000, d=3)
     df["flat"] = np.where(np.arange(1000) < 2, 9.0, 1.0)  # the clipped range is zero
-    space = build_space(context(df))
+    as_specified = {"counted_levels": 0, "max_mode_share": 1.0}
+    space = build_space(context(df, **as_specified))
     assert space is not None and space.columns == ["x0", "x1", "x2"]
     assert space.dropped_columns == ["flat"]
     assert space.evidence()["dropped_columns"] == ["flat"]
-    assert build_space(context(df[["x0", "flat"]])) is None
+    assert build_space(context(df[["x0", "flat"]], **as_specified)) is None
 
 
 @pytest.mark.req("R-03.1")
@@ -322,7 +337,12 @@ def test_the_figure_shows_areas_and_no_single_row() -> None:
 @pytest.mark.req("R-03.4")
 def test_holes_confidence_falls_with_dimension_and_lost_variance() -> None:
     assert run("coverage.holes", gaussian(1500, d=3)).confidence == 1.0
-    assert run("coverage.holes", gaussian(1500, d=7)).confidence == 0.75
+    wider = {"coverage": {"envelope_quantile": 0.01}}
+    assert run("coverage.holes", gaussian(1500, d=7), config=wider).confidence == 0.75
+    # With the outline at 5%, few probes fall inside 7 dimensions, and the check says so.
+    few = run("coverage.holes", gaussian(1500, d=7))
+    assert few.confidence == 0.5 and few.evidence["n_inside_probes"] < 256
+    assert "Few test points" in few.summary
     wide = run("coverage.holes", gaussian(1500, d=20))  # 8 of 20 equal dimensions keep 40%
     assert wide.evidence["pca_used"] and wide.evidence["explained_variance"] < 0.8
     assert wide.confidence == 0.5
@@ -672,18 +692,18 @@ def mixed_frame(n: int = 4000, seed: int = 0) -> pd.DataFrame:
     return df
 
 
-def test_by_default_every_numeric_column_is_in_the_space() -> None:
+def test_as_specified_every_numeric_column_is_in_the_space() -> None:
     """SPEC-03 1.0.0 as written. Three columns raise false alarms: proposal 0021."""
     df = mixed_frame()
-    result = run("coverage.holes", df)
+    result = run("coverage.holes", df, config={"coverage": AS_SPECIFIED})
     assert result.evidence["n_input_columns"] == 5 and result.evidence["imputed"] is True
     assert "left_out_columns" not in result.evidence
-    assert run("coverage.pairwise", df).score == 0.0
+    assert run("coverage.pairwise", df, config={"coverage": AS_SPECIFIED}).score == 0.0
 
 
-def test_columns_that_are_not_measurements_can_be_left_out() -> None:
+def test_columns_that_are_not_measurements_are_left_out() -> None:
     df = mixed_frame()
-    settings = {"counted_levels": 20, "max_missing_rate": 0.5, "max_mode_share": 0.5}
+    settings: dict[str, Any] = {}
     result = run("coverage.holes", df, config={"coverage": settings})
     assert result.evidence["left_out_columns"] == {
         "grade": "few distinct values: counted like a category",
@@ -701,24 +721,22 @@ def test_columns_that_are_not_measurements_can_be_left_out() -> None:
     assert groups.evidence["group_columns"] == ["grade"]
 
 
-def test_a_long_tailed_column_can_go_on_a_log_scale() -> None:
+def test_a_long_tailed_column_goes_on_a_log_scale() -> None:
     rng = np.random.default_rng(2)
     df = pd.DataFrame({"price": rng.lognormal(3.0, 1.5, 4000), "x": rng.standard_normal(4000)})
     df.loc[:9, "price"] = 0.0  # zeros count as the smallest positive value
-    plain = run("coverage.holes", df)
-    logged = run("coverage.holes", df, config={"coverage": {"log_long_tails": True}})
+    plain = run("coverage.holes", df, config={"coverage": {"log_long_tails": False}})
+    logged = run("coverage.holes", df)
     assert "log_scaled_columns" not in plain.evidence
     assert logged.evidence["log_scaled_columns"] == ["price"]
     assert logged.evidence["hole_fraction"] < plain.evidence["hole_fraction"]
     assert logged.score is not None and logged.score >= 0.8
     # Regions come back in original units.
     holed = df[~(df["price"].between(10, 40) & df["x"].between(-0.7, 0.7))]
-    region = run("coverage.holes", holed, config={"coverage": {"log_long_tails": True}}).evidence[
-        "regions"
-    ][0]
+    region = run("coverage.holes", holed).evidence["regions"][0]
     low, high = region["ranges"]["price"]
     assert 8 < low < 25 < high < 50 and 10 < region["center"]["price"] < 40
-    pair = run("coverage.pairwise", holed, config={"coverage": {"log_long_tails": True}})
+    pair = run("coverage.pairwise", holed)
     assert 10 < pair.evidence["worst_pairs"][0]["largest_region"]["center"]["price"] < 40
 
 
@@ -735,13 +753,13 @@ def test_scaler_on_a_log_scale_goes_there_and_back() -> None:
     np.testing.assert_allclose(one.unscale(one.scale(x[inside][:, [0]])), x[inside][:, [0]])
 
 
-def test_the_ruler_can_respect_whole_number_steps() -> None:
+def test_the_ruler_respects_whole_number_steps() -> None:
     rng = np.random.default_rng(4)
     df = pd.DataFrame(
         {"years": rng.integers(1, 41, 20_000).astype(float), "x": rng.standard_normal(20_000)}
     )
-    plain = run("coverage.holes", df)
-    floored = run("coverage.holes", df, config={"coverage": {"grid_floor": True}})
+    plain = run("coverage.holes", df, config={"coverage": {"grid_floor": False}})
+    floored = run("coverage.holes", df)
     assert plain.evidence["hole_fraction"] > 0.25  # the strips between the years
     assert floored.evidence["hole_fraction"] < 0.02
     assert floored.evidence["tau"] >= 1 / 40 > plain.evidence["tau"]
@@ -750,24 +768,31 @@ def test_the_ruler_can_respect_whole_number_steps() -> None:
     assert geometry.grid_step(rng.random((500, 2))) < 0.01
 
 
-def test_a_planted_hole_is_found_with_every_setting_on() -> None:
-    settings = {
-        "counted_levels": 20,
-        "max_missing_rate": 0.5,
-        "max_mode_share": 0.5,
-        "log_long_tails": True,
-        "grid_floor": True,
-        "envelope_quantile": 0.05,
-    }
+@pytest.mark.req("R-03.4")
+def test_a_planted_hole_is_found_as_specified_too() -> None:
+    settings = {"coverage": AS_SPECIFIED}
     df = gaussian(3000)
     holed = synth.with_hole(df, ["x0", "x1"], (0, 0), 1.0)
-    clean = run("coverage.holes", df, config={"coverage": settings})
-    flawed = run("coverage.holes", holed, config={"coverage": settings})
+    clean = run("coverage.holes", df, config=settings)
+    flawed = run("coverage.holes", holed, config=settings)
     assert clean.score == 1.0
     assert flawed.evidence["hole_fraction"] - clean.evidence["hole_fraction"] >= 0.05
     centre = flawed.evidence["regions"][0]["center"]
     assert abs(centre["x0"]) < 0.5 and abs(centre["x1"]) < 0.5
-    assert_no_false_alarm("coverage.density", df, config={"coverage": settings})
+    assert_no_false_alarm("coverage.density", df, config=settings)
+    assert_no_false_alarm("coverage.pairwise", gaussian(3000, d=5), config=settings)
+
+
+@pytest.mark.req("R-03.4")
+def test_discrepancy_is_shown_and_not_scored() -> None:
+    """Proposal 0022: a clean Gaussian has a ratio far above the anchors."""
+    df = gaussian(3000, d=3)
+    report = survey(df)
+    result = next(r for r in report.results if r.check_id == "coverage.discrepancy")
+    assert result.score == 0.0 and result.evidence["ratio"] > 50
+    assert report.category_scores["coverage"].score == 1.0
+    assert "coverage.discrepancy" not in report.overall.held_back_by
+    assert report.overall.verdict.value == "GO"
 
 
 # All of them
