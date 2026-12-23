@@ -51,6 +51,10 @@ The `investigate` field holds the slugs. The playbook is `references/playbooks/<
 | `label-noise-review` | `target.label_consistency` |
 | `signal-diagnosis` | `target.signal`, `target.validity`, `target.distribution` |
 | `more-data-estimate` | `target.learning_curve`, `target.sample_sufficiency` |
+| `hole-characterisation` | `coverage.holes`, `coverage.pairwise`, `coverage.stratified` |
+| `density-review` | `coverage.density`, `coverage.discrepancy` |
+| `category-gaps` | `coverage.categorical` |
+| `deployment-shift` | `coverage.reference` |
 
 If the person did not name a finding, take the first entry of the digest's priority list:
 
