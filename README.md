@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.png" alt="Surveyor logo: striped lines that form an S inside a circle" width="180">
+</p>
+
 # Surveyor
 
 Surveyor checks whether a dataset is fit for what you plan to build on it. You give it data and it
