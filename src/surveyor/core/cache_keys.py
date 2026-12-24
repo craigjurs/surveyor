@@ -23,3 +23,11 @@ or None when the data has fewer than two usable numeric columns."""
 
 COVERAGE_HOLES = "coverage_holes"
 """The hole analysis of all rows: a ``surveyor.coverage.geometry.HoleAnalysis``."""
+
+FAMD_MATRIX = "famd_matrix"
+"""The features as one weighted matrix with its spectrum: a ``surveyor.information.famd.Famd``,
+or None when no column can be used."""
+
+MI_RELEVANCE = "mi_relevance"
+"""Mutual information of each feature with the target: a
+``surveyor.information.mi.Relevance``, or None without a usable target."""

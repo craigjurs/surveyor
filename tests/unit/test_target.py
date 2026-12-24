@@ -467,7 +467,10 @@ def test_row_order_of_the_index_does_not_matter() -> None:
 @pytest.mark.parametrize("task", ["classification", "regression"])
 def test_fifty_thousand_rows_take_under_a_minute(task: str) -> None:
     df = data(task, n=50_000, n_numeric=40, n_categorical=10)
+    # R-02.7 is about the checks that fit models. The checks of later phases have their own
+    # limits (R-03.7, R-04.5) and their own tests, so they are left out of this minute.
+    later = [c.id for c in get_registry() if c.category in ("coverage", "information")]
     started = time.perf_counter()
-    report = survey(df, task=task, target="target")
+    report = survey(df, task=task, target="target", config={"disabled": later})
     assert [r.error for r in report.results if r.error] == []
     assert time.perf_counter() - started < 60

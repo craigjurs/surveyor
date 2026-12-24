@@ -237,7 +237,7 @@ def test_diff_of_clean_and_degraded_data(tmp_path: Path) -> None:
     assert (found.added, found.removed) == ([], [])
     assert found.a.versions == {
         "surveyor": surveyor.__version__,
-        "rubric": "1.2.0",
+        "rubric": "1.3.0",
         "schema": "1.4",
     }
 

@@ -348,13 +348,39 @@ def with_cluster(
 
 
 def with_redundant(df: pd.DataFrame, n: int, noise: float = 0.01, seed: int = 0) -> pd.DataFrame:
-    """Near-copies of existing columns."""
-    _later(4)
+    """Near-copies of existing columns: ``n`` new columns ``redundant_0, redundant_1, ...``.
+
+    Each is a numeric column of ``df``, taken in turn, plus normal noise of ``noise`` times that
+    column's standard deviation. The target column is never copied.
+    """
+    if n < 0 or noise < 0:
+        raise ValueError("n and noise must not be negative")
+    sources = [
+        name
+        for name in df.columns
+        if name != TARGET and pd.api.types.is_numeric_dtype(df[name].dtype)
+    ]
+    if n and not sources:
+        raise ValueError("with_redundant needs at least one numeric column to copy")
+    rng = child_generator(seed, "synth:with_redundant")
+    out = df.copy()
+    for i in range(n):
+        values = df[sources[i % len(sources)]].to_numpy(dtype=np.float64)
+        spread = float(np.nanstd(values))
+        out[f"redundant_{i}"] = values + noise * spread * rng.standard_normal(len(df))
+    return out
 
 
 def with_noise_features(df: pd.DataFrame, n: int, seed: int = 0) -> pd.DataFrame:
-    """Pure noise columns."""
-    _later(4)
+    """Pure noise columns: ``n`` new columns ``noise_0, noise_1, ...`` of standard normals that
+    have nothing to do with any other column."""
+    if n < 0:
+        raise ValueError("n must not be negative")
+    rng = child_generator(seed, "synth:with_noise_features")
+    out = df.copy()
+    for i in range(n):
+        out[f"noise_{i}"] = rng.standard_normal(len(df))
+    return out
 
 
 # Phases 5 and 6. SPEC-00 gives these as "(...)", so their parameters are provisional.

@@ -180,4 +180,4 @@ print(sorted(found))
     import sys
 
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    assert done.stdout.strip() == str([23] * 6), done.stdout + done.stderr[-500:]
+    assert done.stdout.strip() == str([29] * 6), done.stdout + done.stderr[-500:]

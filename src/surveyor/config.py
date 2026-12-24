@@ -94,6 +94,41 @@ class ConnectorsConfig(_Section):
     """The most rows that are loaded from a table. A larger table is sampled (SPEC-09 4.6)."""
 
 
+class InformationConfig(_Section):
+    """Settings that the information checks share (SPEC-04 section 5)."""
+
+    max_rows: int = Field(default=20_000, ge=10)
+    """Rows that the matrix of the features is built on."""
+    parallel_analysis_reps: int = Field(default=20, ge=5)
+    """How often ``info.noise_floor`` shuffles the columns to find what noise alone gives."""
+    mi_rows: int = Field(default=10_000, ge=100)
+    """Rows that ``info.relevance`` estimates mutual information on."""
+    mi_permutations: int = Field(default=20, ge=5)
+    """How often the target is shuffled to find what a feature without any relation scores."""
+    mi_bootstrap: int = Field(default=20, ge=5)
+    """Resamples behind the interval of each mutual information estimate."""
+    redundancy_threshold: float = Field(default=0.90, gt=0.0, lt=1.0)
+    """Two features above this strength of relation are one redundant group."""
+    resample: Literal["half", "bootstrap"] = "half"
+    """How the interval of a mutual information estimate is found. ``half`` draws half of the
+    rows without repeats. ``bootstrap`` is what SPEC-04 1.0.0 says: it repeats rows, and the
+    nearest-neighbour estimate then reports information that is not there (proposal 0030)."""
+    erank_from: Literal["eigenvalues", "singular_values"] = "eigenvalues"
+    """What the effective rank is the entropy of. ``eigenvalues``: the shares of the variance,
+    as for the other numbers of ``info.spectrum``. ``singular_values`` is what SPEC-04 1.0.0
+    says. It counts weak directions for more, and gives 17 for the 30 columns of the breast
+    cancer data, where the same spec expects fewer than 12 (proposal 0033)."""
+    discrete_strength: Literal["share_of_entropy", "linfoot"] = "share_of_entropy"
+    """How ``info.redundancy`` turns the mutual information of a pair with a category column
+    into a strength from 0 to 1. ``linfoot`` is what SPEC-04 1.0.0 says, and with it a copy of a
+    yes/no column never reaches the threshold (proposal 0031)."""
+    calibrate_predictions: bool = True
+    """Whether ``info.target_information`` first takes the excess of sureness out of the
+    predicted class probabilities, with one number learned on the other folds. ``False`` is what
+    SPEC-04 1.0.0 says. A quick model on few rows is too sure, and a few confident misses then
+    hide most of what it knows (proposal 0034)."""
+
+
 class CoverageConfig(_Section):
     """Settings that all coverage checks share (SPEC-03 section 5)."""
 
@@ -148,6 +183,7 @@ class SurveyConfig(_Section):
     target: TargetConfig = TargetConfig()
     connectors: ConnectorsConfig = ConnectorsConfig()
     coverage: CoverageConfig = CoverageConfig()
+    information: InformationConfig = InformationConfig()
     rubric: str = ""
     """Path to a rubric file. Empty means the built-in rubric."""
     schema_overrides: dict[str, ColumnType] = Field(default={}, alias="schema")

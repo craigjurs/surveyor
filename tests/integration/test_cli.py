@@ -34,6 +34,7 @@ COVERAGE = [
     "coverage.reference",
     "coverage.stratified",
 ]
+INFORMATION = ["info.noise_floor", "info.spectrum"]  # those that run without a task
 
 
 @pytest.mark.req("R-00.25")
@@ -43,9 +44,13 @@ def test_scan_writes_both_reports(iris_path: Path, tmp_path: Path) -> None:
     report = load_report(tmp_path / "surveyor-report.json")
     assert [r.check_id for r in report.results if r.category == "quality"] == QUALITY
     assert [r.check_id for r in report.results if r.category == "coverage"] == COVERAGE
-    others = [r for r in report.results if r.category not in ("quality", "coverage")]
+    ran = [
+        r.check_id for r in report.results if r.category == "information" and not r.skipped_reason
+    ]
+    assert ran == INFORMATION
+    others = [r for r in report.results if r.check_id not in QUALITY + COVERAGE + INFORMATION]
     assert {r.skipped_reason for r in others} == {"does not apply to task 'any'"}
-    assert "8 more for other tasks" in done.stdout
+    assert "12 more for other tasks" in done.stdout
     assert "target.signal" not in done.stdout
     assert "Number of rows" in (tmp_path / "surveyor-report.html").read_text(encoding="utf-8")
     # Iris has a real gap between one species and the other two, and coverage.holes finds it.
@@ -103,7 +108,7 @@ def test_exit_codes(iris_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert code("explain", "quality.gone") == 2
     (tmp_path / "file").write_text("")
     assert code("scan", iris, "--out", "file") == 2
-    (tmp_path / "off.toml").write_text(f"disabled = {json.dumps(QUALITY + COVERAGE)}")
+    (tmp_path / "off.toml").write_text(f"disabled = {json.dumps(QUALITY + COVERAGE + INFORMATION)}")
     assert code("scan", iris, "--config", "off.toml") == 0
     assert code("scan", iris, "--config", "off.toml", "--fail-under", "0.1") == 1
 
@@ -132,7 +137,7 @@ def test_progress_goes_to_stderr(iris_path: Path) -> None:
 def test_human_output_of_the_other_commands() -> None:
     assert "required: target, time, horizon" in cli.invoke(app, ["tasks"]).stdout
     assert "Report schema 1.4" in cli.invoke(app, ["schema"]).stdout
-    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.2.1 (rubric")
+    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.3.0 (rubric")
 
 
 def test_json_error_document_is_valid_for_bad_config(iris_path: Path, tmp_path: Path) -> None:
