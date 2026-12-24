@@ -196,18 +196,23 @@ def test_wide_data_uses_the_randomized_decomposition() -> None:
 def test_the_decomposition_is_right_on_a_machine_with_the_faulty_library(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """ADR-0021: there the products are made without BLAS. Both ways give the exact values."""
+    """ADR-0021: there the products are made without BLAS. The matrix is built from Hadamard
+    matrices, so its singular values are known without any library computing them."""
+    from scipy.linalg import hadamard
+
+    from surveyor.core.linalg import blas_is_sound
     from surveyor.information import famd as module
 
-    rng = np.random.default_rng(8)
-    z = module.product(rng.standard_normal((300, 6)), rng.standard_normal((6, 250)))
-    z += 0.05 * rng.standard_normal((300, 250))
-    exact = np.linalg.svd(z, compute_uv=False)[:10]
-    for sound in (True, False):
-        monkeypatch.setattr(module, "blas_is_sound", lambda sound=sound: sound)
-        found = module.largest_singular_values(z, 10, seed=3)
-        np.testing.assert_allclose(found[:6], exact[:6], rtol=1e-6)
-        np.testing.assert_allclose(found, exact, rtol=0.05)
+    known = np.array([90.0, 70.0, 50.0, 30.0, 20.0, 10.0, 5.0, 2.0])
+    left = hadamard(512)[:, 1:9] / np.sqrt(512)
+    right = hadamard(256)[:, 1:9] / np.sqrt(256)
+    z = module.product(left * known, right.T)
+
+    monkeypatch.setattr(module, "blas_is_sound", lambda: False)
+    np.testing.assert_allclose(module.largest_singular_values(z, 8, seed=3), known, rtol=1e-8)
+    if blas_is_sound():  # scikit-learn's way is only right where the library is
+        monkeypatch.setattr(module, "blas_is_sound", lambda: True)
+        np.testing.assert_allclose(module.largest_singular_values(z, 8, seed=3), known, rtol=1e-8)
 
 
 # info.spectrum
