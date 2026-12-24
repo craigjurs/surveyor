@@ -127,7 +127,8 @@ def run_survey(
     results, machine_notes = outcome.results, []
     if not blas_is_sound():
         results, machine_notes = [_less_sure(r) for r in results], [faulty_blas_warning()]
-    categories, overall = aggregate(results, rubric, outcome.n_selected)
+    warns_only = {cls.id for cls in registry if cls.warns_only}
+    categories, overall = aggregate(results, rubric, outcome.n_selected, warns_only)
     report = Report(
         schema_version=SCHEMA_VERSION,
         surveyor_version=__version__,

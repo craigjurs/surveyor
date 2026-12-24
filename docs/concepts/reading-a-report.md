@@ -81,5 +81,6 @@ coverage and information checks don't exist yet.
 ## Further reading
 
 - [Scoring](scoring.md)
+- [Glossary](glossary.md): every statistical word of a report in one or two plain sentences.
 - `surveyor explain CHECK_ID` prints the explanation for one check.
 - `surveyor schema --json` prints the JSON Schema of the report.

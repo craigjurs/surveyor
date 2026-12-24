@@ -1,8 +1,8 @@
 ---
 proposal: 0030
 title: The interval of mutual information comes from half samples, not from a bootstrap
-affects: [SPEC-04@1.0.0, R-04.3, section 4.3 info.relevance step 5, section 5]
-status: Proposed
+affects: [SPEC-04@1.0.0 (now 1.1.0), R-04.3, section 4.3 info.relevance step 5, section 5]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem

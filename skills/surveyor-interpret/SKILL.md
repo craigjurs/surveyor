@@ -5,7 +5,7 @@ description: Explain a Surveyor data readiness report and the methods behind it 
 
 # Explain a Surveyor report
 
-Skill version 0.3.0. Requires data-surveyor ==0.3.0.
+Skill version 0.3.1. Requires data-surveyor ==0.3.1.
 
 The report holds measurements. Your job is to say what they mean for this person's project, in
 words they can act on, without changing a single number.
@@ -104,6 +104,11 @@ When the person asks how something works ("what is AUC?", "why does leakage matt
 the concept doc: `references/concepts/<slug>.md`. The digest names the right slugs on each check's
 "Concepts" line, and `references/concepts/reading-a-report.md` and `scoring.md` cover the report
 and the scores themselves.
+
+For a single word the person does not know ("what is a fold?", "what does collinear mean?"), use
+`references/concepts/glossary.md`. It has each term in one or two plain sentences, a pointer to
+the longer concept doc, and a free outside source to pass on when the person wants to read more.
+When your answer has to use a statistical term, say in a few words what it means the first time.
 
 Each concept doc has the same parts: one sentence, an analogy, how Surveyor uses the method, how to
 read the number, and pitfalls. Use its analogy and mention the pitfall that applies. Give the short

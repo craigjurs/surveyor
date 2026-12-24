@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from enum import Enum
 from typing import TYPE_CHECKING
 
@@ -106,11 +106,16 @@ def grade_from_score(score: float) -> str:
 
 
 def aggregate(
-    results: Iterable[CheckResult], rubric: Rubric, n_selected: int
+    results: Iterable[CheckResult],
+    rubric: Rubric,
+    n_selected: int,
+    warns_only: Collection[str] = (),
 ) -> tuple[dict[str, CategoryScore], OverallScore]:
     """Combine check results into category scores and one overall score (SPEC-00 4.7).
 
     ``n_selected`` is how many checks were selected for the task, the base of the error rule.
+    ``warns_only`` holds the ids of the checks that their spec caps at WARN: a very low score of
+    one of them does not keep the verdict from GO.
     """
     results = list(results)
     by_category: dict[str, list[CheckResult]] = {name: [] for name in rubric.categories}
@@ -146,7 +151,9 @@ def aggregate(
     else:
         grade = grade_from_score(score)
         if score >= GO_AT:
-            held_back_by = [r.check_id for r in results if _counts(r, rubric) and _very_low(r)]
+            held_back_by = [
+                r.check_id for r in results if _counts(r, rubric) and _very_low(r, warns_only)
+            ]
             verdict = Verdict.CAUTION if held_back_by else Verdict.GO
         else:
             verdict = Verdict.NO_GO if score < NO_GO_BELOW else Verdict.CAUTION
@@ -162,8 +169,12 @@ def aggregate(
     return categories, overall
 
 
-def _very_low(result: CheckResult) -> bool:
-    return result.score is not None and result.score < HOLD_BELOW
+def _very_low(result: CheckResult, warns_only: Collection[str]) -> bool:
+    """A very low score. A check that its spec stops at a warning does not hold a GO back,
+    whatever its score, unless it failed all the same (proposal 0035)."""
+    if result.score is None or result.score >= HOLD_BELOW:
+        return False
+    return result.check_id not in warns_only or result.severity is Severity.FAIL
 
 
 def _counts(result: CheckResult, rubric: Rubric) -> bool:

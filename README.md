@@ -4,7 +4,7 @@ Surveyor checks whether a dataset is fit for what you plan to build on it. You g
 returns a score from 0 to 1, a grade, a GO / CAUTION / NO-GO verdict, and the evidence behind each
 check in plain language.
 
-**Status: 0.3.0, not published yet.** This version checks data quality, such as missing values and
+**Status: 0.3.1, not published yet.** This version checks data quality, such as missing values and
 duplicates. If you say what you want to predict, it also checks the target: whether there is a pattern
 to learn, whether a column gives the answer away, whether the classes are balanced, and whether more
 rows would help. It checks coverage too: empty regions inside the data, crowded regions, and
@@ -162,7 +162,8 @@ python -m benchmarks.run --offline
 
 The specifications in [`specs/`](specs/README.md) are the source of truth. Start with
 [how scoring works](docs/concepts/scoring.md), [how to read a report](docs/concepts/reading-a-report.md)
-and the [list of checks](docs/checks/README.md).
+and the [list of checks](docs/checks/README.md). The [glossary](docs/concepts/glossary.md) explains
+the statistical words of a report in plain language, with links for further reading.
 
 ## Licence
 

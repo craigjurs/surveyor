@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-00
 title: Foundation - package, check contract, runner, report, test kit
-version: 3.2.0
+version: 3.3.0
 status: Approved
 depends_on: []
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # SPEC-00 Foundation
@@ -373,7 +373,9 @@ Given results for one task and a rubric (Phase 0 rubric: the six categories in S
 6. **Grade.** A ≥ 0.90, B ≥ 0.80, C ≥ 0.65, D ≥ 0.50, F < 0.50.
 7. **Verdict.** GO if overall ≥ 0.80, no blocking failure, and no scored check below 0.30. NO-GO if
    overall < 0.50 or a blocking failure. Otherwise CAUTION. The report names the checks below 0.30
-   that kept the verdict from being GO.
+   that kept the verdict from being GO. A check that its spec caps at WARN (`Check.warns_only`)
+   does not keep the verdict from GO, whatever its score, as long as its severity is not FAIL
+   (proposal 0035).
 8. **Errors.** If more than 25% of selected checks returned ERROR, the verdict becomes
    `INCOMPLETE` and the grade is `null`.
 9. **Nothing scored.** If no category has a score, the overall score and grade are `null` and the
@@ -646,3 +648,5 @@ non-error report. No score expectations yet.
   Python 3.11, with a CI job on them (proposal 0020).
 - 3.2.0 (2026-12-23): a survey warns on a machine that multiplies matrices wrongly, R-00.39
   (proposal 0029).
+- 3.3.0 (2026-12-24): a check that its spec caps at WARN does not keep a verdict from GO
+  (proposal 0035).

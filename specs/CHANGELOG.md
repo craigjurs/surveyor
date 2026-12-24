@@ -4,6 +4,16 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposals 0030 to 0035 accepted (2026-12-24).
+
+- SPEC-04 1.1.0: intervals of mutual information from half samples (0030); the strength of a
+  pair with a category is a share of entropy (0031); the 95th percentile of 20 shuffles is the
+  largest of them, the weights and rubric 1.3.0, the features of the matrix, and `digits` moves
+  to SPEC-05 (0032); the effective rank comes from the shares of variance (0033);
+  `info.target_information` calibrates the predictions first (0034); `info.conditioning` is
+  capped at WARN (0035).
+- SPEC-00 3.3.0: a check that its spec caps at WARN does not keep a verdict from GO (0035).
+
 Proposals 0028 and 0029 accepted.
 
 - SPEC-00 3.2.0: a survey warns on a machine that multiplies matrices wrongly, and is less

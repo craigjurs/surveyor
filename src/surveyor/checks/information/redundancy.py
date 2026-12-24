@@ -131,6 +131,7 @@ class Redundancy(Check):
     version = "1.0.0"
     investigate = ("redundancy-pruning",)
     category = "information"
+    warns_only = True
     title = "Features that repeat each other"
     applies_to = frozenset(
         {

@@ -13,7 +13,7 @@ from sklearn.feature_selection import mutual_info_classif, mutual_info_regressio
 from surveyor import survey
 from surveyor.config import SurveyConfig
 from surveyor.core import cache_keys
-from surveyor.core.check import CheckResult
+from surveyor.core.check import CheckResult, Severity
 from surveyor.core.context import SurveyContext
 from surveyor.core.registry import get_registry
 from surveyor.core.rng import make_rng_for
@@ -196,18 +196,23 @@ def test_wide_data_uses_the_randomized_decomposition() -> None:
 def test_the_decomposition_is_right_on_a_machine_with_the_faulty_library(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """ADR-0021: there the products are made without BLAS. Both ways give the exact values."""
+    """ADR-0021: there the products are made without BLAS. The matrix is built from Hadamard
+    matrices, so its singular values are known without any library computing them."""
+    from scipy.linalg import hadamard
+
+    from surveyor.core.linalg import blas_is_sound
     from surveyor.information import famd as module
 
-    rng = np.random.default_rng(8)
-    z = module.product(rng.standard_normal((300, 6)), rng.standard_normal((6, 250)))
-    z += 0.05 * rng.standard_normal((300, 250))
-    exact = np.linalg.svd(z, compute_uv=False)[:10]
-    for sound in (True, False):
-        monkeypatch.setattr(module, "blas_is_sound", lambda sound=sound: sound)
-        found = module.largest_singular_values(z, 10, seed=3)
-        np.testing.assert_allclose(found[:6], exact[:6], rtol=1e-6)
-        np.testing.assert_allclose(found, exact, rtol=0.05)
+    known = np.array([90.0, 70.0, 50.0, 30.0, 20.0, 10.0, 5.0, 2.0])
+    left = hadamard(512)[:, 1:9] / np.sqrt(512)
+    right = hadamard(256)[:, 1:9] / np.sqrt(256)
+    z = module.product(left * known, right.T)
+
+    monkeypatch.setattr(module, "blas_is_sound", lambda: False)
+    np.testing.assert_allclose(module.largest_singular_values(z, 8, seed=3), known, rtol=1e-8)
+    if blas_is_sound():  # scikit-learn's way is only right where the library is
+        monkeypatch.setattr(module, "blas_is_sound", lambda: True)
+        np.testing.assert_allclose(module.largest_singular_values(z, 8, seed=3), known, rtol=1e-8)
 
 
 # info.spectrum
@@ -335,6 +340,24 @@ def test_an_exact_copy_makes_the_features_singular() -> None:
     listed = {entry["feature"] for entry in result.evidence["high_vif"]}
     assert listed == {"copy", "x2", "total", "x0", "x1"}
     assert "exact combinations" in result.summary
+    assert result.severity is Severity.WARN  # it warns and never fails (proposal 0035)
+
+
+@pytest.mark.req("R-04.2")
+def test_repeated_columns_alone_do_not_turn_go_into_caution() -> None:
+    from surveyor import survey
+
+    rng = np.random.default_rng(21)
+    df = gaussian(3000, d=6, seed=21)
+    df["y"] = (df["x0"] + df["x1"] + 0.5 * rng.standard_normal(3000) > 0).astype(int)
+    plain = survey(df, task="classification", target="y")
+    df["x0_in_cents"] = df["x0"] * 100
+    copied = survey(df, task="classification", target="y")
+    found = {r.check_id: r for r in copied.results}
+    assert found["info.conditioning"].score == 0.0
+    assert found["info.conditioning"].severity is Severity.WARN
+    assert "info.conditioning" not in copied.overall.held_back_by
+    assert copied.overall.verdict == plain.overall.verdict
 
 
 @pytest.mark.req("R-04.2")

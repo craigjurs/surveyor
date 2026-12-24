@@ -1,8 +1,8 @@
 ---
 proposal: 0034
 title: info.target_information calibrates the predicted probabilities before it measures them
-affects: [SPEC-04@1.0.0, section 4.3 info.target_information, section 5, R-04.4]
-status: Proposed
+affects: [SPEC-04@1.0.0 (now 1.1.0), section 4.3 info.target_information, section 5, R-04.4]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem

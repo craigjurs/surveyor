@@ -1,8 +1,8 @@
 ---
 proposal: 0032
 title: Small gaps in SPEC-04 - rubric version, weights, features, tasks that come in Phase 5
-affects: [SPEC-04@1.0.0, sections 4.3, 5 and 8; SPEC-02 rubric]
-status: Proposed
+affects: [SPEC-04@1.0.0 (now 1.1.0), sections 4.3, 5 and 8; SPEC-02 rubric]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem

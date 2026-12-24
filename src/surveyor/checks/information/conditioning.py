@@ -11,7 +11,7 @@ from scipy import linalg as scipy_linalg
 
 from surveyor.checks._common import count, name_list
 from surveyor.checks.information.spectrum import NO_MATRIX
-from surveyor.core.check import Check, CheckResult, Explanation
+from surveyor.core.check import Check, CheckResult, Explanation, Severity
 from surveyor.core.context import SurveyContext
 from surveyor.core.linalg import product
 from surveyor.core.registry import register_check
@@ -50,6 +50,7 @@ class Conditioning(Check):
     version = "1.0.0"
     investigate = ("collinearity-fixes",)
     category = "information"
+    warns_only = True
     title = "Collinearity of the numeric features"
     applies_to = frozenset({TaskType.CLASSIFICATION, TaskType.REGRESSION})
     requires = frozenset()
@@ -115,6 +116,9 @@ class Conditioning(Check):
             )
         return self.result(
             score=score,
+            # Repeated columns trouble a linear model and leave a tree model alone, so this
+            # check warns and never fails (proposal 0035).
+            severity=Severity.WARN if score < self._warn_at else None,
             summary=summary,
             evidence={
                 "condition_number": kappa,
