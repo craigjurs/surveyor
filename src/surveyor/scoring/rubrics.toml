@@ -1,6 +1,6 @@
 # How much each category and check counts, for each task (SPEC-02 4.3).
 # Changing a default weight here is a MAJOR change of rubric_version.
-rubric_version = "1.2.0"
+rubric_version = "1.3.0"
 
 [tasks.any.categories]
 quality = 0.50
@@ -50,12 +50,18 @@ coverage = 0.30
 "target.signal" = 2.0
 "target.balance" = 1.5
 "coverage.discrepancy" = 0.0
+"info.conditioning" = 0.5
+"info.spectrum" = 0.5
+"info.redundancy" = 0.5
 
 [tasks.regression.checks]
 "quality.balance" = 0.0
 "target.leakage" = 2.0
 "target.signal" = 2.0
 "coverage.discrepancy" = 0.0
+"info.conditioning" = 1.0
+"info.spectrum" = 0.5
+"info.redundancy" = 0.5
 
 # coverage.discrepancy is shown and not scored: observed data is never as even as a designed
 # set of points (proposal 0022).
@@ -63,13 +69,18 @@ coverage = 0.30
 "quality.balance" = 0.0
 "coverage.discrepancy" = 0.0
 
+# SPEC-04 gives info.spectrum a low weight in the supervised tasks and info.redundancy a low
+# weight everywhere, without a number: 0.5 here (proposal 0032).
+
 [tasks.clustering.checks]
 "quality.balance" = 0.0
 "coverage.discrepancy" = 0.0
+"info.redundancy" = 0.5
 
 [tasks.representation.checks]
 "quality.balance" = 0.0
 "coverage.discrepancy" = 0.0
+"info.redundancy" = 0.5
 
 # quality.balance informs and doesn't judge (proposal 0028). The tasks below have no other
 # check weight yet.

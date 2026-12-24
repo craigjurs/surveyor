@@ -1,16 +1,16 @@
 {
-  "git_sha": "3ca55f9-dirty",
-  "surveyor_version": "0.2.1",
-  "rubric_version": "1.2.0",
+  "git_sha": "e709997-dirty",
+  "surveyor_version": "0.3.0",
+  "rubric_version": "1.3.0",
   "results": {
     "iris": {
-      "overall": 0.7839300332446173,
+      "overall": 0.7985725980242654,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.9150270351072031,
         "target": 0.7455937275306755,
         "coverage": 0.6871473159157837,
-        "information": null
+        "information": 0.8571428571428571
       },
       "checks": {
         "quality.balance": 1.0,
@@ -35,17 +35,23 @@
         "coverage.holes": 0.2964426877470355,
         "coverage.pairwise": 0.4521465759160994,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 0.0,
+        "info.relevance": 1.0,
+        "info.spectrum": 1.0,
+        "info.target_information": 1.0
       }
     },
     "wine": {
-      "overall": 0.8924551782722309,
+      "overall": 0.9139641426177848,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.8810202906476085,
         "target": 0.8391687713025219,
         "coverage": 1.0,
-        "information": null
+        "information": 1.0
       },
       "checks": {
         "quality.balance": 1.0,
@@ -70,17 +76,23 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 1.0,
+        "info.relevance": 1.0,
+        "info.spectrum": 1.0,
+        "info.target_information": 1.0
       }
     },
     "breast_cancer": {
-      "overall": 0.8638588676642196,
+      "overall": 0.823369227389378,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.9256685391820133,
         "target": 0.7419141695310639,
         "coverage": 1.0,
-        "information": null
+        "information": 0.6614106662900116
       },
       "checks": {
         "quality.balance": 1.0,
@@ -105,17 +117,23 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": 0.3285709170474943,
+        "info.noise_floor": null,
+        "info.redundancy": 0.0,
+        "info.relevance": 1.0,
+        "info.spectrum": 0.30130374698258605,
+        "info.target_information": 1.0
       }
     },
     "diabetes": {
-      "overall": 0.8970782942858994,
+      "overall": 0.8997620518123371,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.9465903203300368,
         "target": 0.8029001581320296,
         "coverage": 1.0,
-        "information": null
+        "information": 0.9104970819180878
       },
       "checks": {
         "quality.balance": 1.0,
@@ -140,17 +158,23 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 0.7999999999999999,
+        "info.relevance": 1.0,
+        "info.spectrum": 1.0,
+        "info.target_information": 0.7419883276723509
       }
     },
     "adult": {
-      "overall": 0.9559986252294912,
+      "overall": 0.9591342125223707,
       "verdict": "GO",
       "categories": {
         "quality": 0.996373794866895,
         "target": 0.9829055367746544,
         "coverage": 0.8584425679787009,
-        "information": null
+        "information": 0.9716765616938886
       },
       "checks": {
         "quality.balance": 1.0,
@@ -175,16 +199,22 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 0.9210051104249056,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 0.9142857142857143,
+        "info.relevance": 0.9437251087857533,
+        "info.spectrum": 1.0,
+        "info.target_information": 1.0
       }
     },
     "hospital_dirty": {
-      "overall": 0.6800625940180683,
+      "overall": 0.7600469455135512,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7533438910271025,
         "coverage": 0.5335,
-        "information": null,
+        "information": 1.0,
         "target": null
       },
       "checks": {
@@ -210,16 +240,22 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 0.0,
         "coverage.reference": null,
-        "coverage.stratified": 0.16666666666666669
+        "coverage.stratified": 0.16666666666666669,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": 1.0,
+        "info.target_information": null
       }
     },
     "hospital_clean": {
-      "overall": 0.7348845598845598,
+      "overall": 0.8011634199134199,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.8689935064935065,
         "coverage": 0.4666666666666667,
-        "information": null,
+        "information": 1.0,
         "target": null
       },
       "checks": {
@@ -245,7 +281,13 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 0.0,
         "coverage.reference": null,
-        "coverage.stratified": 0.16666666666666669
+        "coverage.stratified": 0.16666666666666669,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": 1.0,
+        "info.target_information": null
       }
     },
     "flights_dirty": {
@@ -280,7 +322,13 @@
         "coverage.holes": null,
         "coverage.pairwise": null,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null
       }
     },
     "flights_clean": {
@@ -315,16 +363,22 @@
         "coverage.holes": null,
         "coverage.pairwise": null,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null
       }
     },
     "beers_dirty": {
-      "overall": 0.7936657600493465,
+      "overall": 0.8452493200370099,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7164730547066054,
         "coverage": 0.9480511707348287,
-        "information": null,
+        "information": 1.0,
         "target": null
       },
       "checks": {
@@ -350,16 +404,22 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": 1.0,
+        "info.target_information": null
       }
     },
     "beers_clean": {
-      "overall": 0.8638603980420297,
+      "overall": 0.8978952985315223,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.80484555949879,
         "coverage": 0.9818900751285092,
-        "information": null,
+        "information": 1.0,
         "target": null
       },
       "checks": {
@@ -385,16 +445,22 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": 1.0,
+        "info.target_information": null
       }
     },
     "tax_dirty": {
-      "overall": 0.6518518518518519,
+      "overall": 0.7388888888888889,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7777777777777778,
         "coverage": 0.4,
-        "information": null,
+        "information": 1.0,
         "target": null
       },
       "checks": {
@@ -420,16 +486,22 @@
         "coverage.holes": 0.0,
         "coverage.pairwise": 0.0,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": 1.0,
+        "info.target_information": null
       }
     },
     "tax_clean": {
-      "overall": 0.6941798941798942,
+      "overall": 0.7706349206349207,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.8412698412698413,
         "coverage": 0.4,
-        "information": null,
+        "information": 1.0,
         "target": null
       },
       "checks": {
@@ -455,16 +527,22 @@
         "coverage.holes": 0.0,
         "coverage.pairwise": 0.0,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": 1.0,
+        "info.target_information": null
       }
     },
     "movies_dirty": {
-      "overall": 0.761627607344058,
+      "overall": 0.8212207055080435,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.7695473578752974,
         "coverage": 0.7457881062815792,
-        "information": null,
+        "information": 1.0,
         "target": null
       },
       "checks": {
@@ -490,16 +568,22 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": 1.0,
+        "info.target_information": null
       }
     },
     "movies_clean": {
-      "overall": 0.8668542388692887,
+      "overall": 0.9001406791519665,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.8555575062037187,
         "coverage": 0.8894477042004284,
-        "information": null,
+        "information": 1.0,
         "target": null
       },
       "checks": {
@@ -525,17 +609,23 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": 1.0,
+        "info.target_information": null
       }
     },
     "titanic": {
-      "overall": 0.8154450668809909,
+      "overall": 0.8523560535047927,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.6529821634737285,
         "target": 0.8704678723001112,
         "coverage": 0.9222337866566084,
-        "information": null
+        "information": 1.0
       },
       "checks": {
         "quality.balance": 1.0,
@@ -560,17 +650,23 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 1.0,
+        "info.relevance": 1.0,
+        "info.spectrum": 1.0,
+        "info.target_information": 1.0
       }
     },
     "adult_raw": {
-      "overall": 0.9589242510314656,
+      "overall": 0.9596645018586728,
       "verdict": "GO",
       "categories": {
         "quality": 0.9956911155277298,
         "target": 0.9810487131724854,
         "coverage": 0.8742478616643508,
-        "information": null
+        "information": 0.9626255051675013
       },
       "checks": {
         "quality.balance": 1.0,
@@ -595,17 +691,23 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 0.9776902887139107,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 0.9142857142857143,
+        "info.relevance": 0.9208136013339745,
+        "info.spectrum": 1.0,
+        "info.target_information": 0.9912328096094231
       }
     },
     "california_housing": {
-      "overall": 0.9527911668917963,
+      "overall": 0.9547329335134371,
       "verdict": "GO",
       "categories": {
         "quality": 0.9843458405110536,
         "target": 0.9842980472083678,
         "coverage": 0.8582107843137254,
-        "information": null
+        "information": 0.9625
       },
       "checks": {
         "quality.balance": null,
@@ -630,7 +732,13 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 0.716421568627451,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 0.7,
+        "info.relevance": 1.0,
+        "info.spectrum": 1.0,
+        "info.target_information": 1.0
       }
     },
     "gaussian_4d": {
@@ -639,7 +747,7 @@
       "categories": {
         "quality": 1.0,
         "coverage": 1.0,
-        "information": null,
+        "information": 1.0,
         "target": null
       },
       "checks": {
@@ -665,7 +773,13 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": 1.0,
+        "info.target_information": null
       }
     },
     "breast_cancer+copy_leak": {
@@ -675,7 +789,7 @@
         "quality": 0.9244818359224625,
         "target": 0.7404151759400524,
         "coverage": 0.825,
-        "information": null
+        "information": 0.6652514726004324
       },
       "checks": {
         "quality.balance": 1.0,
@@ -700,7 +814,13 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": 0.3285709170474943,
+        "info.noise_floor": null,
+        "info.redundancy": 0.038709677419354716,
+        "info.relevance": 1.0,
+        "info.spectrum": 0.2894797137361778,
+        "info.target_information": 1.0
       }
     },
     "diabetes+copy_leak": {
@@ -710,7 +830,7 @@
         "quality": 0.9431409299001846,
         "target": 0.7548142592356268,
         "coverage": 1.0,
-        "information": null
+        "information": 0.9795454545454545
       },
       "checks": {
         "quality.balance": 1.0,
@@ -735,17 +855,23 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 0.8363636363636363,
+        "info.relevance": 1.0,
+        "info.spectrum": 1.0,
+        "info.target_information": 1.0
       }
     },
     "wine+random_labels": {
-      "overall": 0.7895140018016428,
+      "overall": 0.7368114072848407,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.8810202906476085,
         "target": 0.603874653655463,
         "coverage": 1.0,
-        "information": null
+        "information": 0.526001029217633
       },
       "checks": {
         "quality.balance": 1.0,
@@ -770,17 +896,23 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 1.0,
+        "info.relevance": 0.3410036022617155,
+        "info.spectrum": 1.0,
+        "info.target_information": 0.0
       }
     },
     "iris+minority_1pct": {
-      "overall": 0.6851264945046672,
+      "overall": 0.7243571486937761,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.8964146323870814,
         "target": 0.635064693714096,
         "coverage": 0.5086244735351494,
-        "information": null
+        "information": 0.8812797654502116
       },
       "checks": {
         "quality.balance": 1.0,
@@ -805,17 +937,23 @@
         "coverage.holes": 0.17292490118577072,
         "coverage.pairwise": 0.31228806446197743,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 0.19999999999999996,
+        "info.relevance": 1.0,
+        "info.spectrum": 0.968958358151481,
+        "info.target_information": 1.0
       }
     },
     "adult+minority_1pct": {
-      "overall": 0.8814595770860141,
+      "overall": 0.8339861149628518,
       "verdict": "GO",
       "categories": {
         "quality": 0.9648408257520967,
         "target": 0.8251321995216924,
         "coverage": 0.8758059269909737,
-        "information": null
+        "information": 0.6440922664702026
       },
       "checks": {
         "quality.balance": 1.0,
@@ -840,17 +978,23 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
-        "coverage.stratified": 1.0
+        "coverage.stratified": 1.0,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 0.9142857142857143,
+        "info.relevance": 0.4595937036189791,
+        "info.spectrum": 1.0,
+        "info.target_information": 0.3375863718838724
       }
     },
     "wine+hole": {
-      "overall": 0.831677260199454,
+      "overall": 0.8653418081595632,
       "verdict": "CAUTION",
       "categories": {
         "quality": 0.860878966502641,
         "target": 0.7941176470588235,
         "coverage": 0.8609044503165738,
-        "information": null
+        "information": 1.0
       },
       "checks": {
         "quality.balance": 1.0,
@@ -875,17 +1019,23 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 0.7753687181813598,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 1.0,
+        "info.relevance": 1.0,
+        "info.spectrum": 1.0,
+        "info.target_information": 1.0
       }
     },
     "california+region_drop": {
-      "overall": 0.9221153153949913,
+      "overall": 0.930192252315993,
       "verdict": "GO",
       "categories": {
         "quality": 0.985219585790181,
         "target": 0.9767189110027515,
         "coverage": 0.7476786850874236,
-        "information": null
+        "information": 0.9625
       },
       "checks": {
         "quality.balance": null,
@@ -910,7 +1060,13 @@
         "coverage.holes": 1.0,
         "coverage.pairwise": 0.49535737017484727,
         "coverage.reference": null,
-        "coverage.stratified": null
+        "coverage.stratified": null,
+        "info.conditioning": 1.0,
+        "info.noise_floor": null,
+        "info.redundancy": 0.7,
+        "info.relevance": 1.0,
+        "info.spectrum": 1.0,
+        "info.target_information": 1.0
       }
     }
   },
@@ -928,6 +1084,8 @@
     "breast_cancer:overall": "pass",
     "breast_cancer:quality": "pass",
     "breast_cancer:coverage": "pass",
+    "breast_cancer:info.spectrum": "pass",
+    "breast_cancer:info.conditioning": "pass",
     "diabetes:no_errors": "pass",
     "diabetes:verdict": "pass",
     "diabetes:quality": "pass",

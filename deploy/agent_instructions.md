@@ -381,6 +381,10 @@ The `investigate` field holds the slugs. The playbook is `references/playbooks/<
 | `density-review` | `coverage.density`, `coverage.discrepancy` |
 | `category-gaps` | `coverage.categorical` |
 | `deployment-shift` | `coverage.reference` |
+| `redundancy-pruning` | `info.spectrum`, `info.redundancy` |
+| `relevance-deep-dive` | `info.relevance`, `info.target_information` |
+| `collinearity-fixes` | `info.conditioning` |
+| `structure-check` | `info.noise_floor` |
 
 If the person did not name a finding, take the first entry of the digest's priority list:
 
@@ -520,15 +524,24 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `cardinality.md`: Cardinality is how many different values a column has, and both extremes cause trouble.
 - `category-combinations.md`: A dataset can have plenty of rows for every category and still have none for a combination of two that should be common.
 - `class-imbalance.md`: Classes are imbalanced when one of them has far fewer rows than another.
+- `condition-number-and-vif.md`: The condition number says how close a set of numeric features is to repeating itself exactly, and the variance inflation factor (VIF) says which features are to blame.
 - `coverage-holes.md`: A coverage hole is a region inside the range of the data where there are no rows, so a model has nothing to learn from there.
+- `cross-entropy-bound.md`: The gap between how uncertain the target is on its own and how uncertain it is after a model's prediction is a floor for the information that the features hold about the target.
 - `cross-validation.md`: Cross-validation trains a model several times, each time hiding a different part of the rows, and tests it on the part it didn't see.
 - `curse-of-dimensionality.md`: Every feature you add multiplies the space the data has to fill, so the same number of rows covers it more and more thinly.
 - `discrepancy.md`: Discrepancy is one number for how unevenly a set of points fills a box: 0 for a perfectly even spread, larger for clumps and gaps.
 - `duplicates.md`: A copied row adds weight without adding information.
+- `effective-rank.md`: The effective rank is the number of directions a dataset behaves as if it had, counting a strong direction fully and a weak one only in part.
 - `events-per-variable.md`: Events per variable is the number of rows in the smallest class divided by the number of features.
+- `famd.md`: Factor analysis of mixed data (FAMD) turns numeric and category columns into one matrix in which every original column counts about the same, so that PCA can look at all of them together.
 - `leakage.md`: Leakage is when the training data holds information that you won't have at the moment you need a prediction.
 - `learning-curves.md`: A learning curve shows how a model's score changes as it gets more rows to learn from.
+- `marchenko-pastur.md`: For a table of independent noise, the Marchenko-Pastur law says how large the largest eigenvalue can get, so any eigenvalue above that edge points to real structure.
 - `missing-data.md`: How much is missing matters, and why it's missing matters more.
+- `mrmr.md`: Minimum redundancy, maximum relevance (mRMR) orders features so that each next one tells much about the target and little that the features before it already told.
+- `mutual-information.md`: Mutual information measures how much knowing one column reduces the uncertainty about another, whatever the shape of their relation.
+- `parallel-analysis.md`: Parallel analysis counts the directions in a dataset that are stronger than the strongest directions of the same columns after all relations between them have been destroyed.
+- `pca-and-svd.md`: Principal component analysis (PCA) finds the directions along which a table of numbers varies most, and says how much of the total variation each direction holds.
 - `r-squared.md`: R² is the share of the variation in a number that a model explains.
 - `reading-a-report.md`: A report gives the verdict first, then the category scores, then the evidence behind every check.
 - `robust-outliers.md`: Measure "far from normal" with the median, because an extreme value can't move it much.
@@ -543,6 +556,7 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 One for each kind of finding, in `surveyor-investigate/references/playbooks/`. The table under "Pick the playbook" above says which check leads to which playbook.
 
 - `category-gaps.md`
+- `collinearity-fixes.md`
 - `density-review.md`
 - `deployment-shift.md`
 - `duplicate-groups.md`
@@ -553,6 +567,9 @@ One for each kind of finding, in `surveyor-investigate/references/playbooks/`. T
 - `missing-patterns.md`
 - `more-data-estimate.md`
 - `outlier-review.md`
+- `redundancy-pruning.md`
+- `relevance-deep-dive.md`
 - `signal-diagnosis.md`
 - `size-options.md`
+- `structure-check.md`
 - `type-cleanup.md`

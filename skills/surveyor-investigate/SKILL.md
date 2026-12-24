@@ -5,7 +5,7 @@ description: Investigate a problem that a Surveyor report flagged, such as targe
 
 # Investigate a Surveyor finding
 
-Skill version 0.2.1. Requires data-surveyor ==0.2.1.
+Skill version 0.3.0. Requires data-surveyor ==0.3.0.
 
 A report says *that* something is wrong and how much it costs. An investigation finds out *why*,
 and what the person can do about it. Each check has a playbook for this. Follow the playbook and
@@ -55,6 +55,10 @@ The `investigate` field holds the slugs. The playbook is `references/playbooks/<
 | `density-review` | `coverage.density`, `coverage.discrepancy` |
 | `category-gaps` | `coverage.categorical` |
 | `deployment-shift` | `coverage.reference` |
+| `redundancy-pruning` | `info.spectrum`, `info.redundancy` |
+| `relevance-deep-dive` | `info.relevance`, `info.target_information` |
+| `collinearity-fixes` | `info.conditioning` |
+| `structure-check` | `info.noise_floor` |
 
 If the person did not name a finding, take the first entry of the digest's priority list:
 

@@ -26,3 +26,9 @@
 | [`coverage.pairwise`](coverage.pairwise.md) | Empty regions in pairs of features | coverage |
 | [`coverage.reference`](coverage.reference.md) | Coverage of the data the model will meet | coverage |
 | [`coverage.stratified`](coverage.stratified.md) | Empty regions within groups | coverage |
+| [`info.conditioning`](info.conditioning.md) | Collinearity of the numeric features | information |
+| [`info.noise_floor`](info.noise_floor.md) | Structure beyond noise | information |
+| [`info.redundancy`](info.redundancy.md) | Features that repeat each other | information |
+| [`info.relevance`](info.relevance.md) | Relevance of each feature | information |
+| [`info.spectrum`](info.spectrum.md) | Independent directions in the features | information |
+| [`info.target_information`](info.target_information.md) | Information about the target | information |

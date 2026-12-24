@@ -5,6 +5,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Six information checks (SPEC-04). `info.spectrum`: how many independent directions the
+  columns have. `info.noise_floor`: how many of them stand above noise. `info.conditioning`:
+  whether numeric features repeat each other so closely that a linear model becomes unstable.
+  `info.relevance`: how much each feature says about the target on its own, with a test against
+  chance and an interval. `info.redundancy`: which features repeat each other, and a ranking of
+  features that are relevant without repeating. `info.target_information`: how much of the
+  uncertainty about the target a quick model removes.
+- The category "information" counts in the overall score. The built-in rubric is version 1.3.0.
+- Settings `[information]`, among them `resample`, `discrete_strength`, `erank_from` and
+  `calibrate_predictions`. Each switches one of the proposals 0030, 0031, 0033 and 0034 off.
+- Mutual information comes from `surveyor.information.knn_mi`, the estimators of scikit-learn
+  written with sorted arrays: two to three times faster, and spread over the processors
+  (ADR-0022).
+- `surveyor.testing.synth.with_redundant` and `with_noise_features`.
+- Nine concept pages and four investigation playbooks: `redundancy-pruning`,
+  `relevance-deep-dive`, `collinearity-fixes`, `structure-check`.
+
 ## [0.2.1] - 2026-12-23
 
 ### Added

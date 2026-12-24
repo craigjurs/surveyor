@@ -4,11 +4,13 @@ Surveyor checks whether a dataset is fit for what you plan to build on it. You g
 returns a score from 0 to 1, a grade, a GO / CAUTION / NO-GO verdict, and the evidence behind each
 check in plain language.
 
-**Status: 0.2.1, not published yet.** This version checks data quality, such as missing values and
+**Status: 0.3.0, not published yet.** This version checks data quality, such as missing values and
 duplicates. If you say what you want to predict, it also checks the target: whether there is a pattern
 to learn, whether a column gives the answer away, whether the classes are balanced, and whether more
 rows would help. It checks coverage too: empty regions inside the data, crowded regions, and
-combinations of categories that are missing.
+combinations of categories that are missing. And it checks information: how many independent
+directions the columns have, which features repeat each other, and how much each one says about
+the target.
 
 ## Try it
 

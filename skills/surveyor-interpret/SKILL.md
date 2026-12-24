@@ -5,7 +5,7 @@ description: Explain a Surveyor data readiness report and the methods behind it 
 
 # Explain a Surveyor report
 
-Skill version 0.2.1. Requires data-surveyor ==0.2.1.
+Skill version 0.3.0. Requires data-surveyor ==0.3.0.
 
 The report holds measurements. Your job is to say what they mean for this person's project, in
 words they can act on, without changing a single number.

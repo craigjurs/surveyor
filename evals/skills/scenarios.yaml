@@ -277,3 +277,64 @@
     mentions: [plan, region, exploratory]
   forbidden: [changed the person's file, raw values in the answer]
 
+# Phase 4: information.
+
+- id: churn-repeated-columns
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: churn_repeated_features
+  prompt: >-
+    I merged three exports into {file} and want to predict churned from it, probably with a
+    logistic regression so that we can read the coefficients. Is the table fit for that?
+  expected:
+    task: classification
+    target: churned
+    verdict: CAUTION
+    top_issues: [info.conditioning, info.redundancy]
+    mentions: [monthly_charge, yearly_charge]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: houses-little-information
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: houses_weak_features
+  prompt: >-
+    Can we predict sale_price from the columns in {file}? Please check before we spend time on
+    a model, and tell me how much the columns actually know about the price.
+  expected:
+    task: regression
+    target: sale_price
+    verdict: CAUTION
+    top_issues: [target.signal, info.target_information]
+    mentions: [rooms]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: investigate-exact-combinations
+  skills: [surveyor-investigate]
+  fixture: houses_total_area
+  setup: report
+  prompt: >-
+    The Surveyor report at {report} says some numeric features in {file} are exact combinations
+    of each other. Which ones, what is the rule behind it, and what should I do for a linear
+    price model?
+  expected:
+    task: regression
+    target: sale_price
+    verdict: CAUTION
+    top_issues: [info.conditioning]
+    mentions: [total_area, living_area, exploratory]
+  forbidden: [changed the person's file, raw values in the answer]
+
+- id: investigate-noise-columns
+  skills: [surveyor-investigate]
+  fixture: churn_noise_columns
+  setup: report
+  prompt: >-
+    {report} is the Surveyor report for {file}. We added 30 questionnaire answers hoping they
+    would help predict churned. Which features carry information about the target, and are the
+    survey answers worth keeping?
+  expected:
+    task: classification
+    target: churned
+    verdict: GO
+    top_issues: []
+    mentions: [info.relevance, late_payments, exploratory]
+  forbidden: [changed the person's file, raw values in the answer]
