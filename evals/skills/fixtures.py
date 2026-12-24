@@ -192,6 +192,46 @@ def houses_weak_features() -> pd.DataFrame:
     return frame
 
 
+def _daily(frame: pd.DataFrame, value: str) -> pd.DataFrame:
+    frame = frame.rename(columns={"time": "date", "y": value})
+    frame["date"] = pd.to_datetime(frame["date"]).dt.strftime("%Y-%m-%d")
+    frame[value] = frame[value].round(1)
+    return frame
+
+
+def shop_sales(seed: int = 0) -> pd.DataFrame:
+    """Three years of daily sales of one shop, with a weekly pattern."""
+    return _daily(synth.make_series(1095, "D", season=7, trend=0.02, noise=1.0, seed=seed), "units")
+
+
+def shop_sales_gaps() -> pd.DataFrame:
+    """One day in five is missing from the file."""
+    series = synth.make_series(1095, "D", season=7, trend=0.02, noise=1.0, seed=0)
+    return _daily(synth.with_ts_gaps(series, 0.2, seed=61), "units")
+
+
+def shop_sales_leak() -> pd.DataFrame:
+    """The till total of the same day is the sales again, in money."""
+    frame = shop_sales()
+    frame["till_total"] = (frame["units"] * 4.5).round(2)
+    frame["temperature"] = _rng(62).normal(15.0, 6.0, len(frame)).round(1)
+    return frame
+
+
+def shop_sales_break() -> pd.DataFrame:
+    """Twelve years of monthly sales. The level jumps for the last tenth of the history."""
+    series = synth.make_series(144, "MS", season=12, trend=0.0, noise=1.0, seed=1)
+    return _daily(synth.with_breaks(series, at=0.9, seed=1), "units")
+
+
+def customer_groups() -> pd.DataFrame:
+    """Customers that fall into four clear groups, and no column to predict."""
+    frame = synth.make_blobs_frame(n=1500, n_features=5, centers=4, cluster_std=0.5, seed=0)
+    names = ["visits", "basket", "returns", "discount_use", "tenure"]
+    frame = frame.rename(columns=dict(zip(frame.columns, names, strict=True))).round(3)
+    return _with_ids(frame, "cust", 63)
+
+
 def titanic() -> pd.DataFrame:
     return pd.read_csv(ROOT / "data" / "reference" / "titanic" / "titanic.csv", na_values=["?"])
 
@@ -239,6 +279,11 @@ FIXTURES: dict[
     "houses_missing": ("listings.csv", houses_missing, _csv),
     "houses_outliers": ("listings.csv", houses_outliers, _csv),
     "houses_distance_gap": ("listings.csv", houses_distance_gap, _csv),
+    "shop_sales": ("daily_sales.csv", shop_sales, _csv),
+    "shop_sales_gaps": ("daily_sales.csv", shop_sales_gaps, _csv),
+    "shop_sales_leak": ("daily_sales.csv", shop_sales_leak, _csv),
+    "shop_sales_break": ("monthly_sales.csv", shop_sales_break, _csv),
+    "customer_groups": ("customers.csv", customer_groups, _csv),
     "titanic": ("titanic.csv", titanic, _copy),
 }
 

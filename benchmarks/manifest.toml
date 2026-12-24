@@ -340,3 +340,131 @@ better = "california_housing"
 worse = "california+region_drop"
 metric = "coverage.pairwise"
 phase = 3
+
+# Phase 5 (SPEC-05 section 8). Series that are known to be easy, and three made-up ones that are
+# noise, a walk without a pattern, and too short.
+
+[[dataset]]
+name = "co2"
+source = "statsmodels:co2"
+task = "forecasting"
+target = "co2"
+time = "week"
+horizon = 13
+offline = true
+phase = 5
+expect.verdict = ["GO", "CAUTION"]
+expect.checks."ts.forecastability".min_score = 0.8
+expect.evidence."ts.index_integrity".season_length = { min = 52, max = 52 }
+
+[[dataset]]
+name = "sunspots"
+source = "statsmodels:sunspots"
+task = "forecasting"
+target = "sunspots"
+time = "year"
+horizon = 5
+offline = true
+phase = 5
+expect.verdict = ["GO", "CAUTION"]
+# The cycle of about 11 years is read from the series, because years have no season.
+expect.evidence."ts.index_integrity".season_length = { min = 10, max = 11 }
+
+[[dataset]]
+name = "realgdp"
+source = "statsmodels:realgdp"
+task = "forecasting"
+target = "realgdp"
+time = "quarter"
+horizon = 4
+offline = true
+phase = 5
+expect.verdict = ["GO", "CAUTION"]
+expect.evidence."ts.index_integrity".season_length = { min = 4, max = 4 }
+
+[[dataset]]
+name = "white_noise_series"
+source = "series:white_noise"
+task = "forecasting"
+target = "y"
+time = "time"
+horizon = 7
+offline = true
+phase = 5
+expect.verdict = ["CAUTION", "NO-GO"]
+expect.checks."ts.forecastability".max_score = 0.3
+
+[[dataset]]
+name = "random_walk_series"
+source = "series:random_walk"
+task = "forecasting"
+target = "y"
+time = "time"
+horizon = 7
+offline = true
+phase = 5
+# SPEC-05 names no expectation for the walk, and the entry records what Surveyor says: a walk
+# has memory, so spectral entropy and the baselines rate it as orderly (proposal 0045).
+expect.evidence."ts.seasonality_trend".suggested_differences = { min = 1, max = 1 }
+
+[[dataset]]
+name = "short_series"
+source = "series:short"
+task = "forecasting"
+target = "y"
+time = "time"
+horizon = 14
+offline = true
+phase = 5
+# 40 days for a horizon of 14: no backtest fold is possible. SPEC-05 expects CAUTION or NO-GO
+# "via history". Its formula gives the check 0.35, which fails the check and leaves the verdict
+# at GO, so the verdict is not asserted here until proposal 0044 is decided.
+expect.checks."ts.history".max_score = 0.5
+expect.evidence."ts.history".backtest_folds = { min = 0, max = 0 }
+
+[[ordering]]
+name = "co2_over_white_noise"
+better = "co2"
+worse = "white_noise_series"
+metric = "temporal"
+phase = 5
+
+# Clustering: iris without its species has two or three groups, and evenly spread points none.
+
+[[dataset]]
+name = "iris_clustering"
+source = "sklearn:load_iris"
+task = "clustering"
+drop = ["target"]
+offline = true
+phase = 5
+expect.evidence."cluster.structure".k_gap = { min = 2, max = 3 }
+expect.checks."cluster.tendency".min_score = 0.8
+
+[[dataset]]
+name = "uniform_noise"
+source = "synth:make_uniform_frame"
+task = "clustering"
+offline = true
+phase = 5
+expect.verdict = ["CAUTION", "NO-GO"]
+expect.checks."cluster.structure".max_score = 0.4
+expect.evidence."cluster.structure".k_gap = { min = 1, max = 1 }
+
+[[ordering]]
+name = "iris_over_uniform_noise"
+better = "iris_clustering"
+worse = "uniform_noise"
+metric = "information"
+phase = 5
+
+# The expectation of SPEC-04 that waited for the task `representation` (proposal 0032): the 64
+# pixels of a digit hold at least 10 directions that stand above noise.
+[[dataset]]
+name = "digits_representation"
+source = "sklearn:load_digits"
+task = "representation"
+drop = ["target"]
+offline = true
+phase = 5
+expect.evidence."info.noise_floor".k_signal = { min = 10 }

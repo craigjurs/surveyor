@@ -20,8 +20,9 @@ class HashMismatchError(RuntimeError):
 def load_source(
     source: str, *, sha256: str | None = None, cache_dir: Path = CACHE_DIR
 ) -> pd.DataFrame:
-    """``kind:name``, where kind is ``sklearn``, ``synth``, ``gaussian``, ``reference`` or
-    ``openml``. ``gaussian:4x20000`` is 20,000 rows of 4 independent standard normal columns."""
+    """``kind:name``, where kind is ``sklearn``, ``synth``, ``gaussian``, ``reference``,
+    ``statsmodels``, ``series`` or ``openml``. ``gaussian:4x20000`` is 20,000 rows of 4
+    independent standard normal columns."""
     kind, _, name = source.partition(":")
     if kind == "sklearn":
         from sklearn import datasets
@@ -41,6 +42,10 @@ def load_source(
         from surveyor.io import read
 
         return read(reference_file(name)).frame
+    if kind == "statsmodels":
+        return _statsmodels(name)
+    if kind == "series":
+        return _series(name)
     if kind == "openml":
 
         def fetch() -> pd.DataFrame:
@@ -49,8 +54,41 @@ def load_source(
             return fetch_openml(data_id=int(name), as_frame=True, parser="liac-arff").frame
 
         return cached(f"openml-{name}", fetch, sha256=sha256, cache_dir=cache_dir)
-    kinds = "sklearn:, synth:, gaussian:, reference: or openml:"
+    kinds = "sklearn:, synth:, gaussian:, reference:, statsmodels:, series: or openml:"
     raise ValueError(f"unknown source {source!r}; use {kinds}")
+
+
+def _statsmodels(name: str) -> pd.DataFrame:
+    """A dataset that ships with statsmodels, as a time column and one series."""
+    from statsmodels import datasets
+
+    if name == "co2":  # weekly, Mauna Loa 1958 to 2001, with some weeks missing
+        data = datasets.co2.load_pandas().data
+        return pd.DataFrame({"week": data.index, "co2": data["co2"].to_numpy()})
+    if name == "sunspots":  # yearly, 1700 to 2008
+        data = datasets.sunspots.load_pandas().data
+        return pd.DataFrame({"year": data["YEAR"].astype(int), "sunspots": data["SUNACTIVITY"]})
+    if name == "realgdp":  # quarterly, United States 1959 to 2009
+        data = datasets.macrodata.load_pandas().data
+        quarters = pd.PeriodIndex.from_fields(
+            year=data["year"].astype(int), quarter=data["quarter"].astype(int), freq="Q"
+        )
+        return pd.DataFrame({"quarter": quarters.to_timestamp(), "realgdp": data["realgdp"]})
+    raise ValueError(f"unknown statsmodels dataset {name!r}; use co2, sunspots or realgdp")
+
+
+def _series(name: str) -> pd.DataFrame:
+    """A made-up daily series: ``white_noise``, ``random_walk`` or ``short``."""
+    import numpy as np
+
+    if name == "white_noise":
+        return synth.make_series(1000, "D", season=1, trend=0.0, noise=1.0)
+    if name == "random_walk":
+        steps = np.random.default_rng(0).standard_normal(1000)
+        return synth.make_series(1000, "D", season=1).assign(y=100.0 + steps.cumsum())
+    if name == "short":
+        return synth.make_series(40, "D", season=7, trend=0.0, noise=1.0)
+    raise ValueError(f"unknown series {name!r}; use white_noise, random_walk or short")
 
 
 def cached(

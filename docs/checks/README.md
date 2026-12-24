@@ -26,9 +26,21 @@
 | [`coverage.pairwise`](coverage.pairwise.md) | Empty regions in pairs of features | coverage |
 | [`coverage.reference`](coverage.reference.md) | Coverage of the data the model will meet | coverage |
 | [`coverage.stratified`](coverage.stratified.md) | Empty regions within groups | coverage |
+| [`cluster.stability`](cluster.stability.md) | Stability of the groups | information |
+| [`cluster.structure`](cluster.structure.md) | Number and separation of groups | information |
+| [`cluster.tendency`](cluster.tendency.md) | Tendency to form groups | information |
 | [`info.conditioning`](info.conditioning.md) | Collinearity of the numeric features | information |
 | [`info.noise_floor`](info.noise_floor.md) | Structure beyond noise | information |
 | [`info.redundancy`](info.redundancy.md) | Features that repeat each other | information |
 | [`info.relevance`](info.relevance.md) | Relevance of each feature | information |
 | [`info.spectrum`](info.spectrum.md) | Independent directions in the features | information |
 | [`info.target_information`](info.target_information.md) | Information about the target | information |
+| [`ts.baseline_backtest`](ts.baseline_backtest.md) | Simple forecasts, tested on the past | temporal |
+| [`ts.exogenous_leakage`](ts.exogenous_leakage.md) | Leakage over time | temporal |
+| [`ts.forecastability`](ts.forecastability.md) | Forecastability | temporal |
+| [`ts.gaps`](ts.gaps.md) | Missing periods | temporal |
+| [`ts.history`](ts.history.md) | Length of the history | temporal |
+| [`ts.index_integrity`](ts.index_integrity.md) | Time index | temporal |
+| [`ts.intermittency`](ts.intermittency.md) | Zeros and sporadic demand | temporal |
+| [`ts.seasonality_trend`](ts.seasonality_trend.md) | Season, trend and steadiness | temporal |
+| [`ts.structural_breaks`](ts.structural_breaks.md) | Changes of level | temporal |

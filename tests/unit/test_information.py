@@ -85,8 +85,9 @@ def factors(n: int = 2000, seed: int = 0, loading: float = 0.8) -> pd.DataFrame:
 
 @pytest.mark.req("R-04.2")
 def test_registered_checks() -> None:
-    found = {c.id: c for c in get_registry() if c.category == "information"}
+    found = {c.id: c for c in get_registry() if c.id.startswith("info.")}
     assert sorted(found) == CHECKS
+    assert {c.category for c in found.values()} == {"information"}
     assert not any(c.blocking for c in found.values())
     tasks = {name: {t.value for t in c.applies_to} for name, c in found.items()}
     assert tasks["info.spectrum"] == tasks["info.noise_floor"] == ALL_FIVE
@@ -94,7 +95,9 @@ def test_registered_checks() -> None:
     assert tasks["info.target_information"] == SUPERVISED
     assert tasks["info.redundancy"] == ALL_FIVE - {"any"}
     assert all(c.investigate for c in found.values())
-    assert all(c.version == "1.0.0" for c in found.values())
+    # info.target_information reads folds in time order since 1.1.0 (R-05.20).
+    versions = {name: c.version for name, c in found.items() if c.version != "1.0.0"}
+    assert versions == {"info.target_information": "1.1.0"}
 
 
 # The FAMD matrix
@@ -713,7 +716,7 @@ def test_target_information_for_a_number() -> None:
 def test_the_information_category_counts_in_the_overall_score() -> None:
     df, target = synth.make_tabular(n=1500, n_numeric=5, seed=9)
     report = survey(df, task="classification", target=target)
-    found = {r.check_id: r for r in report.results if r.category == "information"}
+    found = {r.check_id: r for r in report.results if r.check_id.startswith("info.")}
     assert sorted(found) == CHECKS and not any(r.error for r in found.values())
     category = report.category_scores["information"]
     assert category.weight == 0.20 and category.n_checks == 5  # the noise floor only informs
@@ -721,7 +724,7 @@ def test_the_information_category_counts_in_the_overall_score() -> None:
     weights = {name: report.rubric.checks[name] for name in CHECKS}
     assert weights["info.conditioning"] == weights["info.spectrum"] == 0.5
     assert weights["info.redundancy"] == 0.5 and weights["info.relevance"] == 1.0
-    assert report.rubric_version == "1.3.0"
+    assert report.rubric_version == "1.4.0"
 
 
 @pytest.mark.req("R-04.2")

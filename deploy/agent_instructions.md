@@ -239,6 +239,11 @@ and one issue.
    don't call it a problem. Say why it could matter for this task in a few words, for example
    that a model sees few rows of the smaller groups.
 5. **One line on what looks good**, from the digest's "What looks good" section.
+6. **For a forecasting task, three lines on how to go on**, taken from
+   `references/concepts/forecasting-good-practice.md`: the simple forecast to beat
+   (`best_baseline` and `best_mase` of `ts.baseline_backtest`), the kinds of model that fit
+   what the report shows, and the reminder to test on later periods, never on a random split.
+   The person is about to build a model, and these are the mistakes that cost most.
 
 What the words mean, when the person asks:
 
@@ -390,6 +395,12 @@ The `investigate` field holds the slugs. The playbook is `references/playbooks/<
 | `relevance-deep-dive` | `info.relevance`, `info.target_information` |
 | `collinearity-fixes` | `info.conditioning` |
 | `structure-check` | `info.noise_floor` |
+| `cluster-validity` | `cluster.tendency`, `cluster.structure`, `cluster.stability` |
+| `time-index-repair` | `ts.index_integrity`, `ts.gaps` |
+| `forecast-readiness` | `ts.history`, `ts.forecastability`, `ts.seasonality_trend`, `ts.baseline_backtest` |
+| `intermittent-demand-options` | `ts.intermittency` |
+| `break-review` | `ts.structural_breaks` |
+| `time-leakage-forensics` | `ts.exogenous_leakage` |
 
 If the person did not name a finding, take the first entry of the digest's priority list:
 
@@ -483,8 +494,9 @@ quality check in the meantime.
 |---|---|---|
 | "predict churn", "will the customer cancel", "flag fraud", "which class", "yes or no" | `classification` | the target column |
 | "predict the price", "estimate demand", "how much", "how long", a number to predict | `regression` | the target column |
-| "forecast weekly sales", "next month's demand", values over time | `forecasting` | the time column, the target, how far ahead |
-| "segment our customers", "find groups", no target | `clustering` | nothing |
+| "forecast weekly sales", "next month's demand", values over time | `forecasting` | the target, the time column, how many steps ahead, and the series ID if there are several series |
+| "segment our customers", "find groups", no target | `clustering` | nothing, though ask which columns the groups should be about |
+| "compress these columns", "make an embedding", "reduce dimensions" | `representation` | nothing |
 | "fine-tune a model on our tickets", "train on these conversations" | `finetune` | the text fields |
 | "chatbot over our docs", "search our knowledge base", "question answering on these files" | `rag` | the documents, example questions |
 | "is this data clean?", "check the quality", no model in mind | `any` | nothing |
@@ -499,6 +511,49 @@ Look at the target column in the profile, not only at the words the person used.
 - A number with few distinct values, such as a 1 to 5 rating, can be either. Ask which one the
   person means: "predict the exact rating" is regression, "predict whether it is 4 or more" is
   classification on a column they still have to make.
+
+### Telling forecasting from regression
+
+Both predict a number. The difference is what the rows are.
+
+- **Forecasting:** the rows are the same thing measured again and again (sales of one shop each
+  day), and the question is about the next values of that series. Needs a time column and a
+  horizon.
+- **Regression with a time column:** each row is a different case (one order, one patient) that
+  happens to carry a date. Set `time` so that the checks test on later rows than they learn
+  from, and keep the task `regression`.
+
+The horizon is in steps of the data, not in days. "Three months ahead" on weekly data is 13.
+If the person gives no horizon, ask: every forecasting check is judged against it. One season
+is a fair suggestion (7 for daily data, 12 for monthly).
+
+For many series in one table (one row for each shop and day), name the ID column as `groups`.
+Without it, rows that share a day look like repeated times.
+
+Surveyor reads the frequency and the season length from the time column and shows both in the
+report. If the person knows better, set `frequency` in the task and `season_length` in the
+configuration:
+
+```
+Shell:   surveyor scan sales.csv --task forecasting --target units --time day --horizon 14 --groups store
+Python:  surveyor.survey("sales.csv", task={"type": "forecasting", "target": "units", "time": "day",
+                                            "horizon": 14, "groups": ["store"]},
+                         config={"timeseries": {"season_length": 7}})
+```
+
+Columns that are known in advance (holidays, planned prices) go in `[timeseries] known_future`,
+so that the leakage check doesn't count them.
+
+The time series checks that describe season and trend need the `ts` extra:
+`pip install "data-surveyor[ts]"`. Without it one check is skipped with that advice, and the
+rest run.
+
+### Clustering
+
+There is no target. Every column that is not an identifier takes part, so the columns decide
+what the groups are about. Ask the person what the groups should describe (behaviour, size,
+region) and leave out the columns that don't belong, as in "Columns the person wants left out"
+of `preparation.md`.
 
 ### When to ask
 
@@ -515,7 +570,8 @@ Do not ask when the person named the target and the task follows from it.
 | Field | When to set it | Shell | Python |
 |---|---|---|---|
 | groups | several rows for one customer, patient, device or session | `--groups customer_id` | `groups="customer_id"` |
-| time | the data has a date or time column that orders the rows | `--time order_date` | `time="order_date"` |
+| time | the data has a date or time column that orders the rows. The model checks then test on later rows than they learn from | `--time order_date` | `time="order_date"` |
+| horizon | forecasting: how many steps ahead | `--horizon 14` | `horizon=14` |
 | positive label | two classes, and the person cares about one of them | `--positive-label yes` | `task={"type": "classification", "target": "y", "positive_label": "yes"}` |
 
 Identifier columns need no flag. The profile finds them, and the checks leave them out.
@@ -529,6 +585,7 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `cardinality.md`: Cardinality is how many different values a column has, and both extremes cause trouble.
 - `category-combinations.md`: A dataset can have plenty of rows for every category and still have none for a combination of two that should be common.
 - `class-imbalance.md`: Classes are imbalanced when one of them has far fewer rows than another.
+- `cluster-stability.md`: A grouping is stable when you get the same groups again from a different part of the same data.
 - `condition-number-and-vif.md`: The condition number says how close a set of numeric features is to repeating itself exactly, and the variance inflation factor (VIF) says which features are to blame.
 - `coverage-holes.md`: A coverage hole is a region inside the range of the data where there are no rows, so a model has nothing to learn from there.
 - `cross-entropy-bound.md`: The gap between how uncertain the target is on its own and how uncertain it is after a model's prediction is a floor for the information that the features hold about the target.
@@ -539,10 +596,16 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `effective-rank.md`: The effective rank is the number of directions a dataset behaves as if it had, counting a strong direction fully and a weak one only in part.
 - `events-per-variable.md`: Events per variable is the number of rows in the smallest class divided by the number of features.
 - `famd.md`: Factor analysis of mixed data (FAMD) turns numeric and category columns into one matrix in which every original column counts about the same, so that PCA can look at all of them together.
+- `forecasting-good-practice.md`: A forecast can be trusted only as far as the test behind it, so decide how you will test before you choose a model, and keep the simplest forecast in every comparison.
+- `frequency-and-seasonality.md`: The frequency is the step between two observations of a series, such as a day or a month, and the season length is the number of steps after which its pattern repeats.
+- `gap-statistic.md`: The gap statistic picks the number of groups by asking how much tighter the groups in your data are than the "groups" a method finds in data that has none.
 - `glossary.md`
+- `hopkins-statistic.md`: The Hopkins statistic says whether the rows of a table bunch together or are spread about as evenly as scattered points would be.
+- `intermittent-demand.md`: Demand is intermittent when most periods are zero and a sale comes only now and then, which breaks the forecasting methods and error measures made for series that always have a value.
 - `leakage.md`: Leakage is when the training data holds information that you won't have at the moment you need a prediction.
 - `learning-curves.md`: A learning curve shows how a model's score changes as it gets more rows to learn from.
 - `marchenko-pastur.md`: For a table of independent noise, the Marchenko-Pastur law says how large the largest eigenvalue can get, so any eigenvalue above that edge points to real structure.
+- `mase-and-baselines.md`: A baseline is the simplest forecast anyone could make, and MASE is an error measure that says how a forecast compares with such a simple one, so that 1 always means "no better than naive".
 - `missing-data.md`: How much is missing matters, and why it's missing matters more.
 - `mrmr.md`: Minimum redundancy, maximum relevance (mRMR) orders features so that each next one tells much about the target and little that the features before it already told.
 - `mutual-information.md`: Mutual information measures how much knowing one column reduces the uncertainty about another, whatever the shape of their relation.
@@ -552,22 +615,33 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `reading-a-report.md`: A report gives the verdict first, then the category scores, then the evidence behind every check.
 - `robust-outliers.md`: Measure "far from normal" with the median, because an extreme value can't move it much.
 - `roc-auc.md`: AUC is the chance that a model gives a random row of one class a higher score than a random row of the other.
+- `rolling-origin-backtest.md`: A backtest pretends to stand at a past date, forecasts from there with only what was known then, and compares the forecast with what really happened; doing it from several dates is the rolling origin.
 - `sampling-large-tables.md`: When a table has more rows than Surveyor loads, it surveys a fixed sample and says so in the report.
 - `schema-inference.md`: Before any check runs, Surveyor works out what kind of thing each column holds, and you can overrule it.
 - `scoring.md`: Surveyor turns each measurement into a score from 0 to 1, averages the scores by category, and averages the categories into one overall score with a grade and a verdict.
+- `silhouette.md`: The silhouette of a row says whether it sits well inside its own group or on the border to the next one, and the average over all rows says how cleanly the groups are separated.
 - `sobol-sequences.md`: A Sobol sequence is a recipe for placing points so that they fill a space evenly, without the clumps and gaps that random points leave.
+- `spectral-entropy.md`: Spectral entropy is one number between 0 and 1 that says how much a series looks like noise: 1 is pure noise, and near 0 is one clean, repeating rhythm.
+- `stationarity-adf-kpss.md`: A series is stationary when it keeps returning to the same level with the same spread, and two tests, ADF and KPSS, ask from opposite sides whether yours does.
+- `stl-decomposition.md`: STL splits a series into three parts that add up to it again: a slow trend, a pattern that repeats every season, and what is left over.
+- `structural-breaks.md`: A structural break is a moment after which a series runs at a different level, so that what came before no longer describes what comes next.
+- `time-leakage.md`: Time leakage is a column that holds information from the moment you are forecasting, or from after it, so that a model looks excellent in testing and has nothing to work with in use.
 
 ## Playbooks
 
 One for each kind of finding, in `surveyor-investigate/references/playbooks/`. The table under "Pick the playbook" above says which check leads to which playbook.
 
+- `break-review.md`
 - `category-gaps.md`
+- `cluster-validity.md`
 - `collinearity-fixes.md`
 - `density-review.md`
 - `deployment-shift.md`
 - `duplicate-groups.md`
+- `forecast-readiness.md`
 - `hole-characterisation.md`
 - `imbalance-options.md`
+- `intermittent-demand-options.md`
 - `label-noise-review.md`
 - `leakage-forensics.md`
 - `missing-patterns.md`
@@ -578,4 +652,6 @@ One for each kind of finding, in `surveyor-investigate/references/playbooks/`. T
 - `signal-diagnosis.md`
 - `size-options.md`
 - `structure-check.md`
+- `time-index-repair.md`
+- `time-leakage-forensics.md`
 - `type-cleanup.md`

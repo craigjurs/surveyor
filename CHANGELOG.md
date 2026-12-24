@@ -5,6 +5,47 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
+### Added
+
+- Tasks `forecasting`, `clustering` and `representation` (SPEC-05).
+- Nine time series checks, category `temporal`. `ts.index_integrity`: times that can't be read,
+  repeated times, uneven steps. `ts.gaps`: missing periods. `ts.history`: whether the history is
+  long enough for the horizon. `ts.forecastability`: how much of the series is pattern and how
+  much is noise. `ts.seasonality_trend`: strength of season and trend, and whether the level
+  wanders. `ts.baseline_backtest`: what the naive, seasonal naive and drift forecasts achieve.
+  `ts.intermittency`: demand with many zero periods. `ts.structural_breaks`: changes of level,
+  and how much history there is since the last one. `ts.exogenous_leakage`: columns that hold
+  the target of the same moment, or show it ahead of time.
+- Three clustering checks, category `information`. `cluster.tendency`: whether rows bunch at
+  all (Hopkins statistic). `cluster.structure`: the number of groups by the gap statistic,
+  silhouette and BIC, and how well they are separated. `cluster.stability`: whether the same
+  groups come back from another part of the data.
+- Frequency and season length are read from the time column and written to the report
+  (`task.frequency`, `task.season_length`, `task.season_length_from`). Many series in one table
+  are told apart by `groups`, scored one by one and combined as half the median and half the
+  10th percentile.
+- With a `time` column, `target.signal`, `target.leakage`, `target.learning_curve` and
+  `info.target_information` test each model on rows later than those it learned from, with a
+  gap of `horizon` (R-05.20). Without a time column their results are unchanged.
+- Settings `[clustering]` (`k_max`, `bootstrap`) and `[timeseries]` (`season_length`,
+  `max_series`, `known_future`, `backtest_folds`), and `privacy.show_series_ids`.
+- `surveyor.testing.synth`: `make_blobs_frame`, `make_uniform_frame`, `make_series`,
+  `with_ts_gaps`, `with_breaks`.
+- The advice of the time series checks carries good forecasting practice: test on later
+  periods and never on a random split, keep the simple forecasts in every comparison, average
+  a few models, give a range. Concept page `forecasting-good-practice`.
+- Fourteen concept pages, six investigation playbooks (`time-index-repair`,
+  `forecast-readiness`, `intermittent-demand-options`, `break-review`,
+  `time-leakage-forensics`, `cluster-validity`) and two glossary sections.
+
+### Changed
+
+- The report schema is 1.5 and the built-in rubric 1.4.0.
+- For a forecasting task, `quality.duplicates` keeps the time and series columns in the
+  comparison, and `quality.size` points to `ts.history` instead of judging rows per feature.
+
 ## [0.3.1] - 2026-12-24
 
 ### Added

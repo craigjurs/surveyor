@@ -56,7 +56,14 @@ def calibrated_loss(cv: CVResult, codes: Ints) -> tuple[Floats, list[float]]:
     loss = np.zeros(len(codes))
     temperatures = []
     low, high = (math.log(t) for t in TEMPERATURES)
-    for others, held in cv.folds():
+    for k in range(int(cv.fold.max()) + 1):
+        # The rows of the other folds that were themselves held out. With folds in time order
+        # the earliest rows never were, and they have no prediction (SPEC-05 R-05.20).
+        held, others = np.flatnonzero(cv.fold == k), np.flatnonzero((cv.fold >= 0) & (cv.fold != k))
+        if not len(others):
+            temperatures.append(1.0)
+            loss[held] = log_loss_bits(cv.predictions[held], codes[held])
+            continue
 
         def mean_loss(log_t: float, rows: Ints = others) -> float:
             q = tempered(cv.predictions[rows], cv.baseline[rows], math.exp(log_t))
@@ -73,7 +80,7 @@ def calibrated_loss(cv: CVResult, codes: Ints) -> tuple[Floats, list[float]]:
 @register_check
 class TargetInformation(Check):
     id = "info.target_information"
-    version = "1.0.0"
+    version = "1.1.0"
     investigate = ("relevance-deep-dive",)
     category = "information"
     title = "Information about the target"
@@ -99,17 +106,20 @@ class TargetInformation(Check):
         cv = signal_cv(ctx)  # the cached result of `target.signal`: nothing is fitted here
         data = model_data(ctx)
         p = self.params(ctx)
+        held = cv.held_out  # every row, unless the folds ran forward in time
+        if not len(held):
+            return self.skip("no row was held out")
         if data.labels is not None:
             codes = data.y.astype(np.int64)
-            shares = np.bincount(codes, minlength=data.n_classes) / len(codes)
+            shares = np.bincount(codes[held], minlength=data.n_classes) / len(held)
             shares = shares[shares > 0]
             h = float(-(shares * np.log2(shares)).sum())
-            as_predicted = float(log_loss_bits(cv.predictions, codes).mean())
+            as_predicted = float(log_loss_bits(cv.predictions[held], codes[held]).mean())
             cross_entropy = as_predicted
             calibration: dict[str, object] = {"calibrated": False}
             if ctx.config.information.calibrate_predictions:
                 loss, temperatures = calibrated_loss(cv, codes)
-                cross_entropy = float(loss.mean())
+                cross_entropy = float(loss[held].mean())
                 calibration = {
                     "calibrated": True,
                     "cross_entropy_as_predicted_bits": as_predicted,
@@ -129,8 +139,8 @@ class TargetInformation(Check):
                 f"in the target ({percent(fraction)})."
             )
         else:
-            variance = float(np.var(data.y))
-            mse = float(np.mean((data.y - cv.predictions) ** 2))
+            variance = float(np.var(data.y[held]))
+            mse = float(np.mean((data.y[held] - cv.predictions[held]) ** 2))
             if variance <= 0:
                 return self.skip("the target has one value only")
             fraction = max(0.0, 1 - mse / variance)
@@ -155,6 +165,6 @@ class TargetInformation(Check):
         return self.result(
             score=score,
             summary=summary,
-            evidence={**evidence, "n_rows": len(data.y), "n_features": len(data.names)},
+            evidence={**evidence, "n_rows": len(held), "n_features": len(data.names)},
             recommendations=advice,
         )

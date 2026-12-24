@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Surveyor report: dataset</title>
+<style>
+:root{color-scheme:light dark;--page:#f6f6f4;--surface:#fff;--ink:#191919;--ink-2:#5c5c5c;--line:#deded9;--track:#e8e8e4;--bar:#257de0;--good:#00700f;--warn:#8a5a00;--bad:#b3261e;--bad-bg:#fdeceb}
+@media (prefers-color-scheme:dark){:root{--page:#111;--surface:#191919;--ink:#efefef;--ink-2:#a6a6a6;--line:#333;--track:#2c2c2c;--bar:#338ced;--good:#4cc45c;--warn:#e0a63a;--bad:#ff8a80;--bad-bg:#3a1714}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2rem 1rem 3rem}
+h1{font-size:1.4rem;margin:0;overflow-wrap:anywhere}h2{font-size:1.15rem;margin:2rem 0 .6rem}h3{font-size:1rem;margin:1.4rem 0 .5rem;text-transform:capitalize}h4{font-size:.9rem;margin:1rem 0 .2rem}
+p{margin:.2rem 0}.muted{color:var(--ink-2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1.25rem}
+.head{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;align-items:flex-end;margin-top:1rem}
+.big{font-size:3.5rem;font-weight:650;line-height:1}.stat b{display:block;font-size:1.5rem;line-height:1.2}
+.badge{display:inline-block;border:2px solid currentColor;border-radius:6px;padding:.1rem .6rem;font-weight:700}
+.v-GO,.s-pass{color:var(--good)}.v-CAUTION,.s-warn{color:var(--warn)}.v-NO-GO,.s-fail,.s-error{color:var(--bad)}.v-INCOMPLETE,.s-info,.s-skipped{color:var(--ink-2)}
+.blocking{background:var(--bad-bg);border:2px solid var(--bad);border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.25rem}.blocking h2{margin:0 0 .3rem;color:var(--bad)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:.4rem .7rem .4rem 0;border-bottom:1px solid var(--line);vertical-align:top}td{font-variant-numeric:tabular-nums}
+table.cats{width:100%}table.cats td{vertical-align:middle}table.cats td:first-child{text-transform:capitalize}
+.meter{display:block;width:100%;min-width:6rem;height:8px;background:var(--track);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:.5rem 0}
+summary{cursor:pointer;padding:.7rem 1rem;display:grid;grid-template-columns:6.5rem 1fr 3rem;gap:.2rem .8rem;list-style:none}summary::-webkit-details-marker{display:none}summary:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+summary .num{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}summary .line{grid-column:2/4;color:var(--ink-2)}
+.sev{font-weight:650;white-space:nowrap}.body{padding:0 1rem 1rem;border-top:1px solid var(--line)}.body svg{max-width:100%;height:auto}
+footer{margin-top:2.5rem;font-size:.85rem;color:var(--ink-2);overflow-wrap:anywhere}footer dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem 1rem}dt{font-weight:600}dd{margin:0}
+</style>
+</head>
+<body>
+<main>
+<header class="panel">
+<h1>Dataset</h1>
+<p class="muted">Task: forecasting, predicting co2 · 2,284 rows · 2 columns</p>
+<div class="head">
+<div class="stat">Overall score<div class="big">0.93</div></div>
+<div class="stat">Grade<b>A</b></div>
+<div class="stat">Verdict<b><span class="badge v-GO">GO</span></b></div>
+<div class="stat">Confidence<b>0.97</b></div>
+</div>
+</header>
+
+<h2>Categories</h2>
+<div class="panel scroll">
+<table class="cats">
+<thead><tr><th scope="col">Category</th><th scope="col" style="width:40%">Score bar</th><th scope="col">Score</th><th scope="col">Confidence</th><th scope="col">Scored checks</th></tr></thead>
+<tbody>
+<tr><td>quality</td><td><span class="meter" aria-hidden="true"><i style="width:100.0%"></i></span></td><td>1.00</td><td>1.00</td><td>4</td></tr>
+<tr><td>target</td><td><span class="muted">not measured</span></td><td>n/a</td><td>n/a</td><td>0</td></tr>
+<tr><td>coverage</td><td><span class="muted">not measured</span></td><td>n/a</td><td>n/a</td><td>0</td></tr>
+<tr><td>information</td><td><span class="muted">not measured</span></td><td>n/a</td><td>n/a</td><td>0</td></tr>
+<tr><td>temporal</td><td><span class="meter" aria-hidden="true"><i style="width:90.7%"></i></span></td><td>0.91</td><td>0.96</td><td>6</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Checks</h2>
+<h3>quality</h3>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Balance of each column</strong><span class="num">n/a</span><span class="line">Skipped: needs a category column or a number column with few values</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Lists what share of the rows holds each value, for every column with few values.</p>
+<h4>Why it matters</h4><p>A model learns little about a group it has seen rarely, and a number such as accuracy says little when nearly all rows are alike. Whether 80 to 20 is a problem depends on what you want to do, so this check shows the shares and doesn&#39;t judge them.</p>
+<h4>What a low score means</h4><p>This check never fails. A lopsided column is something to know, not an error.</p>
+<h4>Think of it like this</h4><p>Before you read a survey you ask who answered it. If 85 of 100 answers came from one town, the survey mostly tells you about that town.</p>
+<p class="muted">quality.balance 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Category levels</strong><span class="num">n/a</span><span class="line">Skipped: needs a categorical column</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Counts the levels of each categorical column and the rows that sit in rare levels.</p>
+<h4>Why it matters</h4><p>A model needs several examples of a level to learn what it means. Levels it has seen once or twice teach it noise.</p>
+<h4>What a low score means</h4><p>Some columns have so many levels, or so many rare ones, that a model can&#39;t learn from them as they are.</p>
+<h4>Think of it like this</h4><p>You can learn what regulars at a shop like. You can&#39;t learn much about a hundred people who each came in once.</p>
+<p class="muted">quality.cardinality 1.0.1 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-pass">✓ PASS</span><strong>Constant columns</strong><span class="num">1.00</span><span class="line">Every column varies.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Finds columns where one value, or a gap, fills almost every row.</p>
+<h4>Why it matters</h4><p>A column that never changes can&#39;t help tell one row from another. It can also be a sign that an export or a join went wrong.</p>
+<h4>What a low score means</h4><p>A large share of the columns carry almost no information.</p>
+<h4>Think of it like this</h4><p>A witness who answers yes to every question can&#39;t help you find out what happened.</p>
+<h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">frac_flagged</th><td>0</td></tr>
+<tr><th scope="row">columns</th><td>none
+</td></tr>
+</table></div><p class="muted">quality.constant 1.0.1 · confidence 1.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-pass">✓ PASS</span><strong>Duplicate rows</strong><span class="num">1.00</span><span class="line">No row repeats an earlier one.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Counts rows that repeat an earlier row, with and without the ID and time columns.</p>
+<h4>Why it matters</h4><p>A copied row counts twice in training. If one copy lands in the test set, the model is graded on a question it has already seen.</p>
+<h4>What a low score means</h4><p>Many rows are copies, so you have fewer real examples than the row count says.</p>
+<h4>Think of it like this</h4><p>Ten people telling you the same rumour isn&#39;t ten sources if they all heard it from one person.</p>
+<h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">exact_rate</th><td>0</td></tr>
+<tr><th scope="row">hidden_rate</th><td>0</td></tr>
+<tr><th scope="row">n_exact</th><td>0</td></tr>
+<tr><th scope="row">n_hidden</th><td>0</td></tr>
+<tr><th scope="row">n_duplicate_groups</th><td>0</td></tr>
+<tr><th scope="row">largest_group</th><td>0</td></tr>
+</table></div><p class="muted">quality.duplicates 1.1.0 · confidence 1.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Missing values</strong><span class="num">n/a</span><span class="line">Skipped: needs a feature column</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Counts empty cells, and looks for other columns that predict where the gaps are.</p>
+<h4>Why it matters</h4><p>Most models can&#39;t use an empty cell. Someone has to drop the row or fill in a guess, and both can bend the result.</p>
+<h4>What a low score means</h4><p>Many cells are empty, or some columns are mostly empty.</p>
+<h4>Think of it like this</h4><p>A survey with skipped questions still tells you something. If only unhappy customers skipped a question, the answers you have paint too rosy a picture.</p>
+<p class="muted">quality.missing 1.0.1 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-pass">✓ PASS</span><strong>Outliers</strong><span class="num">1.00</span><span class="line">0.0% of the values in 1 continuous column are outliers, on average.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Finds values far from the middle of their column, using the median and the typical distance from it, so the extremes can&#39;t hide themselves.</p>
+<h4>Why it matters</h4><p>One wild value can drag an average or a fitted line a long way. It may be a typing error or the most interesting row you have.</p>
+<h4>What a low score means</h4><p>Many values sit far outside their column&#39;s usual range.</p>
+<h4>Think of it like this</h4><p>If a billionaire walks into a cafe, the average customer becomes a millionaire. The median customer doesn&#39;t change.</p>
+<h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">mean_rate</th><td>0</td></tr>
+<tr><th scope="row">columns</th><td><table class="rows"><thead><tr><th scope="col">name</th><th scope="col">rate</th><th scope="col">method</th><th scope="col">lower_fence</th><th scope="col">upper_fence</th></tr></thead>
+<tbody><tr><td>co2</td><td>0</td><td>modified_z</td><td>260.465</td><td>416.135</td></tr></tbody></table>
+</td></tr>
+<tr><th scope="row">iforest_flag_rate</th><td>0.463222</td></tr>
+</table></div><p class="muted">quality.outliers 3.0.1 · confidence 1.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-info">i INFO</span><strong>Number of rows</strong><span class="num">n/a</span><span class="line">The dataset has 2,284 rows. `ts.history` says whether that is enough history for the horizon.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Counts the rows, and the rows available for each feature.</p>
+<h4>Why it matters</h4><p>A model learns patterns from examples. With few examples it learns accidents instead, and every extra feature is another place to find one.</p>
+<h4>What a low score means</h4><p>There are too few rows to tell a real pattern from chance.</p>
+<h4>Think of it like this</h4><p>Judging a restaurant from one meal tells you about that meal. Judging it from fifty tells you about the restaurant.</p>
+<h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">n_rows</th><td>2,284</td></tr>
+<tr><th scope="row">n_features</th><td>0</td></tr>
+</table></div><p class="muted">quality.size 1.2.0 · confidence 1.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-pass">✓ PASS</span><strong>Type problems</strong><span class="num">1.00</span><span class="line">No column has a type problem.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Looks for numbers stored as text, columns that mix numbers and words, and one category spelled in several ways.</p>
+<h4>Why it matters</h4><p>Software trusts the stored type. Numbers kept as text can&#39;t be averaged, and &#39;Yes&#39; and &#39;yes &#39; count as two answers.</p>
+<h4>What a low score means</h4><p>Many columns need cleaning before their values mean what they look like.</p>
+<h4>Think of it like this</h4><p>A spice rack where some jars say salt, some say SALT and one holds sugar. Everything is there, but you can&#39;t cook from the labels.</p>
+<h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">frac_flagged</th><td>0</td></tr>
+<tr><th scope="row">columns</th><td>none
+</td></tr>
+</table></div><p class="muted">quality.types 1.0.1 · confidence 1.00</p>
+</div>
+</details>
+<h3>target</h3>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Class balance</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Counts the rows of each class and measures how evenly they are spread.</p>
+<h4>Why it matters</h4><p>A model learns little about a class it has seen a few times. With one very common class, it can look accurate by always guessing that one.</p>
+<h4>What a low score means</h4><p>At least one class is rare, so the model will probably miss it, and plain accuracy will hide that.</p>
+<h4>Think of it like this</h4><p>If you only ever practise with easy questions, one hard question in the exam will catch you out.</p>
+<p class="muted">target.balance 1.1.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Target distribution</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Looks at the shape of the target: how lopsided it is, how extreme its largest values are, and whether one value is very common.</p>
+<h4>Why it matters</h4><p>A few huge values can dominate the training, and a pile of equal values, often zeros, follows different rules from the rest.</p>
+<h4>What a low score means</h4><p>A standard regression will chase the extreme values, or blur two situations that need separate treatment.</p>
+<h4>Think of it like this</h4><p>When one billionaire walks into a café, the average wealth there says nothing about the other guests.</p>
+<p class="muted">target.distribution 1.0.1 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Consistent answers</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Finds rows whose features are exactly the same and checks whether their targets agree.</p>
+<h4>Why it matters</h4><p>If two identical rows have different answers, no model can get both right. That sets a limit on how good any model can be.</p>
+<h4>What a low score means</h4><p>Some labels are wrong, or a feature that explains the difference is missing from the data.</p>
+<h4>Think of it like this</h4><p>It&#39;s like two copies of the same exam question with different answers in the key.</p>
+<p class="muted">target.label_consistency 1.0.1 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Target leakage</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Fits a small model on each feature alone and checks whether one of them predicts the target almost perfectly.</p>
+<h4>Why it matters</h4><p>Real features are rarely that good. One that is may be a copy of the target, or may be filled in after the outcome is known. It won&#39;t be there when you need a prediction.</p>
+<h4>What a low score means</h4><p>A model would score very well in testing and then fail in use. A suspect isn&#39;t proof: some features are simply strong, so check when each one is recorded. Once you know a feature is fine, name it in checked_columns and it stops counting.</p>
+<h4>Think of it like this</h4><p>It&#39;s like an exam where the answers are printed on the back. Everyone passes, and nobody has learned anything.</p>
+<p class="muted">target.leakage 2.2.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Learning curve</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Trains the same quick model on 10%, 25%, 50%, 75% and 100% of the rows and watches how its score grows.</p>
+<h4>Why it matters</h4><p>If the score is still climbing at the end, more rows will probably make the model better. If it&#39;s flat, they probably won&#39;t.</p>
+<h4>What a low score means</h4><p>The model is still hungry for data. A flat curve is good news about the number of rows only: look at the signal check to see how high it is.</p>
+<h4>Think of it like this</h4><p>When you learn a language, the first hundred words change everything. The ten-thousandth hardly matters.</p>
+<p class="muted">target.learning_curve 2.2.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Rows for each feature</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Divides the rows by the number of features. For classes it uses the rows of the smallest class, which is known as events per variable (Peduzzi and others, 1996).</p>
+<h4>Why it matters</h4><p>With few rows for each feature, a model finds patterns that are only chance.</p>
+<h4>What a low score means</h4><p>There are too many features for this many rows. This is a rule of thumb: tree models cope better than linear ones, and the number you really need depends on the problem (Riley and others, 2020).</p>
+<h4>Think of it like this</h4><p>With three dots you can draw any picture you like. With three hundred, the picture is in the dots.</p>
+<p class="muted">target.sample_sufficiency 1.1.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Learnable signal</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Trains one quick model, tests it on rows it hasn&#39;t seen, and compares it with a guess that ignores the features. It measures whether there is a pattern to learn, not how good a tuned model would be.</p>
+<h4>Why it matters</h4><p>If a decent general model finds nothing, a better model rarely will. Better features would.</p>
+<h4>What a low score means</h4><p>The features in this dataset say little about the target.</p>
+<h4>Think of it like this</h4><p>Before you dig a well, you push a rod into the ground to see if it comes up wet.</p>
+<p class="muted">target.signal 2.1.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Usable target</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Checks that the column you want to predict is filled in, has more than one value and has enough rows.</p>
+<h4>Why it matters</h4><p>A model learns from rows where the answer is known. Without those there is nothing to learn.</p>
+<h4>What a low score means</h4><p>Many rows have no target, so they can&#39;t be used for training. The rows that are left may also not be typical.</p>
+<h4>Think of it like this</h4><p>It&#39;s like studying from a book of practice questions and finding that half the answer key is torn out.</p>
+<p class="muted">target.validity 1.0.1 · confidence 0.00</p>
+</div>
+</details>
+<h3>coverage</h3>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Rare categories and missing combinations</strong><span class="num">n/a</span><span class="line">Skipped: needs a category column with at most 50 levels</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Counts the rows in each category, and in each combination of two categories. It flags combinations with few rows where the sizes of the two categories say there should be many.</p>
+<h4>Why it matters</h4><p>A model can&#39;t learn a combination it has hardly seen. Both categories can look well covered while the two together are missing.</p>
+<h4>What a low score means</h4><p>Some categories have too few rows to learn from, or some combinations that should be common are absent. Predictions for those cases are guesses.</p>
+<h4>Think of it like this</h4><p>A shop that sells every size and every colour, but has no large red shirt on the shelf.</p>
+<p class="muted">coverage.categorical 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Crowded regions</strong><span class="num">n/a</span><span class="line">Skipped: needs numeric&gt;=2</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Divides the area that the data spans into small cells of equal size and measures how much of the data sits in the fullest 5% of them, compared with data spread evenly.</p>
+<h4>Why it matters</h4><p>When most rows describe nearly the same case, the data is smaller than its row count says, and a model learns that one case at the cost of the others.</p>
+<h4>What a low score means</h4><p>A large share of the rows is piled into a small region. The rest of the area is covered by few rows.</p>
+<h4>Think of it like this</h4><p>A map with a thousand photos of one street and three of the rest of the town.</p>
+<p class="muted">coverage.density 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Evenness of coverage</strong><span class="num">n/a</span><span class="line">Skipped: needs numeric&gt;=2</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Measures how unevenly the rows fill the full range of the features, and compares that with rows placed at random.</p>
+<h4>Why it matters</h4><p>It is a quick summary of coverage in one number. Very uneven data leaves much of the range of the features without rows.</p>
+<h4>What a low score means</h4><p>The rows fill the range of the features far less evenly than random points would. That is often legitimate, so this check never fails on its own.</p>
+<h4>Think of it like this</h4><p>Seats taken in a cinema: the same number of people can sit spread through the hall or all in the front rows.</p>
+<p class="muted">coverage.discrepancy 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Empty regions inside the data</strong><span class="num">n/a</span><span class="line">Skipped: needs numeric&gt;=2</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Drops evenly spaced test points over the area that the data spans, and counts how many of them are far from every row.</p>
+<h4>Why it matters</h4><p>A model has nothing to learn from in an empty region. If real cases fall there later, its answers are guesses.</p>
+<h4>What a low score means</h4><p>A notable part of the area inside the data has no rows. Predictions for cases in those regions can&#39;t be trusted.</p>
+<h4>Think of it like this</h4><p>Evenly spaced weather stations on a map: a station with no town anywhere near it marks a gap in what you know.</p>
+<p class="muted">coverage.holes 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Empty regions in pairs of features</strong><span class="num">n/a</span><span class="line">Skipped: needs numeric&gt;=2</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Looks at the features two at a time and searches each pair for empty regions inside the data.</p>
+<h4>Why it matters</h4><p>With many features, everything is far from everything, and a simple gap can&#39;t be seen. Two features at a time, the same gap is plain.</p>
+<h4>What a low score means</h4><p>Several pairs of features have combinations of values that never occur together in the data, although they lie between combinations that do.</p>
+<h4>Think of it like this</h4><p>A table of height against weight with a blank patch in the middle: both columns look complete, and only the two together show what is missing.</p>
+<p class="muted">coverage.pairwise 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Coverage of the data the model will meet</strong><span class="num">n/a</span><span class="line">Skipped: no reference data was given</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Compares the data with a second dataset that shows where the model will be used. It counts the reference rows that are far from every training row or have a category that no training row has, and tests whether a model can tell the two datasets apart.</p>
+<h4>Why it matters</h4><p>A model is only as good as the training data near the cases it meets. If the cases it will meet look different, its measured quality says little.</p>
+<h4>What a low score means</h4><p>Many of the cases the model will meet lie where the training data has no rows, or the two datasets are easy to tell apart.</p>
+<h4>Think of it like this</h4><p>Learning to drive in a quiet village and then taking the test in rush hour in the city.</p>
+<p class="muted">coverage.reference 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Empty regions within groups</strong><span class="num">n/a</span><span class="line">Skipped: needs numeric&gt;=2</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Repeats the search for empty regions inside each group of rows, such as each class or each category, and compares the group with the data as a whole.</p>
+<h4>Why it matters</h4><p>Data can cover its range well overall while one group covers only a part of it. A model then knows that group in some situations only.</p>
+<h4>What a low score means</h4><p>At least one group has clearly more empty regions than the whole data. Small groups look patchier because they have fewer rows, so groups under the size limit are listed and not judged.</p>
+<h4>Think of it like this</h4><p>A survey that reached every age in the city, but in one district only talked to pensioners.</p>
+<p class="muted">coverage.stratified 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<h3>information</h3>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Stability of the groups</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Draws two parts of the rows, 80% each, and groups each part separately. Then it looks at the rows that are in both parts: were they put together both times? The adjusted Rand index says how often, where 1 is always and 0 is no more than chance. This is repeated ten times.</p>
+<h4>Why it matters</h4><p>Groups that are really in the data come back whichever rows you happen to hold. Groups that change with the sample are made by the method, not found by it.</p>
+<h4>What a low score means</h4><p>A different sample gives different groups. Segments built on this data would not hold for next month&#39;s data.</p>
+<h4>Think of it like this</h4><p>Two people sort the same box of buttons without talking. If they end up with the same piles, the piles are real.</p>
+<p class="muted">cluster.stability 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Number and separation of groups</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Splits the rows into 1, 2, 3 and more groups with k-means and asks three methods which number fits. The gap statistic compares with evenly spread points and can answer &#39;one group&#39;. The silhouette measures how much closer rows are to their own group than to the next. BIC fits bell-shaped groups.</p>
+<h4>Why it matters</h4><p>The number of groups is the first thing a clustering project has to settle, and no single method is right every time. When three agree you can trust the number.</p>
+<h4>What a low score means</h4><p>The groups overlap, or the best answer is one group: the data has no clear segments.</p>
+<h4>Think of it like this</h4><p>Sorting laundry into piles. Whites and colours make two clear piles. Sorting a heap of greys by shade gives as many piles as you care to make.</p>
+<p class="muted">cluster.structure 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Tendency to form groups</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Compares two distances. From an empty spot inside the data to the nearest row, and from a row to its nearest other row. One number, the Hopkins statistic, sums it up: 0.5 means an even cloud, values near 1 mean rows that huddle in groups.</p>
+<h4>Why it matters</h4><p>A clustering method always returns groups, even for an even cloud. This check asks first whether there are any groups to find.</p>
+<h4>What a low score means</h4><p>The rows are spread about as evenly as random points. Groups that a method reports are then lines drawn through a cloud.</p>
+<h4>Think of it like this</h4><p>Guests at a party. If they stand in knots, a spot picked at random is usually far from anyone. If they are spread evenly through the room, it is as close to someone as the guests are to each other.</p>
+<p class="muted">cluster.tendency 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Collinearity of the numeric features</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Measures how close the numeric features are to repeating each other exactly: the condition number of the standardised features, and for each feature how well the others predict it (the variance inflation factor, VIF).</p>
+<h4>Why it matters</h4><p>When features nearly repeat each other, a linear model can&#39;t tell which one matters. Its coefficients swing with small changes in the data and can&#39;t be read.</p>
+<h4>What a low score means</h4><p>Some numeric features are almost, or exactly, combinations of others.</p>
+<h4>Think of it like this</h4><p>Two witnesses who always say the same thing: you can&#39;t tell which of them saw it.</p>
+<p class="muted">info.conditioning 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Structure beyond noise</strong><span class="num">n/a</span><span class="line">Skipped: no numeric or category feature column to look at</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Compares the directions in the data with what the same columns give after each is shuffled on its own, so that they share nothing. Directions that stand above the shuffled ones carry structure that the columns share.</p>
+<h4>Why it matters</h4><p>Any table of numbers has some largest direction, even pure noise. To find groups or to compress the data, the columns must share structure that noise alone would not give.</p>
+<h4>What a low score means</h4><p>The columns share no structure: each one varies on its own.</p>
+<h4>Think of it like this</h4><p>Listening for a tune in the hiss of a radio: you first need to know how loud hiss alone can be.</p>
+<p class="muted">info.noise_floor 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Features that repeat each other</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Measures for each pair of features how much one tells about the other, with a measure that sees relations of any shape, and groups the features that nearly determine each other.</p>
+<h4>Why it matters</h4><p>A group of features that repeat each other counts as one source of information. Keeping all of them costs time, hides which one matters, and gives that source more say in some models.</p>
+<h4>What a low score means</h4><p>A large share of the features sits in groups that repeat each other.</p>
+<h4>Think of it like this</h4><p>The same news story from five newspapers that all copied one agency: five clippings, one source.</p>
+<p class="muted">info.redundancy 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Relevance of each feature</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Estimates for each feature how much knowing it reduces the uncertainty about the target (mutual information), and tests each estimate against what shuffled targets give.</p>
+<h4>Why it matters</h4><p>Features that say nothing about the target add cost and noise. Features that say a lot are where a model gets its skill, and worth a closer look.</p>
+<h4>What a low score means</h4><p>No single feature says much about the target. A model would have to find its signal in combinations of features, if there is any.</p>
+<h4>Think of it like this</h4><p>Asking each witness alone what they know about the case, before putting their stories together.</p>
+<p class="muted">info.relevance 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Independent directions in the features</strong><span class="num">n/a</span><span class="line">Skipped: no numeric or category feature column to look at</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Counts how many independent directions the feature columns hold together. Columns that rise and fall together count as one direction.</p>
+<h4>Why it matters</h4><p>Fifty columns can hold far fewer than fifty ideas. The count of independent directions says how much there is to learn from, and how much is repeated.</p>
+<h4>What a low score means</h4><p>Most columns repeat what other columns already say.</p>
+<h4>Think of it like this</h4><p>An orchestra of 50 instruments where most play the same melody: many players, few parts.</p>
+<p class="muted">info.spectrum 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Information about the target</strong><span class="num">n/a</span><span class="line">Skipped: does not apply to task &#39;forecasting&#39;</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Measures, in bits, how much of the uncertainty about the target the features remove at the least. It uses the predictions that `target.signal` made on rows the model had not seen.</p>
+<h4>Why it matters</h4><p>A model can&#39;t know more about the target than the features tell. What one quick model already gets out of them is a floor: the features hold at least that much.</p>
+<h4>What a low score means</h4><p>The features remove little of the uncertainty about the target, as far as a quick model can tell.</p>
+<h4>Think of it like this</h4><p>Twenty questions: each good answer halves what is left to guess. This counts how many of the needed questions the features answer.</p>
+<p class="muted">info.target_information 1.1.0 · confidence 0.00</p>
+</div>
+</details>
+<h3>temporal</h3>
+<details>
+<summary><span class="sev s-warn">! WARN</span><strong>Simple forecasts, tested on the past</strong><span class="num">0.53</span><span class="line">The best simple forecast, seasonal naive, has a MASE of 1.13 at a horizon of 13 over 5 test forecasts. A model has to do better.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Makes three very simple forecasts at several points of the past and compares each with what happened next: the last value repeated, the value of one season ago, and the last value plus the average rise. The error is the MASE: 1 means as wrong as a one-step guess inside the history.</p>
+<h4>Why it matters</h4><p>These forecasts cost nothing. Any model you build has to beat them, and how well they do says how hard the series is at this horizon.</p>
+<h4>What a low score means</h4><p>Even the best simple forecast is far off at this horizon: the series is hard to forecast that far ahead.</p>
+<h4>Think of it like this</h4><p>Before you hire a weather forecaster, see how often &#39;tomorrow will be like today&#39; is right. That is the bar to clear.</p>
+<h4>What to do</h4><ul><li>Use the seasonal naive forecast as the bar for every model you build.</li><li>Test every model the way this check did: forecast from several past dates with only what was known then, and compare with what came after. Never split the rows at random. Score with MASE, not with a percentage error.</li><li>Keep the simple forecasts in every comparison, try the average of two or three different models, and give a range with each forecast, not one number. Don&#39;t tune a model on the same test periods you judge it on.</li></ul><h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">best_baseline</th><td>seasonal_naive</td></tr>
+<tr><th scope="row">best_mase</th><td>1.13134</td></tr>
+<tr><th scope="row">n_folds</th><td>5</td></tr>
+<tr><th scope="row">models</th><td><table class="kv">
+<tr><th scope="row">naive</th><td><table class="kv">
+<tr><th scope="row">mase</th><td>1.51932</td></tr>
+<tr><th scope="row">mase_std</th><td>0.557152</td></tr>
+</table></td></tr>
+<tr><th scope="row">drift</th><td><table class="kv">
+<tr><th scope="row">mase</th><td>1.44647</td></tr>
+<tr><th scope="row">mase_std</th><td>0.652318</td></tr>
+</table></td></tr>
+<tr><th scope="row">seasonal_naive</th><td><table class="kv">
+<tr><th scope="row">mase</th><td>1.13134</td></tr>
+<tr><th scope="row">mase_std</th><td>0.0571941</td></tr>
+</table></td></tr>
+</table></td></tr>
+<tr><th scope="row">interpolated_points</th><td>59</td></tr>
+<tr><th scope="row">frequency</th><td>W</td></tr>
+<tr><th scope="row">season_length</th><td>52</td></tr>
+<tr><th scope="row">horizon</th><td>13</td></tr>
+<tr><th scope="row">n_series</th><td>1</td></tr>
+</table></div><p class="muted">ts.baseline_backtest 1.0.0 · confidence 0.75</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-skipped">- SKIPPED</span><strong>Leakage over time</strong><span class="num">n/a</span><span class="line">Skipped: no numeric feature columns besides the time, the groups and the target</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Looks at every other numeric column in two ways. Can it tell the target of the same moment almost exactly? And when the column and the target change, which of the two changes first?</p>
+<h4>Why it matters</h4><p>At the moment you make a forecast, you only have what is known by then. A column that is the target under another name, or that already holds what the target does next, makes a model look perfect in testing and useless in real use.</p>
+<h4>What a low score means</h4><p>A column gives the target away. Remove it, or find out when it is recorded, before you fit anything.</p>
+<h4>Think of it like this</h4><p>Forecasting tomorrow&#39;s rain with a column that says whether people carried umbrellas tomorrow.</p>
+<p class="muted">ts.exogenous_leakage 1.0.0 · confidence 0.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-pass">✓ PASS</span><strong>Forecastability</strong><span class="num">1.00</span><span class="line">Spectral entropy 0.34: a clear pattern in time. The series moves slowly, and this number can&#39;t tell a trend from a series that wanders at random: `ts.baseline_backtest` says how far ahead it holds.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Splits the series into waves of different lengths and looks at how its movement is spread over them. One number, the spectral entropy, says how even the spread is: 1 is pure noise, near 0 is one clean rhythm.</p>
+<h4>Why it matters</h4><p>A model can only forecast what repeats. A series whose movement is spread evenly over all wave lengths has nothing that repeats.</p>
+<h4>What a low score means</h4><p>The series looks like noise. Even a good model may not beat the simplest forecast.</p>
+<h4>Think of it like this</h4><p>A radio tuned to a station gives you a tune you can hum along with. Between stations there is only hiss, and nobody can hum the next second of hiss.</p>
+<h4>How much the series looks like itself some steps earlier (autocorrelation)</h4>
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="460.8pt" height="216pt" viewBox="0 0 460.8 216" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ 
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 216 
+L 460.8 216 
+L 460.8 0 
+L 0 0 
+L 0 216 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 37.313756 183.999057 
+L 457.79976 183.999057 
+L 457.79976 3.00024 
+L 37.313756 3.00024 
+L 37.313756 183.999057 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m407c02cc2d" d="M 0 0 
+L 0 3.5 
+" style="stroke: #7a7a7a; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m407c02cc2d" x="58.781645" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="58.781645" y="197.836948" transform="rotate(-0 58.781645 197.836948)">1</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="65.180802" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="65.180802" y="197.836948" transform="rotate(-0 65.180802 197.836948)">2</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="71.579958" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="71.579958" y="197.836948" transform="rotate(-0 71.579958 197.836948)">3</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="77.979114" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="77.979114" y="197.836948" transform="rotate(-0 77.979114 197.836948)">4</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="84.378271" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="84.378271" y="197.836948" transform="rotate(-0 84.378271 197.836948)">5</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="90.777427" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="90.777427" y="197.836948" transform="rotate(-0 90.777427 197.836948)">6</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="97.176583" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="97.176583" y="197.836948" transform="rotate(-0 97.176583 197.836948)">7</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="103.57574" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="103.57574" y="197.836948" transform="rotate(-0 103.57574 197.836948)">8</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="109.974896" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="109.974896" y="197.836948" transform="rotate(-0 109.974896 197.836948)">9</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="116.374053" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="116.374053" y="197.836948" transform="rotate(-0 116.374053 197.836948)">10</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="122.773209" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="122.773209" y="197.836948" transform="rotate(-0 122.773209 197.836948)">11</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="129.172365" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="129.172365" y="197.836948" transform="rotate(-0 129.172365 197.836948)">12</text>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="135.571522" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="135.571522" y="197.836948" transform="rotate(-0 135.571522 197.836948)">13</text>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="141.970678" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="141.970678" y="197.836948" transform="rotate(-0 141.970678 197.836948)">14</text>
+     </g>
+    </g>
+    <g id="xtick_15">
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="148.369834" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="148.369834" y="197.836948" transform="rotate(-0 148.369834 197.836948)">15</text>
+     </g>
+    </g>
+    <g id="xtick_16">
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="154.768991" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_16">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="154.768991" y="197.836948" transform="rotate(-0 154.768991 197.836948)">16</text>
+     </g>
+    </g>
+    <g id="xtick_17">
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="161.168147" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_17">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="161.168147" y="197.836948" transform="rotate(-0 161.168147 197.836948)">17</text>
+     </g>
+    </g>
+    <g id="xtick_18">
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="167.567303" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_18">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="167.567303" y="197.836948" transform="rotate(-0 167.567303 197.836948)">18</text>
+     </g>
+    </g>
+    <g id="xtick_19">
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="173.96646" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_19">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="173.96646" y="197.836948" transform="rotate(-0 173.96646 197.836948)">19</text>
+     </g>
+    </g>
+    <g id="xtick_20">
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="180.365616" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_20">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="180.365616" y="197.836948" transform="rotate(-0 180.365616 197.836948)">20</text>
+     </g>
+    </g>
+    <g id="xtick_21">
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="186.764772" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="186.764772" y="197.836948" transform="rotate(-0 186.764772 197.836948)">21</text>
+     </g>
+    </g>
+    <g id="xtick_22">
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="193.163929" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_22">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="193.163929" y="197.836948" transform="rotate(-0 193.163929 197.836948)">22</text>
+     </g>
+    </g>
+    <g id="xtick_23">
+     <g id="line2d_23">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="199.563085" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_23">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="199.563085" y="197.836948" transform="rotate(-0 199.563085 197.836948)">23</text>
+     </g>
+    </g>
+    <g id="xtick_24">
+     <g id="line2d_24">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="205.962242" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_24">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="205.962242" y="197.836948" transform="rotate(-0 205.962242 197.836948)">24</text>
+     </g>
+    </g>
+    <g id="xtick_25">
+     <g id="line2d_25">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="212.361398" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_25">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="212.361398" y="197.836948" transform="rotate(-0 212.361398 197.836948)">25</text>
+     </g>
+    </g>
+    <g id="xtick_26">
+     <g id="line2d_26">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="218.760554" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_26">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="218.760554" y="197.836948" transform="rotate(-0 218.760554 197.836948)">26</text>
+     </g>
+    </g>
+    <g id="xtick_27">
+     <g id="line2d_27">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="225.159711" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_27">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="225.159711" y="197.836948" transform="rotate(-0 225.159711 197.836948)">27</text>
+     </g>
+    </g>
+    <g id="xtick_28">
+     <g id="line2d_28">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="231.558867" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_28">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="231.558867" y="197.836948" transform="rotate(-0 231.558867 197.836948)">28</text>
+     </g>
+    </g>
+    <g id="xtick_29">
+     <g id="line2d_29">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="237.958023" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_29">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="237.958023" y="197.836948" transform="rotate(-0 237.958023 197.836948)">29</text>
+     </g>
+    </g>
+    <g id="xtick_30">
+     <g id="line2d_30">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="244.35718" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_30">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="244.35718" y="197.836948" transform="rotate(-0 244.35718 197.836948)">30</text>
+     </g>
+    </g>
+    <g id="xtick_31">
+     <g id="line2d_31">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="250.756336" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_31">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="250.756336" y="197.836948" transform="rotate(-0 250.756336 197.836948)">31</text>
+     </g>
+    </g>
+    <g id="xtick_32">
+     <g id="line2d_32">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="257.155492" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_32">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="257.155492" y="197.836948" transform="rotate(-0 257.155492 197.836948)">32</text>
+     </g>
+    </g>
+    <g id="xtick_33">
+     <g id="line2d_33">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="263.554649" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_33">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="263.554649" y="197.836948" transform="rotate(-0 263.554649 197.836948)">33</text>
+     </g>
+    </g>
+    <g id="xtick_34">
+     <g id="line2d_34">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="269.953805" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_34">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="269.953805" y="197.836948" transform="rotate(-0 269.953805 197.836948)">34</text>
+     </g>
+    </g>
+    <g id="xtick_35">
+     <g id="line2d_35">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="276.352961" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_35">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="276.352961" y="197.836948" transform="rotate(-0 276.352961 197.836948)">35</text>
+     </g>
+    </g>
+    <g id="xtick_36">
+     <g id="line2d_36">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="282.752118" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_36">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="282.752118" y="197.836948" transform="rotate(-0 282.752118 197.836948)">36</text>
+     </g>
+    </g>
+    <g id="xtick_37">
+     <g id="line2d_37">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="289.151274" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_37">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="289.151274" y="197.836948" transform="rotate(-0 289.151274 197.836948)">37</text>
+     </g>
+    </g>
+    <g id="xtick_38">
+     <g id="line2d_38">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="295.55043" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_38">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="295.55043" y="197.836948" transform="rotate(-0 295.55043 197.836948)">38</text>
+     </g>
+    </g>
+    <g id="xtick_39">
+     <g id="line2d_39">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="301.949587" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_39">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="301.949587" y="197.836948" transform="rotate(-0 301.949587 197.836948)">39</text>
+     </g>
+    </g>
+    <g id="xtick_40">
+     <g id="line2d_40">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="308.348743" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_40">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="308.348743" y="197.836948" transform="rotate(-0 308.348743 197.836948)">40</text>
+     </g>
+    </g>
+    <g id="xtick_41">
+     <g id="line2d_41">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="314.7479" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_41">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="314.7479" y="197.836948" transform="rotate(-0 314.7479 197.836948)">41</text>
+     </g>
+    </g>
+    <g id="xtick_42">
+     <g id="line2d_42">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="321.147056" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_42">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="321.147056" y="197.836948" transform="rotate(-0 321.147056 197.836948)">42</text>
+     </g>
+    </g>
+    <g id="xtick_43">
+     <g id="line2d_43">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="327.546212" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_43">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="327.546212" y="197.836948" transform="rotate(-0 327.546212 197.836948)">43</text>
+     </g>
+    </g>
+    <g id="xtick_44">
+     <g id="line2d_44">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="333.945369" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_44">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="333.945369" y="197.836948" transform="rotate(-0 333.945369 197.836948)">44</text>
+     </g>
+    </g>
+    <g id="xtick_45">
+     <g id="line2d_45">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="340.344525" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_45">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="340.344525" y="197.836948" transform="rotate(-0 340.344525 197.836948)">45</text>
+     </g>
+    </g>
+    <g id="xtick_46">
+     <g id="line2d_46">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="346.743681" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_46">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="346.743681" y="197.836948" transform="rotate(-0 346.743681 197.836948)">46</text>
+     </g>
+    </g>
+    <g id="xtick_47">
+     <g id="line2d_47">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="353.142838" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_47">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="353.142838" y="197.836948" transform="rotate(-0 353.142838 197.836948)">47</text>
+     </g>
+    </g>
+    <g id="xtick_48">
+     <g id="line2d_48">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="359.541994" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_48">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="359.541994" y="197.836948" transform="rotate(-0 359.541994 197.836948)">48</text>
+     </g>
+    </g>
+    <g id="xtick_49">
+     <g id="line2d_49">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="365.94115" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_49">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="365.94115" y="197.836948" transform="rotate(-0 365.94115 197.836948)">49</text>
+     </g>
+    </g>
+    <g id="xtick_50">
+     <g id="line2d_50">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="372.340307" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_50">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="372.340307" y="197.836948" transform="rotate(-0 372.340307 197.836948)">50</text>
+     </g>
+    </g>
+    <g id="xtick_51">
+     <g id="line2d_51">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="378.739463" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_51">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="378.739463" y="197.836948" transform="rotate(-0 378.739463 197.836948)">51</text>
+     </g>
+    </g>
+    <g id="xtick_52">
+     <g id="line2d_52">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="385.138619" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_52">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="385.138619" y="197.836948" transform="rotate(-0 385.138619 197.836948)">52</text>
+     </g>
+    </g>
+    <g id="xtick_53">
+     <g id="line2d_53">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="391.537776" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_53">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="391.537776" y="197.836948" transform="rotate(-0 391.537776 197.836948)">53</text>
+     </g>
+    </g>
+    <g id="xtick_54">
+     <g id="line2d_54">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="397.936932" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_54">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="397.936932" y="197.836948" transform="rotate(-0 397.936932 197.836948)">54</text>
+     </g>
+    </g>
+    <g id="xtick_55">
+     <g id="line2d_55">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="404.336088" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_55">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="404.336088" y="197.836948" transform="rotate(-0 404.336088 197.836948)">55</text>
+     </g>
+    </g>
+    <g id="xtick_56">
+     <g id="line2d_56">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="410.735245" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_56">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="410.735245" y="197.836948" transform="rotate(-0 410.735245 197.836948)">56</text>
+     </g>
+    </g>
+    <g id="xtick_57">
+     <g id="line2d_57">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="417.134401" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_57">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="417.134401" y="197.836948" transform="rotate(-0 417.134401 197.836948)">57</text>
+     </g>
+    </g>
+    <g id="xtick_58">
+     <g id="line2d_58">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="423.533558" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_58">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="423.533558" y="197.836948" transform="rotate(-0 423.533558 197.836948)">58</text>
+     </g>
+    </g>
+    <g id="xtick_59">
+     <g id="line2d_59">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="429.932714" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_59">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="429.932714" y="197.836948" transform="rotate(-0 429.932714 197.836948)">59</text>
+     </g>
+    </g>
+    <g id="xtick_60">
+     <g id="line2d_60">
+      <g>
+       <use xlink:href="#m407c02cc2d" x="436.33187" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_60">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="436.33187" y="197.836948" transform="rotate(-0 436.33187 197.836948)">60</text>
+     </g>
+    </g>
+    <g id="text_61">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="247.556758" y="210.837651" transform="rotate(-0 247.556758 210.837651)">Steps earlier (lag)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_61">
+      <path d="M 37.313756 183.999057 
+L 457.79976 183.999057 
+" clip-path="url(#p0838695ec8)" style="fill: none; stroke: #7a7a7a; stroke-opacity: 0.2; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_62">
+      <defs>
+       <path id="m384017a104" d="M 0 0 
+L -3.5 0 
+" style="stroke: #7a7a7a; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m384017a104" x="37.313756" y="183.999057" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_62">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #7a7a7a" x="30.313756" y="187.418002" transform="rotate(-0 30.313756 187.418002)">0.0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_63">
+      <path d="M 37.313756 149.46843 
+L 457.79976 149.46843 
+" clip-path="url(#p0838695ec8)" style="fill: none; stroke: #7a7a7a; stroke-opacity: 0.2; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_64">
+      <g>
+       <use xlink:href="#m384017a104" x="37.313756" y="149.46843" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_63">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #7a7a7a" x="30.313756" y="152.887375" transform="rotate(-0 30.313756 152.887375)">0.2</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_65">
+      <path d="M 37.313756 114.937803 
+L 457.79976 114.937803 
+" clip-path="url(#p0838695ec8)" style="fill: none; stroke: #7a7a7a; stroke-opacity: 0.2; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_66">
+      <g>
+       <use xlink:href="#m384017a104" x="37.313756" y="114.937803" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_64">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #7a7a7a" x="30.313756" y="118.356748" transform="rotate(-0 30.313756 118.356748)">0.4</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_67">
+      <path d="M 37.313756 80.407176 
+L 457.79976 80.407176 
+" clip-path="url(#p0838695ec8)" style="fill: none; stroke: #7a7a7a; stroke-opacity: 0.2; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_68">
+      <g>
+       <use xlink:href="#m384017a104" x="37.313756" y="80.407176" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_65">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #7a7a7a" x="30.313756" y="83.826121" transform="rotate(-0 30.313756 83.826121)">0.6</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_69">
+      <path d="M 37.313756 45.876548 
+L 457.79976 45.876548 
+" clip-path="url(#p0838695ec8)" style="fill: none; stroke: #7a7a7a; stroke-opacity: 0.2; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_70">
+      <g>
+       <use xlink:href="#m384017a104" x="37.313756" y="45.876548" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_66">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #7a7a7a" x="30.313756" y="49.295494" transform="rotate(-0 30.313756 49.295494)">0.8</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_71">
+      <path d="M 37.313756 11.345921 
+L 457.79976 11.345921 
+" clip-path="url(#p0838695ec8)" style="fill: none; stroke: #7a7a7a; stroke-opacity: 0.2; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_72">
+      <g>
+       <use xlink:href="#m384017a104" x="37.313756" y="11.345921" style="fill: #7a7a7a; stroke: #7a7a7a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_67">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #7a7a7a" x="30.313756" y="14.764867" transform="rotate(-0 30.313756 14.764867)">1.0</text>
+     </g>
+    </g>
+    <g id="text_68">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a7a7a" x="9.838834" y="93.499648" transform="rotate(-90 9.838834 93.499648)">Autocorrelation</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 56.426756 183.999057 
+L 61.136535 183.999057 
+L 61.136535 11.619231 
+L 56.426756 11.619231 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 62.825912 183.999057 
+L 67.535691 183.999057 
+L 67.535691 11.896685 
+L 62.825912 11.896685 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 69.225069 183.999057 
+L 73.934848 183.999057 
+L 73.934848 12.19572 
+L 69.225069 12.19572 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 75.624225 183.999057 
+L 80.334004 183.999057 
+L 80.334004 12.537573 
+L 75.624225 12.537573 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 82.023381 183.999057 
+L 86.73316 183.999057 
+L 86.73316 12.914648 
+L 82.023381 12.914648 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 88.422538 183.999057 
+L 93.132317 183.999057 
+L 93.132317 13.319865 
+L 88.422538 13.319865 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 94.821694 183.999057 
+L 99.531473 183.999057 
+L 99.531473 13.739757 
+L 94.821694 13.739757 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 101.22085 183.999057 
+L 105.930629 183.999057 
+L 105.930629 14.175188 
+L 101.22085 14.175188 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 107.620007 183.999057 
+L 112.329786 183.999057 
+L 112.329786 14.621324 
+L 107.620007 14.621324 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 114.019163 183.999057 
+L 118.728942 183.999057 
+L 118.728942 15.07851 
+L 114.019163 15.07851 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 120.418319 183.999057 
+L 125.128098 183.999057 
+L 125.128098 15.539839 
+L 120.418319 15.539839 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 126.817476 183.999057 
+L 131.527255 183.999057 
+L 131.527255 15.997197 
+L 126.817476 15.997197 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 133.216632 183.999057 
+L 137.926411 183.999057 
+L 137.926411 16.454037 
+L 133.216632 16.454037 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 139.615788 183.999057 
+L 144.325568 183.999057 
+L 144.325568 16.898792 
+L 139.615788 16.898792 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 146.014945 183.999057 
+L 150.724724 183.999057 
+L 150.724724 17.334568 
+L 146.014945 17.334568 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 152.414101 183.999057 
+L 157.12388 183.999057 
+L 157.12388 17.758431 
+L 152.414101 17.758431 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 158.813257 183.999057 
+L 163.523037 183.999057 
+L 163.523037 18.167274 
+L 158.813257 18.167274 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 165.212414 183.999057 
+L 169.922193 183.999057 
+L 169.922193 18.56006 
+L 165.212414 18.56006 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 171.61157 183.999057 
+L 176.321349 183.999057 
+L 176.321349 18.932991 
+L 171.61157 18.932991 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 178.010727 183.999057 
+L 182.720506 183.999057 
+L 182.720506 19.288311 
+L 178.010727 19.288311 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 184.409883 183.999057 
+L 189.119662 183.999057 
+L 189.119662 19.622913 
+L 184.409883 19.622913 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 190.809039 183.999057 
+L 195.518818 183.999057 
+L 195.518818 19.940249 
+L 190.809039 19.940249 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 197.208196 183.999057 
+L 201.917975 183.999057 
+L 201.917975 20.242047 
+L 197.208196 20.242047 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 203.607352 183.999057 
+L 208.317131 183.999057 
+L 208.317131 20.527615 
+L 203.607352 20.527615 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 210.006508 183.999057 
+L 214.716287 183.999057 
+L 214.716287 20.794882 
+L 210.006508 20.794882 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 216.405665 183.999057 
+L 221.115444 183.999057 
+L 221.115444 21.042294 
+L 216.405665 21.042294 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 222.804821 183.999057 
+L 227.5146 183.999057 
+L 227.5146 21.270714 
+L 222.804821 21.270714 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 229.203977 183.999057 
+L 233.913756 183.999057 
+L 233.913756 21.479625 
+L 229.203977 21.479625 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 235.603134 183.999057 
+L 240.312913 183.999057 
+L 240.312913 21.6635 
+L 235.603134 21.6635 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 242.00229 183.999057 
+L 246.712069 183.999057 
+L 246.712069 21.828039 
+L 242.00229 21.828039 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 248.401446 183.999057 
+L 253.111226 183.999057 
+L 253.111226 21.974276 
+L 248.401446 21.974276 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 254.800603 183.999057 
+L 259.510382 183.999057 
+L 259.510382 22.098931 
+L 254.800603 22.098931 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 261.199759 183.999057 
+L 265.909538 183.999057 
+L 265.909538 22.199415 
+L 261.199759 22.199415 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_36">
+    <path d="M 267.598916 183.999057 
+L 272.308695 183.999057 
+L 272.308695 22.278491 
+L 267.598916 22.278491 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_37">
+    <path d="M 273.998072 183.999057 
+L 278.707851 183.999057 
+L 278.707851 22.33115 
+L 273.998072 22.33115 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_38">
+    <path d="M 280.397228 183.999057 
+L 285.107007 183.999057 
+L 285.107007 22.352386 
+L 280.397228 22.352386 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_39">
+    <path d="M 286.796385 183.999057 
+L 291.506164 183.999057 
+L 291.506164 22.357911 
+L 286.796385 22.357911 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_40">
+    <path d="M 293.195541 183.999057 
+L 297.90532 183.999057 
+L 297.90532 22.342027 
+L 293.195541 22.342027 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_41">
+    <path d="M 299.594697 183.999057 
+L 304.304476 183.999057 
+L 304.304476 22.311467 
+L 299.594697 22.311467 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_42">
+    <path d="M 305.993854 183.999057 
+L 310.703633 183.999057 
+L 310.703633 22.26606 
+L 305.993854 22.26606 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_43">
+    <path d="M 312.39301 183.999057 
+L 317.102789 183.999057 
+L 317.102789 22.214609 
+L 312.39301 22.214609 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_44">
+    <path d="M 318.792166 183.999057 
+L 323.501945 183.999057 
+L 323.501945 22.16195 
+L 318.792166 22.16195 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_45">
+    <path d="M 325.191323 183.999057 
+L 329.901102 183.999057 
+L 329.901102 22.113434 
+L 325.191323 22.113434 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_46">
+    <path d="M 331.590479 183.999057 
+L 336.300258 183.999057 
+L 336.300258 22.072688 
+L 331.590479 22.072688 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_47">
+    <path d="M 337.989635 183.999057 
+L 342.699414 183.999057 
+L 342.699414 22.038675 
+L 337.989635 22.038675 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_48">
+    <path d="M 344.388792 183.999057 
+L 349.098571 183.999057 
+L 349.098571 22.024863 
+L 344.388792 22.024863 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_49">
+    <path d="M 350.787948 183.999057 
+L 355.497727 183.999057 
+L 355.497727 22.025726 
+L 350.787948 22.025726 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_50">
+    <path d="M 357.187104 183.999057 
+L 361.896884 183.999057 
+L 361.896884 22.060084 
+L 357.187104 22.060084 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_51">
+    <path d="M 363.586261 183.999057 
+L 368.29604 183.999057 
+L 368.29604 22.126556 
+L 363.586261 22.126556 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_52">
+    <path d="M 369.985417 183.999057 
+L 374.695196 183.999057 
+L 374.695196 22.218753 
+L 369.985417 22.218753 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_53">
+    <path d="M 376.384574 183.999057 
+L 381.094353 183.999057 
+L 381.094353 22.358947 
+L 376.384574 22.358947 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_54">
+    <path d="M 382.78373 183.999057 
+L 387.493509 183.999057 
+L 387.493509 22.538334 
+L 382.78373 22.538334 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_55">
+    <path d="M 389.182886 183.999057 
+L 393.892665 183.999057 
+L 393.892665 22.755531 
+L 389.182886 22.755531 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_56">
+    <path d="M 395.582043 183.999057 
+L 400.291822 183.999057 
+L 400.291822 23.01123 
+L 395.582043 23.01123 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_57">
+    <path d="M 401.981199 183.999057 
+L 406.690978 183.999057 
+L 406.690978 23.312855 
+L 401.981199 23.312855 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_58">
+    <path d="M 408.380355 183.999057 
+L 413.090134 183.999057 
+L 413.090134 23.652464 
+L 408.380355 23.652464 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_59">
+    <path d="M 414.779512 183.999057 
+L 419.489291 183.999057 
+L 419.489291 24.014863 
+L 414.779512 24.014863 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_60">
+    <path d="M 421.178668 183.999057 
+L 425.888447 183.999057 
+L 425.888447 24.406268 
+L 421.178668 24.406268 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_61">
+    <path d="M 427.577824 183.999057 
+L 432.287603 183.999057 
+L 432.287603 24.823225 
+L 427.577824 24.823225 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_62">
+    <path d="M 433.976981 183.999057 
+L 438.68676 183.999057 
+L 438.68676 25.259692 
+L 433.976981 25.259692 
+z
+" clip-path="url(#p0838695ec8)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_63">
+    <path d="M 37.313756 183.999057 
+L 37.313756 3.00024 
+" style="fill: none; stroke: #7a7a7a; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_64">
+    <path d="M 37.313756 183.999057 
+L 457.79976 183.999057 
+" style="fill: none; stroke: #7a7a7a; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p0838695ec8">
+   <rect x="37.313756" y="3.00024" width="420.486004" height="180.998817"/>
+  </clipPath>
+ </defs>
+</svg>
+<details><summary><span></span>Show the numbers</summary><div class="body scroll"><table><thead><tr><th scope="col">Series</th><th scope="col">Steps earlier (lag)</th><th scope="col">Autocorrelation</th></tr></thead><tbody><tr><td>Autocorrelation</td><td>1</td><td>0.998417</td></tr><tr><td>Autocorrelation</td><td>2</td><td>0.99681</td></tr><tr><td>Autocorrelation</td><td>3</td><td>0.995078</td></tr><tr><td>Autocorrelation</td><td>4</td><td>0.993098</td></tr><tr><td>Autocorrelation</td><td>5</td><td>0.990914</td></tr><tr><td>Autocorrelation</td><td>6</td><td>0.988567</td></tr><tr><td>Autocorrelation</td><td>7</td><td>0.986135</td></tr><tr><td>Autocorrelation</td><td>8</td><td>0.983613</td></tr><tr><td>Autocorrelation</td><td>9</td><td>0.981029</td></tr><tr><td>Autocorrelation</td><td>10</td><td>0.978381</td></tr><tr><td>Autocorrelation</td><td>11</td><td>0.975709</td></tr><tr><td>Autocorrelation</td><td>12</td><td>0.97306</td></tr><tr><td>Autocorrelation</td><td>13</td><td>0.970414</td></tr><tr><td>Autocorrelation</td><td>14</td><td>0.967838</td></tr><tr><td>Autocorrelation</td><td>15</td><td>0.965314</td></tr><tr><td>Autocorrelation</td><td>16</td><td>0.962859</td></tr><tr><td>Autocorrelation</td><td>17</td><td>0.960491</td></tr><tr><td>Autocorrelation</td><td>18</td><td>0.958216</td></tr><tr><td>Autocorrelation</td><td>19</td><td>0.956056</td></tr><tr><td>Autocorrelation</td><td>20</td><td>0.953998</td></tr><tr><td>Autocorrelation</td><td>21</td><td>0.95206</td></tr><tr><td>Autocorrelation</td><td>22</td><td>0.950222</td></tr><tr><td>Autocorrelation</td><td>23</td><td>0.948474</td></tr><tr><td>Autocorrelation</td><td>24</td><td>0.94682</td></tr><tr><td>Autocorrelation</td><td>25</td><td>0.945272</td></tr><tr><td>Autocorrelation</td><td>26</td><td>0.943839</td></tr><tr><td>Autocorrelation</td><td>27</td><td>0.942516</td></tr><tr><td>Autocorrelation</td><td>28</td><td>0.941306</td></tr><tr><td>Autocorrelation</td><td>29</td><td>0.940241</td></tr><tr><td>Autocorrelation</td><td>30</td><td>0.939288</td></tr><tr><td>Autocorrelation</td><td>31</td><td>0.938441</td></tr><tr><td>Autocorrelation</td><td>32</td><td>0.937719</td></tr><tr><td>Autocorrelation</td><td>33</td><td>0.937137</td></tr><tr><td>Autocorrelation</td><td>34</td><td>0.936679</td></tr><tr><td>Autocorrelation</td><td>35</td><td>0.936374</td></tr><tr><td>Autocorrelation</td><td>36</td><td>0.936251</td></tr><tr><td>Autocorrelation</td><td>37</td><td>0.936219</td></tr><tr><td>Autocorrelation</td><td>38</td><td>0.936311</td></tr><tr><td>Autocorrelation</td><td>39</td><td>0.936488</td></tr><tr><td>Autocorrelation</td><td>40</td><td>0.936751</td></tr><tr><td>Autocorrelation</td><td>41</td><td>0.937049</td></tr><tr><td>Autocorrelation</td><td>42</td><td>0.937354</td></tr><tr><td>Autocorrelation</td><td>43</td><td>0.937635</td></tr><tr><td>Autocorrelation</td><td>44</td><td>0.937871</td></tr><tr><td>Autocorrelation</td><td>45</td><td>0.938068</td></tr><tr><td>Autocorrelation</td><td>46</td><td>0.938148</td></tr><tr><td>Autocorrelation</td><td>47</td><td>0.938143</td></tr><tr><td>Autocorrelation</td><td>48</td><td>0.937944</td></tr><tr><td>Autocorrelation</td><td>49</td><td>0.937559</td></tr><tr><td>Autocorrelation</td><td>50</td><td>0.937025</td></tr><tr><td>Autocorrelation</td><td>51</td><td>0.936213</td></tr><tr><td>Autocorrelation</td><td>52</td><td>0.935174</td></tr><tr><td>Autocorrelation</td><td>53</td><td>0.933916</td></tr><tr><td>Autocorrelation</td><td>54</td><td>0.932435</td></tr><tr><td>Autocorrelation</td><td>55</td><td>0.930688</td></tr><tr><td>Autocorrelation</td><td>56</td><td>0.928721</td></tr><tr><td>Autocorrelation</td><td>57</td><td>0.926622</td></tr><tr><td>Autocorrelation</td><td>58</td><td>0.924355</td></tr><tr><td>Autocorrelation</td><td>59</td><td>0.92194</td></tr><tr><td>Autocorrelation</td><td>60</td><td>0.919412</td></tr></tbody></table>
+</div></details><h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">spectral_entropy</th><td>0.336032</td></tr>
+<tr><th scope="row">acf_lag_1</th><td>0.998417</td></tr>
+<tr><th scope="row">acf_lag_m</th><td>0.935174</td></tr>
+<tr><th scope="row">ljung_box_q</th><td>206848</td></tr>
+<tr><th scope="row">ljung_box_p</th><td>0</td></tr>
+<tr><th scope="row">ljung_box_lags</th><td>104</td></tr>
+<tr><th scope="row">interpolated_points</th><td>59</td></tr>
+<tr><th scope="row">frequency</th><td>W</td></tr>
+<tr><th scope="row">season_length</th><td>52</td></tr>
+<tr><th scope="row">horizon</th><td>13</td></tr>
+<tr><th scope="row">n_series</th><td>1</td></tr>
+</table></div><p class="muted">ts.forecastability 1.0.0 · confidence 1.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-pass">✓ PASS</span><strong>Missing periods</strong><span class="num">0.92</span><span class="line">59 periods of 2,284 (2.6%) have no value. The longest gap is 18 periods, from 1964-01-25.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Lists every period between the first and the last observation at the frequency of the series, and counts those without a target value.</p>
+<h4>Why it matters</h4><p>Most forecasting methods need a value for every period. A long gap also hides what the series did there, and no method can give that back.</p>
+<h4>What a low score means</h4><p>Many periods are missing, or one gap is longer than a quarter of a season.</p>
+<h4>Think of it like this</h4><p>A film with frames cut out. A few missing frames you don&#39;t notice. A missing scene and you lose the plot.</p>
+<h4>What to do</h4><ul><li>Find out what a missing period means. If it means that nothing happened, such as no sales, fill it with 0. If the value exists and was not recorded, a short gap can be filled from its neighbours and a long one can&#39;t.</li></ul><h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">missing_period_share</th><td>0.0258319</td></tr>
+<tr><th scope="row">n_missing_periods</th><td>59</td></tr>
+<tr><th scope="row">n_expected_periods</th><td>2,284</td></tr>
+<tr><th scope="row">longest_gap_periods</th><td>18</td></tr>
+<tr><th scope="row">n_gaps</th><td>22</td></tr>
+<tr><th scope="row">gap_table</th><td><table class="rows"><thead><tr><th scope="col">start</th><th scope="col">end</th><th scope="col">periods</th></tr></thead>
+<tbody><tr><td>1964-01-25</td><td>1964-05-23</td><td>18</td></tr><tr><td>1958-09-13</td><td>1958-11-01</td><td>8</td></tr><tr><td>1958-05-31</td><td>1958-06-28</td><td>5</td></tr><tr><td>1984-03-31</td><td>1984-04-21</td><td>4</td></tr><tr><td>1962-08-25</td><td>1962-09-08</td><td>3</td></tr><tr><td>1966-07-16</td><td>1966-07-30</td><td>3</td></tr><tr><td>1964-06-13</td><td>1964-06-20</td><td>2</td></tr><tr><td>1967-01-21</td><td>1967-01-28</td><td>2</td></tr><tr><td>1958-05-10</td><td>1958-05-10</td><td>1</td></tr><tr><td>1958-08-23</td><td>1958-08-23</td><td>1</td></tr></tbody></table>
+</td></tr>
+<tr><th scope="row">frequency</th><td>W</td></tr>
+<tr><th scope="row">season_length</th><td>52</td></tr>
+<tr><th scope="row">horizon</th><td>13</td></tr>
+<tr><th scope="row">n_series</th><td>1</td></tr>
+</table></div><p class="muted">ts.gaps 1.0.0 · confidence 1.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-pass">✓ PASS</span><strong>Length of the history</strong><span class="num">1.00</span><span class="line">2,225 observations: 42.8 seasons of 52, 171 times the horizon of 13, enough for 163 test forecasts.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Compares the number of observations with three needs: full seasons to learn the seasonal pattern from, forecast origins to test a model on, and history that is many times the horizon.</p>
+<h4>Why it matters</h4><p>A model can&#39;t learn a yearly pattern from one year, and one test forecast says little about how good the model is.</p>
+<h4>What a low score means</h4><p>The history is short for this horizon. A model can be fitted, and you can&#39;t find out how good it is.</p>
+<h4>Think of it like this</h4><p>To know how a friend spends December you need to have seen a few Decembers, not one.</p>
+<h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">n_obs</th><td>2,225</td></tr>
+<tr><th scope="row">complete_seasons</th><td>42.7885</td></tr>
+<tr><th scope="row">backtest_folds</th><td>163</td></tr>
+<tr><th scope="row">history_to_horizon</th><td>171.154</td></tr>
+<tr><th scope="row">min_train</th><td>104</td></tr>
+<tr><th scope="row">folds_wanted</th><td>5</td></tr>
+<tr><th scope="row">frequency</th><td>W</td></tr>
+<tr><th scope="row">season_length</th><td>52</td></tr>
+<tr><th scope="row">horizon</th><td>13</td></tr>
+<tr><th scope="row">n_series</th><td>1</td></tr>
+</table></div><p class="muted">ts.history 1.0.0 · confidence 1.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-pass">✓ PASS</span><strong>Time index</strong><span class="num">1.00</span><span class="line">Frequency W, season of 52. The times are readable, in step and without repeats.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Reads the time column and counts what a forecasting model can&#39;t use as it is: times that can&#39;t be read, two rows for the same time in the same series, and steps that don&#39;t fit the frequency.</p>
+<h4>Why it matters</h4><p>A forecast is a statement about the next step. If the steps are of uneven length or a moment appears twice, &#39;the next step&#39; has no clear meaning.</p>
+<h4>What a low score means</h4><p>The time column needs repair before any forecasting model is fitted.</p>
+<h4>Think of it like this</h4><p>A diary with torn pages, two entries for the same day and no fixed rhythm: you can&#39;t say what &#39;tomorrow&#39; refers to.</p>
+<h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">unparseable_rate</th><td>0</td></tr>
+<tr><th scope="row">n_unparseable</th><td>0</td></tr>
+<tr><th scope="row">duplicate_timestamp_rate</th><td>0</td></tr>
+<tr><th scope="row">n_duplicate_rows</th><td>0</td></tr>
+<tr><th scope="row">irregular_rate</th><td>0</td></tr>
+<tr><th scope="row">n_irregular_steps</th><td>0</td></tr>
+<tr><th scope="row">n_valid_timestamps</th><td>2,284</td></tr>
+<tr><th scope="row">dst_suspect</th><td>no</td></tr>
+<tr><th scope="row">season_length_from</th><td>frequency</td></tr>
+<tr><th scope="row">frequency</th><td>W</td></tr>
+<tr><th scope="row">season_length</th><td>52</td></tr>
+<tr><th scope="row">horizon</th><td>13</td></tr>
+<tr><th scope="row">n_series</th><td>1</td></tr>
+</table></div><p class="muted">ts.index_integrity 1.0.0 · confidence 1.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-info">i INFO</span><strong>Zeros and sporadic demand</strong><span class="num">n/a</span><span class="line">0.0% of the periods are zero. Demand class: smooth.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Counts the periods where the target is zero, how long it takes on average from one period with demand to the next, and how much the size of the demand varies.</p>
+<h4>Why it matters</h4><p>A series that is zero most of the time breaks the usual methods and the usual error measures. It needs its own.</p>
+<h4>What a low score means</h4><p>Most periods are zero. Standard forecasting models will do badly here.</p>
+<h4>Think of it like this</h4><p>Spare parts for a rare machine: nothing for months, then three at once. Averages tell you little about next month.</p>
+<h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">zero_share</th><td>0</td></tr>
+<tr><th scope="row">adi</th><td>1</td></tr>
+<tr><th scope="row">cv2</th><td>0.00249793</td></tr>
+<tr><th scope="row">class</th><td>smooth</td></tr>
+<tr><th scope="row">frequency</th><td>W</td></tr>
+<tr><th scope="row">season_length</th><td>52</td></tr>
+<tr><th scope="row">horizon</th><td>13</td></tr>
+<tr><th scope="row">n_series</th><td>1</td></tr>
+</table></div><p class="muted">ts.intermittency 1.0.0 · confidence 1.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-info">i INFO</span><strong>Season, trend and steadiness</strong><span class="num">n/a</span><span class="line">Season strength 0.97 and trend strength 1.00, where 1 is the strongest. The level wanders: both tests say to model the changes, not the values.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Splits the series into a trend, a pattern that repeats every season and what is left over, and measures how strong the first two are. Two tests then ask whether the level of the series is steady or wanders.</p>
+<h4>Why it matters</h4><p>These answers choose the kind of model: one with a season, one with a trend, or one that works on the changes from step to step.</p>
+<h4>What a low score means</h4><p>Nothing here is bad. This check describes the series and gives no score.</p>
+<h4>Think of it like this</h4><p>Sales of ice cream: more every year (trend), more every summer (season), and a hot weekend now and then (the rest).</p>
+<h4>What to do</h4><ul><li>The season of 52 is strong: use a model with a seasonal part, and compare it with the seasonal naive forecast.</li><li>The trend is strong: use a model that can follow a trend. Trees can&#39;t forecast beyond the values they have seen unless you difference the target.</li><li>Difference the series once for models that need a steady level, such as ARIMA without its own differencing.</li></ul><h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">stationarity</th><td>difference</td></tr>
+<tr><th scope="row">suggested_differences</th><td>1</td></tr>
+<tr><th scope="row">n_series_described</th><td>1</td></tr>
+<tr><th scope="row">interpolated_points</th><td>59</td></tr>
+<tr><th scope="row">frequency</th><td>W</td></tr>
+<tr><th scope="row">season_length</th><td>52</td></tr>
+<tr><th scope="row">horizon</th><td>13</td></tr>
+<tr><th scope="row">n_series</th><td>1</td></tr>
+<tr><th scope="row">adf_p</th><td>0.961238</td></tr>
+<tr><th scope="row">kpss_p</th><td>0.01</td></tr>
+<tr><th scope="row">trend_strength</th><td>0.99959</td></tr>
+<tr><th scope="row">seasonal_strength</th><td>0.9728</td></tr>
+<tr><th scope="row">decomposed_series</th><td>1</td></tr>
+</table></div><p class="muted">ts.seasonality_trend 1.0.0 · confidence 1.00</p>
+</div>
+</details>
+<details>
+<summary><span class="sev s-pass">✓ PASS</span><strong>Changes of level</strong><span class="num">1.00</span><span class="line">5 changes of level, at 1960-08-20, 1964-04-11, 1968-01-13, 1987-07-25, 1997-11-29. The series has been at its present level for 4.1 seasons of 52.</span></summary>
+<div class="body">
+<h4>What it measures</h4><p>Takes the season and the average slope out of the series and looks for moments where its level changes: the average before and after differ by more than noise explains. It then measures how long the series has been at its present level.</p>
+<h4>Why it matters</h4><p>A model learns from the whole history. If the series changed its ways not long ago, most of that history describes a world that is gone.</p>
+<h4>What a low score means</h4><p>The last change of level is recent: less than three seasons of history describe the series as it is now.</p>
+<h4>Think of it like this</h4><p>A shop that moved to a busier street last month. Years of sales from the old address say little about next month.</p>
+<h4>What to do</h4><ul><li>Find out what happened at each change: a new price, a new way of measuring, a new market. The average slope of the series was taken out first, so a steady trend is not counted. A trend that speeds up or slows down is.</li></ul><h4>Evidence</h4><div class="scroll"><table class="kv">
+<tr><th scope="row">n_breaks</th><td>5</td></tr>
+<tr><th scope="row">break_dates</th><td>1960-08-20, 1964-04-11, 1968-01-13, 1987-07-25, 1997-11-29</td></tr>
+<tr><th scope="row">last_regime_share</th><td>0.0936953</td></tr>
+<tr><th scope="row">last_regime_seasons</th><td>4.11538</td></tr>
+<tr><th scope="row">season_removed_by</th><td>stl</td></tr>
+<tr><th scope="row">trend_removed_per_period</th><td>0.0268081</td></tr>
+<tr><th scope="row">noise_from</th><td>differences one season apart</td></tr>
+<tr><th scope="row">min_segment</th><td>52</td></tr>
+<tr><th scope="row">interpolated_points</th><td>59</td></tr>
+<tr><th scope="row">frequency</th><td>W</td></tr>
+<tr><th scope="row">season_length</th><td>52</td></tr>
+<tr><th scope="row">horizon</th><td>13</td></tr>
+<tr><th scope="row">n_series</th><td>1</td></tr>
+</table></div><p class="muted">ts.structural_breaks 1.0.0 · confidence 1.00</p>
+</div>
+</details>
+
+<h2>Columns</h2>
+<details><summary style="display:block">Show all 2 columns</summary><div class="body scroll">
+<table><thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Missing</th><th scope="col">Distinct values</th><th scope="col">Notes</th></tr></thead>
+<tbody><tr><td>week</td><td>datetime</td><td>0.0%</td><td>2,284</td><td></td></tr>
+<tr><td>co2</td><td>numeric_continuous</td><td>2.6%</td><td>581</td><td></td></tr>
+</tbody></table></div></details>
+
+<footer>
+<dl>
+<dt>Surveyor</dt><dd>0.4.0 (rubric 1.4.0, report schema 1.5)</dd>
+<dt>Created</dt><dd>2026-12-24 22:45 UTC</dd>
+<dt>Seed</dt><dd>0</dd>
+<dt>Run ID</dt><dd>8854208cdb3ca738</dd>
+<dt>Data fingerprint</dt><dd>4e7b182047a166eaec324697b0c63eecfb9675f9128be740a1aca45dce488dd4</dd>
+<dt>Config digest</dt><dd>b0dea4c9d280c15f0bbedd294890960b99c93c9c1bf201cb85098d2652aedb8f</dd>
+</dl>
+</footer>
+</main>
+</body>
+</html>

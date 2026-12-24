@@ -5,7 +5,7 @@ description: Explain a Surveyor data readiness report and the methods behind it 
 
 # Explain a Surveyor report
 
-Skill version 0.3.1. Requires data-surveyor ==0.3.1.
+Skill version 0.4.0. Requires data-surveyor ==0.4.0.
 
 The report holds measurements. Your job is to say what they mean for this person's project, in
 words they can act on, without changing a single number.
@@ -65,6 +65,11 @@ and one issue.
    don't call it a problem. Say why it could matter for this task in a few words, for example
    that a model sees few rows of the smaller groups.
 5. **One line on what looks good**, from the digest's "What looks good" section.
+6. **For a forecasting task, three lines on how to go on**, taken from
+   `references/concepts/forecasting-good-practice.md`: the simple forecast to beat
+   (`best_baseline` and `best_mase` of `ts.baseline_backtest`), the kinds of model that fit
+   what the report shows, and the reminder to test on later periods, never on a random split.
+   The person is about to build a model, and these are the mistakes that cost most.
 
 What the words mean, when the person asks:
 

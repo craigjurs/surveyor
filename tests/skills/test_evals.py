@@ -43,7 +43,17 @@ def passed(scenario: dict[str, Any], folder: Path) -> dict[str, bool | None]:
 @pytest.mark.req("R-07.12")
 def test_scenarios_cover_what_the_spec_asks() -> None:
     assert len(SCENARIOS) >= 12 and len(BY_ID) == len(SCENARIOS)
-    assert {s["expected"]["task"] for s in SCENARIOS} == {"classification", "regression"}
+    assert {s["expected"]["task"] for s in SCENARIOS} == {
+        "classification",
+        "regression",
+        "forecasting",
+        "clustering",
+    }
+    for s in SCENARIOS:  # a forecast needs a time and a horizon, and groups have no target
+        needs = {"forecasting": ("target", "time", "horizon"), "clustering": ()}
+        named = [key for key in needs.get(s["expected"]["task"], ("target",))]
+        assert all(s["expected"].get(key) for key in named), s["id"]
+    assert any("ts.exogenous_leakage" in s["expected"]["top_issues"] for s in SCENARIOS)
     assert any("target.leakage" in s["expected"]["top_issues"] for s in SCENARIOS)
     assert any(s["expected"].get("must_ask") and s.get("reply") for s in SCENARIOS)
     assert any(fixtures.FIXTURES[s["fixture"]][0].endswith(".xlsx") for s in SCENARIOS)
@@ -63,9 +73,7 @@ def test_expected_values_are_what_the_package_measures(scenario: dict[str, Any])
     """The verdict and top issues in the scenario file come from the package, not from a guess."""
     expected = scenario["expected"]
     frame = graders.reference_table(scenario["fixture"])
-    found = surveyor.digest(
-        surveyor.survey(frame, task=expected["task"], target=expected["target"])
-    )
+    found = surveyor.digest(surveyor.survey(frame, task=run.task_of(expected)))
     assert found.verdict == expected["verdict"]
     assert set(expected["top_issues"]) <= {c.check_id for c in found.priorities}
 

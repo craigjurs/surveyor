@@ -159,6 +159,13 @@ def call_agent(
     return done.stdout, result
 
 
+def task_of(expected: dict[str, Any]) -> dict[str, Any]:
+    """The task a scenario expects, as ``surveyor.survey`` takes it."""
+    task = {"type": expected["task"], "target": expected["target"]}
+    task |= {key: expected[key] for key in ("time", "horizon") if expected.get(key) is not None}
+    return task
+
+
 def prepare(scenario: dict[str, Any], run: Path) -> dict[str, str]:
     """Make the working folder of one run and return the values for the prompt."""
     work = run / "work"
@@ -170,7 +177,7 @@ def prepare(scenario: dict[str, Any], run: Path) -> dict[str, str]:
     names = {"file": data.name, "report": "surveyor-work/surveyor-report.json"}
     if scenario.get("setup") == "report":
         expected = scenario["expected"]
-        report = surveyor.survey(data, task=expected["task"], target=expected["target"])
+        report = surveyor.survey(data, task=task_of(expected))
         report.to_json(work / names["report"])
         report.to_html(work / "surveyor-work" / "surveyor-report.html")
     return names
