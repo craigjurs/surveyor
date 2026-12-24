@@ -4,9 +4,18 @@
 
 # Surveyor
 
-Surveyor checks whether a dataset is fit for what you plan to build on it. You give it data and it
-returns a score from 0 to 1, a grade, a GO / CAUTION / NO-GO verdict, and the evidence behind each
-check in plain language.
+**Data readiness tools for AI agents**
+
+Surveyor is an AI-first Python package: a set of checks and skills that your AI agent uses to find
+out whether a dataset is ready for what you plan to build on it. Ask "Is customers.csv good enough to
+predict churn?" The agent runs the survey and explains what it found: a score from 0 to 1, a grade, a
+GO / CAUTION / NO-GO verdict, and the evidence behind each check in plain language.
+
+Builders survey the land before they pour a foundation. Surveyor does the same for your data.
+
+The checks are ordinary code, so the numbers are measured, not guessed by the AI. To start,
+[install the skills for your assistant](#use-it-with-an-ai-assistant). You can also run every check
+yourself, from the command line or Python.
 
 **Status: 0.3.1, not published yet.** This version checks data quality, such as missing values and
 duplicates. If you say what you want to predict, it also checks the target: whether there is a pattern
