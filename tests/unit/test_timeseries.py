@@ -126,7 +126,9 @@ def test_frequency_and_season_are_read_from_the_times(
 
 @pytest.mark.req("R-05.11")
 def test_month_ends_and_gaps_do_not_confuse_the_frequency() -> None:
-    ends = parse_time(pd.Series(pd.date_range("2020-01-31", periods=60, freq="ME")))
+    # The alias for month ends is "M" in pandas 1 and "ME" in pandas 2.2, so no alias here.
+    starts = pd.date_range("2020-01-01", periods=60, freq="MS")
+    ends = parse_time(pd.Series(starts + pd.offsets.MonthEnd(0)))
     assert infer_frequency(ends.stamp, False).label == "ME"
     days = pd.date_range("2021-01-01", periods=400, freq="D").delete([5, 6, 7, 90, 200, 201])
     holed = parse_time(pd.Series(days))
