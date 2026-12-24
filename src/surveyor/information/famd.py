@@ -18,6 +18,7 @@ from sklearn.utils.extmath import randomized_svd
 
 from surveyor.core import cache_keys
 from surveyor.core.context import SurveyContext
+from surveyor.core.linalg import blas_is_sound, product
 from surveyor.core.schema import ColumnType
 from surveyor.profile import NUMERIC, hashable, numeric_values
 
@@ -27,6 +28,8 @@ MAX_LEVELS = 50
 """A category column with more levels is left out of the matrix (SPEC-04 4.1)."""
 FULL_SVD_LIMIT = 2000
 RANDOMIZED_COMPONENTS = 200
+OVERSAMPLE = 10
+POWER_ITERATIONS = 4
 MISSING_LEVEL = "__missing__"
 CATEGORICAL = (ColumnType.CATEGORICAL, ColumnType.BOOLEAN)
 
@@ -118,6 +121,27 @@ def feature_columns(ctx: SurveyContext) -> tuple[list[str], list[str], dict[str,
     return numeric, categorical, excluded
 
 
+def largest_singular_values(z: Floats, k: int, seed: int) -> Floats:
+    """The ``k`` largest singular values of ``z`` by a randomized decomposition (Halko,
+    Martinsson and Tropp 2011). scikit-learn's function multiplies through BLAS, so on a machine
+    with the faulty library of ADR-0021 the same steps are made with ``linalg.product``, which
+    is slower and right."""
+    if blas_is_sound():
+        found: Floats = np.asarray(
+            randomized_svd(z, n_components=k, random_state=seed)[1], dtype=np.float64
+        )
+        return found
+    width = min(k + OVERSAMPLE, min(z.shape))
+    rng = np.random.default_rng(seed)
+    basis = np.linalg.qr(product(z, rng.standard_normal((z.shape[1], width))))[0]
+    for _ in range(POWER_ITERATIONS):
+        other = np.linalg.qr(product(z.T, basis))[0]
+        basis = np.linalg.qr(product(z, other))[0]
+    small = product(basis.T, z)
+    values: Floats = np.linalg.svd(small, compute_uv=False)[:k]
+    return values
+
+
 def build_matrix(ctx: SurveyContext) -> Famd | None:
     """The FAMD matrix of this survey, or None when no feature column can be used."""
     return ctx.cache.get_or_compute(cache_keys.FAMD_MATRIX, lambda: _build(ctx))
@@ -161,7 +185,7 @@ def _build(ctx: SurveyContext) -> Famd | None:
     if truncated:
         seed = int(ctx.rng_for("information:svd").integers(0, 2**31 - 1))
         k = min(RANDOMIZED_COMPONENTS, z.shape[1])
-        singular = randomized_svd(z, n_components=k, random_state=seed)[1]
+        singular = largest_singular_values(z, k, seed)
     else:
         singular = np.linalg.svd(z, compute_uv=False)
     return Famd(

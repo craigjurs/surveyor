@@ -380,6 +380,12 @@ measures on that data.
   without the shortcut, and a test checks it.
 - **Intervals for the top 20 features only**, which are the ones the report lists.
 - **One usable column: both unsupervised checks are skipped.** SPEC-04 doesn't say.
+- **Very wide tables on a machine with the faulty maths library** (ADR-0021). For more than
+  2,000 rows and 2,000 encoded columns the directions come from a randomized decomposition.
+  scikit-learn's function for it multiplies through the faulty library, and the first CI run
+  of this pull request caught that on the job with the oldest versions: one test got no
+  answer. On such a machine Surveyor now makes the same steps with its own safe product, which
+  is slower and right. On every other machine nothing changes.
 - **The speed test of the target checks (R-02.7) now times the target checks.** It used to time
   a whole survey, which since Phase 3 includes the coverage checks and now the information
   checks too, and came to 71 s and 75 s under the coverage tool. R-02.7 is about "model-based

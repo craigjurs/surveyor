@@ -6,7 +6,6 @@ import math
 
 import numpy as np
 import numpy.typing as npt
-from sklearn.utils.extmath import randomized_svd
 
 from surveyor.checks._common import count, percent
 from surveyor.checks.information.spectrum import INFORMATION_TASKS, NO_MATRIX, ONE_COLUMN
@@ -16,7 +15,7 @@ from surveyor.core.registry import register_check
 from surveyor.core.scoring import blend, ramp
 from surveyor.core.task import TaskType
 from surveyor.information import famd as famd_module
-from surveyor.information.famd import Famd, build_matrix
+from surveyor.information.famd import Famd, build_matrix, largest_singular_values
 from surveyor.information.mi import shuffle_threshold
 from surveyor.models.cv import run_together
 
@@ -31,7 +30,7 @@ SCORED_TASKS = (TaskType.CLUSTERING, TaskType.REPRESENTATION)
 def top_eigenvalues(z: Floats, m: int, truncated: bool, seed: int) -> Floats:
     """The ``m`` largest eigenvalues of the covariance of ``z``."""
     if truncated:
-        singular = randomized_svd(z, n_components=m, random_state=seed)[1]
+        singular = largest_singular_values(z, m, seed)
     else:
         singular = np.linalg.svd(z, compute_uv=False)[:m]
     values: Floats = np.asarray(singular, dtype=np.float64) ** 2 / (len(z) - 1)
