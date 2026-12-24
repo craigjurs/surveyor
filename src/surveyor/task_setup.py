@@ -122,7 +122,32 @@ def check_task(
         return _check_classes(spec, df[spec.target], schema[spec.target], notes), notes
     if spec.type is TaskType.REGRESSION:
         _check_numbers(spec.target, df[spec.target], config, notes)
+    if spec.type is TaskType.FORECASTING:
+        _check_numbers(spec.target, df[spec.target], config, notes)
+        return _with_frequency(spec, df, config, notes), notes
     return spec, notes
+
+
+def _with_frequency(
+    spec: TaskSpec, df: pd.DataFrame, config: SurveyConfig, notes: list[str]
+) -> TaskSpec:
+    """The task with the frequency and the season length that the checks will use."""
+    from surveyor.timeseries.panel import settle  # the panel imports the profile, as this does
+
+    frequency, season, _, source = settle(df, spec, config)
+    if frequency.irregular:
+        notes.append(
+            f"No calendar frequency fits the time column {spec.time!r}. The most common step, "
+            f"{frequency.label}, is used: name the frequency in the task if you know it."
+        )
+    if source == "detected" and season > 1:
+        notes.append(
+            f"The time column counts steps, so the season length of {season} was read from the "
+            "series itself. Set [timeseries] season_length if you know it."
+        )
+    return spec.model_copy(
+        update={"frequency": frequency.label, "season_length": season, "season_length_from": source}
+    )
 
 
 def _check_classes(

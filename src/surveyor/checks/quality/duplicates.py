@@ -17,7 +17,7 @@ from surveyor.profile import hashable
 @register_check
 class Duplicates(Check):
     id = "quality.duplicates"
-    version = "1.0.1"
+    version = "1.1.0"
     investigate = ("duplicate-groups",)
     category = "quality"
     title = "Duplicate rows"
@@ -40,6 +40,12 @@ class Duplicates(Check):
             return self.skip("needs a column")
         rows = ctx.data.apply(hashable)
         ignored = {*ctx.columns_of(ColumnType.IDENTIFIER), ctx.task.time}
+        series = ctx.task.type is TaskType.FORECASTING
+        if series:
+            # A series takes the same value at many times, and two series can agree at one
+            # time. Neither is a copy, so the time and the series stay in the comparison.
+            ignored -= {ctx.task.time, *ctx.task.groups}
+        besides = "IDs" if series else "IDs and time"
         kept = [c for c in rows.columns if c not in ignored]
         exact = rows.duplicated(keep="first")
         # Without any column left, there is nothing to compare but the IDs themselves.
@@ -55,16 +61,17 @@ class Duplicates(Check):
             advice.append("Remove exact copies, unless each one is a separate real event.")
         if n_hidden > n_exact:
             advice.append(
-                f"{n_hidden - n_exact:,} more rows match an earlier row in everything except the "
-                "ID or time columns. Check whether the same record was loaded twice."
+                f"{n_hidden - n_exact:,} more rows match an earlier row in everything except "
+                f"{'the ID columns' if series else 'the ID or time columns'}. Check whether the "
+                "same record was loaded twice."
             )
         if rate > p["good_rate"]:
             advice.append("Keep copies of a row on the same side of the train and test split.")
         return self.result(
             score=score,
             summary=f"{count(n_exact, 'exact duplicate')} of an earlier row "
-            f"({percent(exact_rate)}), and {n_hidden:,} ({percent(hidden_rate)}) if you ignore IDs "
-            "and time."
+            f"({percent(exact_rate)}), and {n_hidden:,} ({percent(hidden_rate)}) if you ignore "
+            f"{besides}."
             if rate
             else "No row repeats an earlier one.",
             evidence={

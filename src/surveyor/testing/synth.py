@@ -383,36 +383,115 @@ def with_noise_features(df: pd.DataFrame, n: int, seed: int = 0) -> pd.DataFrame
     return out
 
 
-# Phases 5 and 6. SPEC-00 gives these as "(...)", so their parameters are provisional.
+# Phase 5. SPEC-00 gives these as "(...)": the parameters after the ones it names are ours.
+
+TIME = "time"
+SERIES = "y"
+_SEASONS = {
+    "min": (60,),
+    "h": (24, 168),
+    "D": (7, 365),
+    "B": (5,),
+    "W": (52,),
+    "MS": (12,),
+    "QS": (4,),
+}
+"""The seasons that ``make_series`` gives a frequency when none is asked for."""
 
 
 def make_blobs_frame(
     n: int = 1000, n_features: int = 5, centers: int = 4, cluster_std: float = 0.5, seed: int = 0
 ) -> pd.DataFrame:
-    """Clustered data."""
-    _later(5)
+    """Clustered data: ``centers`` round groups of about equal size in columns ``x0, x1, ...``.
+
+    The centres are drawn evenly from [-5, 5] in every feature and kept at least 4 apart, so
+    that with the default spread the groups don't touch and with a spread of 3 they run into
+    each other. ``cluster_std`` is the standard deviation of every group in every direction.
+    """
+    if centers < 1 or n < centers or n_features < 1:
+        raise ValueError("needs at least one centre, one feature, and a row for each centre")
+    rng = child_generator(seed, "synth:make_blobs_frame")
+    middle: list[Floats] = []
+    while len(middle) < centers:
+        candidate = rng.uniform(-5.0, 5.0, n_features)
+        tries = len(middle) * 200
+        if all(np.linalg.norm(candidate - m) >= 4.0 for m in middle) or tries > 20_000:
+            middle.append(candidate)
+    member = np.arange(n) % centers
+    points = np.asarray(middle)[member] + rng.normal(0.0, cluster_std, (n, n_features))
+    frame = pd.DataFrame(points, columns=[f"x{i}" for i in range(n_features)])
+    return frame.iloc[rng.permutation(n)].reset_index(drop=True)
 
 
 def make_uniform_frame(n: int = 1000, n_features: int = 5, seed: int = 0) -> pd.DataFrame:
-    """Data with no structure."""
-    _later(5)
+    """Data with no structure: every column is drawn evenly from [0, 1], each by itself."""
+    rng = child_generator(seed, "synth:make_uniform_frame")
+    return pd.DataFrame(rng.random((n, n_features)), columns=[f"x{i}" for i in range(n_features)])
 
 
 def make_series(
-    n: int, freq: str, season: int | None, trend: float, noise: float, seed: int = 0
+    n: int,
+    freq: str = "D",
+    season: int | None = None,
+    trend: float = 0.0,
+    noise: float = 1.0,
+    seed: int = 0,
+    *,
+    level: float = 100.0,
+    amplitude: float = 10.0,
+    start: str = "2020-01-01",
 ) -> pd.DataFrame:
-    """A time series."""
-    _later(5)
+    """A time series in columns ``time`` and ``y``.
+
+    ``y`` is ``level``, plus ``trend`` for every step, plus one sine wave for each season, plus
+    normal noise with standard deviation ``noise``. ``season`` is the length of the one season
+    in steps, and 0 or 1 means none. With None the series gets the seasons that belong to the
+    frequency: a week and a year for daily data, a day and a week for hourly data. The first
+    wave has the height ``amplitude`` and each further one half of the one before.
+    ``freq`` is a pandas frequency such as ``"D"`` or ``"MS"``, or ``"step"`` for the whole
+    numbers 1, 2, 3 as the time.
+    """
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    rng = child_generator(seed, "synth:make_series")
+    steps = np.arange(n, dtype=np.float64)
+    seasons = _SEASONS.get(freq, ()) if season is None else ((season,) if season > 1 else ())
+    y = level + trend * steps + rng.normal(0.0, noise, n)
+    for i, length in enumerate(seasons):
+        y += amplitude / 2**i * np.sin(2.0 * np.pi * steps / length)
+    when: Any = (
+        np.arange(1, n + 1) if freq == "step" else pd.date_range(start, periods=n, freq=freq)
+    )
+    return pd.DataFrame({TIME: when, SERIES: y})
 
 
 def with_ts_gaps(df: pd.DataFrame, share: float, seed: int = 0) -> pd.DataFrame:
-    """Missing time steps."""
-    _later(5)
+    """Missing time steps: drop ``round(share * rows)`` rows, never the first or the last."""
+    _check_rate(share)
+    rng = child_generator(seed, "synth:with_ts_gaps")
+    n_drop = min(round(share * len(df)), max(len(df) - 2, 0))
+    drop = rng.choice(np.arange(1, max(len(df) - 1, 1)), size=n_drop, replace=False)
+    return df.drop(index=df.index[drop]).reset_index(drop=True)
 
 
-def with_breaks(df: pd.DataFrame, at: float = 0.9, seed: int = 0) -> pd.DataFrame:
-    """A sudden change of level."""
-    _later(5)
+def with_breaks(
+    df: pd.DataFrame, at: float = 0.9, seed: int = 0, *, target: str = SERIES, size: float = 4.0
+) -> pd.DataFrame:
+    """A sudden change of level: from the row at share ``at`` of the rows on, ``target`` is
+    higher by ``size`` times the standard deviation of its step-to-step changes. The seed only
+    picks whether the change is up or down."""
+    if not 0.0 < at < 1.0:
+        raise ValueError(f"at must be between 0 and 1, not {at}")
+    rng = child_generator(seed, "synth:with_breaks")
+    out = df.copy()
+    values = out[target].to_numpy(dtype=np.float64, copy=True)
+    spread = float(np.nanstd(np.diff(values))) or 1.0
+    values[int(at * len(values)) :] += size * spread * (1.0 if rng.random() < 0.5 else -1.0)
+    out[target] = values
+    return out
+
+
+# Phase 6. SPEC-00 gives these as "(...)", so their parameters are provisional.
 
 
 def make_corpus(

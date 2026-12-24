@@ -20,7 +20,7 @@ from surveyor.core.check import CheckResult
 from surveyor.core.scoring import CategoryScore, OverallScore
 from surveyor.core.task import TaskSpec
 
-SCHEMA_VERSION = "1.4"
+SCHEMA_VERSION = "1.5"
 REPORT_STEM = "surveyor-report"
 WORK_DIR_VARIABLE = "SURVEYOR_WORK_DIR"
 SCHEMA_DIR = Path(__file__).parent / "schema"

@@ -76,7 +76,8 @@ def test_the_report_holds_the_weights_that_applied() -> None:
     report = surveyor.survey(df, task="classification", target="target")
     assert report.schema_version >= "1.3"
     assert report.rubric is not None
-    assert report.rubric.categories == {k: c.weight for k, c in report.category_scores.items()}
+    weighted = {k: c.weight for k, c in report.category_scores.items() if c.weight}
+    assert report.rubric.categories == weighted  # a category of another task has no weight
     assert set(report.rubric.checks) == {r.check_id for r in report.results}
     assert report.rubric.checks["target.leakage"] == 2.0
     assert report.rubric.checks["quality.size"] == 1.0
@@ -237,8 +238,8 @@ def test_diff_of_clean_and_degraded_data(tmp_path: Path) -> None:
     assert (found.added, found.removed) == ([], [])
     assert found.a.versions == {
         "surveyor": surveyor.__version__,
-        "rubric": "1.3.0",
-        "schema": "1.4",
+        "rubric": "1.4.0",
+        "schema": "1.5",
     }
 
     same = surveyor.diff(a, a)

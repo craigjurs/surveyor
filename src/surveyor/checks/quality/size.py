@@ -15,7 +15,7 @@ MIN_ROWS = 30
 @register_check
 class Size(Check):
     id = "quality.size"
-    version = "1.1.0"
+    version = "1.2.0"
     investigate = ("size-options",)
     category = "quality"
     title = "Number of rows"
@@ -38,6 +38,14 @@ class Size(Check):
         n_rows = ctx.total_rows if sampled and ctx.total_rows is not None else len(ctx.data)
         n_features = len(ctx.feature_columns())
         rows_per_feature = n_rows / max(n_features, 1)
+        if ctx.task.type is TaskType.FORECASTING and n_rows >= MIN_ROWS:
+            # Rows are moments here, not examples: 300 years of yearly values are a long
+            # series. `ts.history` judges the length against the season and the horizon.
+            return self.info(
+                summary=f"The dataset has {n_rows:,} rows. `ts.history` says whether that is "
+                "enough history for the horizon.",
+                evidence={"n_rows": n_rows, "n_features": n_features},
+            )
         score = blend(
             [
                 (ramp(n_rows, good=1000, bad=50), 0.5),

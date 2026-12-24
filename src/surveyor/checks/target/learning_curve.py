@@ -32,7 +32,7 @@ CLEAR_GAIN = 0.02
 @register_check
 class LearningCurve(Check):
     id = "target.learning_curve"
-    version = "2.1.0"
+    version = "2.2.0"
     investigate = ("more-data-estimate",)
     category = "target"
     title = "Learning curve"

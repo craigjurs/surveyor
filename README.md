@@ -4,13 +4,15 @@ Surveyor checks whether a dataset is fit for what you plan to build on it. You g
 returns a score from 0 to 1, a grade, a GO / CAUTION / NO-GO verdict, and the evidence behind each
 check in plain language.
 
-**Status: 0.3.1, not published yet.** This version checks data quality, such as missing values and
+**Status: 0.4.0, not published yet.** This version checks data quality, such as missing values and
 duplicates. If you say what you want to predict, it also checks the target: whether there is a pattern
 to learn, whether a column gives the answer away, whether the classes are balanced, and whether more
 rows would help. It checks coverage too: empty regions inside the data, crowded regions, and
 combinations of categories that are missing. And it checks information: how many independent
 directions the columns have, which features repeat each other, and how much each one says about
-the target.
+the target. For a series over time it checks whether the history can be forecast: gaps,
+length, season, noise, and columns that give the future away. For a table without a target it
+checks whether the rows form natural groups.
 
 ## Try it
 
@@ -57,7 +59,25 @@ report.to_html("report.html")
 It reads CSV, TSV, text, JSON and JSON Lines files, and pandas DataFrames. Parquet and Excel need
 `pip install -e ".[io]"`.
 
-Use `task="regression"` to predict a number. Without a task, the quality and coverage checks run.
+Use `task="regression"` to predict a number. Without a task, the quality, coverage and information
+checks run.
+
+To forecast a series, name the time column and say how many steps ahead you need:
+
+```bash
+pip install -e ".[ts]"
+surveyor scan sales.csv --task forecasting --target units --time day --horizon 14
+```
+
+The report then says whether the time steps are regular, where periods are missing, whether the
+history is long enough for that horizon, how much of the series is pattern and how much is noise,
+what the simplest forecasts achieve, and whether another column holds the answer. For many series
+in one table, name the column that tells them apart with `--groups store`.
+
+To look for groups in a table with no target, use `--task clustering`. The report says whether
+the rows bunch at all, how many groups there are by three methods, and whether the same groups
+come back from a different part of the data.
+
 To compare with the data the model will meet later, give a sample of it with `reference=` or
 `--reference`: the report then says which part of that data your rows don't cover. If several
 rows belong to one customer, patient or shop, name that column with `groups=` or `--groups`, so that

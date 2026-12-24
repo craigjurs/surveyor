@@ -570,7 +570,7 @@ def test_the_report_says_where_the_data_came_from(
     assert surveyor.survey(IRIS).dataset.source_ref == "iris.csv"
 
     report = surveyor.survey(orders)
-    assert report.schema_version == "1.4" and len(report.run_id or "") == 16
+    assert report.schema_version == "1.5" and len(report.run_id or "") == 16
     assert report.run_id != surveyor.survey(orders).run_id
     # A report written before these fields existed still loads.
     body = report.model_dump(mode="json")
@@ -623,7 +623,9 @@ def test_size_checks_use_the_whole_table_when_a_sample_was_loaded() -> None:
     assert enough.evidence["estimated"] is True
     assert enough.evidence["min_class_count"] == balance.evidence["min_class_count"]
     assert enough.evidence["epv"] == enough.evidence["min_class_count"] / 2
-    assert {r.check_version for r in found.values()} == {"1.1.0"}
+    versions = {name: r.check_version for name, r in found.items()}
+    assert set(versions.values()) == {"1.1.0", "1.2.0"}
+    assert versions["quality.size"] == "1.2.0"
 
     regression = surveyor.survey(
         FakeSparkFrame(table),

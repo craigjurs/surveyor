@@ -9,8 +9,9 @@ quality check in the meantime.
 |---|---|---|
 | "predict churn", "will the customer cancel", "flag fraud", "which class", "yes or no" | `classification` | the target column |
 | "predict the price", "estimate demand", "how much", "how long", a number to predict | `regression` | the target column |
-| "forecast weekly sales", "next month's demand", values over time | `forecasting` | the time column, the target, how far ahead |
-| "segment our customers", "find groups", no target | `clustering` | nothing |
+| "forecast weekly sales", "next month's demand", values over time | `forecasting` | the target, the time column, how many steps ahead, and the series ID if there are several series |
+| "segment our customers", "find groups", no target | `clustering` | nothing, though ask which columns the groups should be about |
+| "compress these columns", "make an embedding", "reduce dimensions" | `representation` | nothing |
 | "fine-tune a model on our tickets", "train on these conversations" | `finetune` | the text fields |
 | "chatbot over our docs", "search our knowledge base", "question answering on these files" | `rag` | the documents, example questions |
 | "is this data clean?", "check the quality", no model in mind | `any` | nothing |
@@ -25,6 +26,49 @@ Look at the target column in the profile, not only at the words the person used.
 - A number with few distinct values, such as a 1 to 5 rating, can be either. Ask which one the
   person means: "predict the exact rating" is regression, "predict whether it is 4 or more" is
   classification on a column they still have to make.
+
+## Telling forecasting from regression
+
+Both predict a number. The difference is what the rows are.
+
+- **Forecasting:** the rows are the same thing measured again and again (sales of one shop each
+  day), and the question is about the next values of that series. Needs a time column and a
+  horizon.
+- **Regression with a time column:** each row is a different case (one order, one patient) that
+  happens to carry a date. Set `time` so that the checks test on later rows than they learn
+  from, and keep the task `regression`.
+
+The horizon is in steps of the data, not in days. "Three months ahead" on weekly data is 13.
+If the person gives no horizon, ask: every forecasting check is judged against it. One season
+is a fair suggestion (7 for daily data, 12 for monthly).
+
+For many series in one table (one row for each shop and day), name the ID column as `groups`.
+Without it, rows that share a day look like repeated times.
+
+Surveyor reads the frequency and the season length from the time column and shows both in the
+report. If the person knows better, set `frequency` in the task and `season_length` in the
+configuration:
+
+```
+Shell:   surveyor scan sales.csv --task forecasting --target units --time day --horizon 14 --groups store
+Python:  surveyor.survey("sales.csv", task={"type": "forecasting", "target": "units", "time": "day",
+                                            "horizon": 14, "groups": ["store"]},
+                         config={"timeseries": {"season_length": 7}})
+```
+
+Columns that are known in advance (holidays, planned prices) go in `[timeseries] known_future`,
+so that the leakage check doesn't count them.
+
+The time series checks that describe season and trend need the `ts` extra:
+`pip install "data-surveyor[ts]"`. Without it one check is skipped with that advice, and the
+rest run.
+
+## Clustering
+
+There is no target. Every column that is not an identifier takes part, so the columns decide
+what the groups are about. Ask the person what the groups should describe (behaviour, size,
+region) and leave out the columns that don't belong, as in "Columns the person wants left out"
+of `preparation.md`.
 
 ## When to ask
 
@@ -41,7 +85,8 @@ Do not ask when the person named the target and the task follows from it.
 | Field | When to set it | Shell | Python |
 |---|---|---|---|
 | groups | several rows for one customer, patient, device or session | `--groups customer_id` | `groups="customer_id"` |
-| time | the data has a date or time column that orders the rows | `--time order_date` | `time="order_date"` |
+| time | the data has a date or time column that orders the rows. The model checks then test on later rows than they learn from | `--time order_date` | `time="order_date"` |
+| horizon | forecasting: how many steps ahead | `--horizon 14` | `horizon=14` |
 | positive label | two classes, and the person cares about one of them | `--positive-label yes` | `task={"type": "classification", "target": "y", "positive_label": "yes"}` |
 
 Identifier columns need no flag. The profile finds them, and the checks leave them out.

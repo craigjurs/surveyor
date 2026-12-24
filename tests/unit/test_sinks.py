@@ -72,7 +72,7 @@ def test_a_local_sink_holds_what_the_report_says(
 ) -> None:
     written = report.write_to(tmp_path / "sink")
     assert isinstance(written, sinks.WriteResult)
-    assert (written.run_id, written.n_checks, written.already_stored) == (report.run_id, 29, False)
+    assert (written.run_id, written.n_checks, written.already_stored) == (report.run_id, 41, False)
 
     runs = pd.read_parquet(tmp_path / "sink" / "surveyor_runs")
     checks = pd.read_parquet(tmp_path / "sink" / "surveyor_checks")
@@ -110,7 +110,7 @@ def test_a_local_sink_holds_what_the_report_says(
     assert worse.write_to(tmp_path / "sink").already_stored is False
     assert report.write_to(tmp_path / "sink").already_stored is True
     assert len(pd.read_parquet(tmp_path / "sink" / "surveyor_runs")) == 2
-    assert len(pd.read_parquet(tmp_path / "sink" / "surveyor_checks")) == 58
+    assert len(pd.read_parquet(tmp_path / "sink" / "surveyor_checks")) == 82
 
 
 @pytest.mark.req("R-09.26")
@@ -180,7 +180,7 @@ def test_a_catalog_sink_appends_through_either_backend(
     checks = warehouse.table("main.surveyor.surveyor_checks")
     assert list(runs["run_id"]) == [report.run_id, worse.run_id]
     assert list(runs.columns) == [name for name, _ in sinks.RUNS_COLUMNS]
-    assert len(checks) == 58 and list(checks.columns) == [n for n, _ in sinks.CHECKS_COLUMNS]
+    assert len(checks) == 82 and list(checks.columns) == [n for n, _ in sinks.CHECKS_COLUMNS]
     assert runs["overall_score"].tolist() == [report.overall.score, worse.overall.score]
     assert surveyor.Report.model_validate_json(sink.read(report.run_id) or "") == report
     assert sink.read("f" * 16) is None
@@ -271,7 +271,7 @@ def test_the_whole_flow_runs_from_python_alone(
     assert "<iframe" in report._repr_html_()
     stored = report.write_to("uc://main.surveyor")
     assert stored.runs_table == "main.surveyor.surveyor_runs"
-    assert len(warehouse.table("main.surveyor.surveyor_checks")) == 29
+    assert len(warehouse.table("main.surveyor.surveyor_checks")) == 41
 
     from_frame = surveyor.survey(FakeSparkFrame(clean), task="classification", target="target")
     assert from_frame.dataset.fingerprint == report.dataset.fingerprint

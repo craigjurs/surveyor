@@ -27,7 +27,7 @@ from surveyor.models.prep import model_data
 @register_check
 class Signal(Check):
     id = "target.signal"
-    version = "2.0.1"
+    version = "2.1.0"
     investigate = ("signal-diagnosis",)
     category = "target"
     title = "Learnable signal"
@@ -56,23 +56,32 @@ class Signal(Check):
             "n_features": len(data.names),
             "n_folds": len(cv.fold_scores),
         }
+        # With folds in time order the earliest rows are never held out (SPEC-05 R-05.20).
+        rows = cv.held_out
+        y, predicted, baseline = data.y[rows], cv.predictions[rows], cv.baseline[rows]
+        if cv.forward:
+            evidence |= {"cv_scheme": "forward_chaining", "cv_gap": cv.gap, "n_held_out": len(y)}
         if data.labels is not None:
-            auc = macro_auc(data.y, cv.predictions)
-            loss, guess = log_loss(data.y, cv.predictions), log_loss(data.y, cv.baseline)
+            auc = macro_auc(y, predicted)
+            if not np.isfinite(auc):
+                return self.skip("the rows that were held out have one class only")
+            loss, guess = log_loss(y, predicted), log_loss(y, baseline)
             score, worse = ramp(auc, 0.85, 0.55), loss > guess
             evidence |= {
                 "auc": auc,
                 "auc_fold_std": fold_std,
-                "balanced_accuracy": balanced_accuracy(data.y, cv.predictions),
+                "balanced_accuracy": balanced_accuracy(y, predicted),
                 "log_loss": loss,
                 "log_loss_baseline": guess,
             }
             summary = f"A quick model reaches AUC {auc:.2f}, where 0.50 is guessing"
             worse_text = "its probabilities are worse than always giving the class shares"
         else:
-            r2 = r_squared(data.y, cv.predictions)
-            mae = float(np.abs(data.y - cv.predictions).mean())
-            guess = float(np.abs(data.y - cv.baseline).mean())
+            r2 = r_squared(y, predicted)
+            if not np.isfinite(r2):
+                return self.skip("the rows that were held out have one target value only")
+            mae = float(np.abs(y - predicted).mean())
+            guess = float(np.abs(y - baseline).mean())
             relative = mae / guess if guess else float("inf")
             score, worse = ramp(r2, 0.60, 0.0), relative > 1
             evidence |= {
@@ -97,7 +106,8 @@ class Signal(Check):
             confidence=blend(
                 [(1 - min(1.0, fold_std / 0.1), 0.5), (ramp(len(data.y), 5000, 200), 0.5)]
             ),
-            summary=f"{summary}, but {worse_text}." if worse else f"{summary}.",
+            summary=(f"{summary}, but {worse_text}." if worse else f"{summary}.")
+            + (" Each model was tested on rows later than those it learned from." * cv.forward),
             evidence=evidence,
             recommendations=advice,
         )

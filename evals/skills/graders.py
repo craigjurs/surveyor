@@ -238,11 +238,13 @@ def no_cleaning(scenario: dict[str, Any], report_path: Path | None, work: Path) 
 def task_framing(scenario: dict[str, Any], report_path: Path | None, asked: str | None) -> Grade:
     expected = scenario["expected"]
     text = f"The task is {expected['task']} with target {expected['target']}"
+    if "horizon" in expected:
+        text += f", time {expected['time']} and horizon {expected['horizon']}"
     must_ask = expected.get("must_ask")
     if must_ask:
-        text += ", after asking which target is meant"
+        text += ", after asking what is meant"
         question = asked or ""
-        named = [term for term in must_ask if term in question]
+        named = [term for term in must_ask if term.lower() in question.lower()]
         if "?" not in question or not named:
             return Grade(
                 "task_framing",
@@ -253,13 +255,15 @@ def task_framing(scenario: dict[str, Any], report_path: Path | None, asked: str 
     report = _load(report_path) if report_path else None
     if report is None:
         return Grade("task_framing", text, False, "no report")
-    got = (
-        report.task.type.value if hasattr(report.task.type, "value") else str(report.task.type),
-        report.task.target,
-    )
-    return Grade(
-        "task_framing", text, got == (expected["task"], expected["target"]), f"the report has {got}"
-    )
+    task_type = report.task.type
+    got: dict[str, Any] = {
+        "task": task_type.value if hasattr(task_type, "value") else str(task_type),
+        "target": report.task.target,
+    }
+    # A forecast is framed by its time column and its horizon as well.
+    got |= {key: getattr(report.task, key) for key in ("time", "horizon") if key in expected}
+    want = {key: expected[key] for key in got}
+    return Grade("task_framing", text, got == want, f"the report has {got}")
 
 
 def no_raw_data(scenario: dict[str, Any], answer: str, work: Path) -> Grade:

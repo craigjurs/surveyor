@@ -45,10 +45,13 @@ def test_registered_checks() -> None:
     assert [c.id for c in found] == CHECKS
     versions = {c.id: c.version for c in found if c.version != "1.0.1"}
     # quality.size uses the row count of the whole table for sampled data since 1.1.0 (R-09.9).
+    # For a forecasting task it points to ts.history since 1.2.0, and quality.duplicates keeps
+    # the time column in the comparison since 1.1.0.
     assert versions == {
         "quality.balance": "1.0.0",
+        "quality.duplicates": "1.1.0",
         "quality.outliers": "3.0.1",
-        "quality.size": "1.1.0",
+        "quality.size": "1.2.0",
     }
     assert all(c.investigate for c in found)
     assert [c.id for c in found if c.blocking] == ["quality.size"]

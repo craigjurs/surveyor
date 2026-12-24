@@ -68,9 +68,9 @@ def test_bad_ids(check_id: str) -> None:
 def test_unknown_family_and_duplicates() -> None:
     with pytest.raises(RegistryError, match="unknown family"):
         make_check(id="speed.a")
-    make_check(id="ts.gaps", category="temporal")  # family and category may differ
+    make_check(id="ts.mine", category="temporal")  # family and category may differ
     with pytest.raises(RegistryError, match="already registered"):
-        make_check(id="ts.gaps", category="temporal")
+        make_check(id="ts.mine", category="temporal")
 
 
 @pytest.mark.req("R-00.10")
@@ -180,4 +180,4 @@ print(sorted(found))
     import sys
 
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    assert done.stdout.strip() == str([29] * 6), done.stdout + done.stderr[-500:]
+    assert done.stdout.strip() == str([41] * 6), done.stdout + done.stderr[-500:]

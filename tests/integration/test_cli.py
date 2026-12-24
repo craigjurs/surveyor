@@ -50,7 +50,7 @@ def test_scan_writes_both_reports(iris_path: Path, tmp_path: Path) -> None:
     assert ran == INFORMATION
     others = [r for r in report.results if r.check_id not in QUALITY + COVERAGE + INFORMATION]
     assert {r.skipped_reason for r in others} == {"does not apply to task 'any'"}
-    assert "12 more for other tasks" in done.stdout
+    assert "24 more for other tasks" in done.stdout
     assert "target.signal" not in done.stdout
     assert "Number of rows" in (tmp_path / "surveyor-report.html").read_text(encoding="utf-8")
     # Iris has a real gap between one species and the other two, and coverage.holes finds it.
@@ -136,8 +136,8 @@ def test_progress_goes_to_stderr(iris_path: Path) -> None:
 
 def test_human_output_of_the_other_commands() -> None:
     assert "required: target, time, horizon" in cli.invoke(app, ["tasks"]).stdout
-    assert "Report schema 1.4" in cli.invoke(app, ["schema"]).stdout
-    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.3.1 (rubric")
+    assert "Report schema 1.5" in cli.invoke(app, ["schema"]).stdout
+    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.4.0 (rubric")
 
 
 def test_json_error_document_is_valid_for_bad_config(iris_path: Path, tmp_path: Path) -> None:

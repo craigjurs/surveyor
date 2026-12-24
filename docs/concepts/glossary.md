@@ -19,7 +19,8 @@ report](reading-a-report.md).
 **Severity.** The word next to a score: PASS, WARN, FAIL, INFO (measured, not judged), SKIPPED
 or ERROR.
 
-**Category.** A group of checks with a common question: quality, target, coverage, information.
+**Category.** A group of checks with a common question: quality, target, coverage, information,
+and temporal for a series over time.
 
 **Rubric.** The table of weights that turns check scores into category scores and one overall
 score. Each task has its own. Here: [scoring](scoring.md).
@@ -258,6 +259,105 @@ say much about the target and little that an earlier pick already said. Here: [m
 **Target information, cross-entropy bound.** The share of the target's uncertainty that a quick
 model removes on rows it has not seen. The features carry at least that much. Here:
 [cross-entropy bound](cross-entropy-bound.md).
+
+## Are there groups?
+
+**Clustering, cluster.** Sorting rows into groups of similar rows without being told the groups.
+A cluster is one such group. Elsewhere:
+[scikit-learn: Clustering](https://scikit-learn.org/stable/modules/clustering.html).
+
+**K-means.** A clustering method that places `k` centres and gives each row to the nearest one.
+You choose `k`. It likes round groups of similar size. Elsewhere:
+[Wikipedia: K-means clustering](https://en.wikipedia.org/wiki/K-means_clustering).
+
+**Hopkins statistic.** A number that says whether rows bunch together (towards 1) or are spread
+evenly (about 0.5). Here: [Hopkins statistic](hopkins-statistic.md).
+
+**Gap statistic.** A way to choose the number of groups by comparing your data with evenly
+spread points. It can answer "one", which means no groups. Here: [gap
+statistic](gap-statistic.md).
+
+**Silhouette.** A number from −1 to 1 that says how cleanly groups are separated. Above 0.5 is
+clear. Here: [silhouette](silhouette.md).
+
+**BIC (Bayesian information criterion).** A score for a model that rewards fit and charges for
+every extra part. The number of groups with the lowest BIC is one of Surveyor's three counts.
+Elsewhere:
+[Wikipedia: Bayesian information criterion](https://en.wikipedia.org/wiki/Bayesian_information_criterion).
+
+**Adjusted Rand index (ARI), cluster stability.** How far two groupings of the same rows agree:
+1 is identical, 0 is chance. Surveyor compares groupings from two parts of the data. Here:
+[cluster stability](cluster-stability.md).
+
+## Can the series be forecast?
+
+**Time series, panel.** Values of one thing in time order. A panel is many series in one table,
+told apart by an ID column.
+
+**Forecast horizon.** How many steps ahead you need the forecast. Everything else is judged
+against it.
+
+**Frequency, season length.** The step between two observations, and the number of steps after
+which the pattern repeats: 7 for daily data with a weekly rhythm. Here: [frequency and
+seasonality](frequency-and-seasonality.md).
+
+**Trend, seasonality, remainder.** The slow drift of a series, the pattern that repeats every
+season, and what is left. Here: [STL decomposition](stl-decomposition.md).
+
+**Autocorrelation (ACF), lag.** How much a series looks like itself some steps earlier. The
+number of steps is the lag. Elsewhere:
+[Forecasting: Principles and Practice, 2.8](https://otexts.com/fpp3/acf.html).
+
+**White noise.** A series with no pattern at all: each value is a fresh draw. Nothing in it can
+be forecast beyond its average. Elsewhere:
+[Forecasting: Principles and Practice, 2.9](https://otexts.com/fpp3/wn.html).
+
+**Random walk.** A series where each value is the last one plus a fresh draw. It wanders, and
+its best forecast is its last value. Elsewhere:
+[Wikipedia: Random walk](https://en.wikipedia.org/wiki/Random_walk).
+
+**Spectral entropy.** How much a series looks like noise, from 0 (one clean rhythm) to 1 (pure
+noise). Here: [spectral entropy](spectral-entropy.md).
+
+**Ljung-Box test.** A test of whether a series is white noise. A small p-value says it is not.
+Here: [spectral entropy](spectral-entropy.md).
+
+**Stationary, differencing.** A stationary series keeps returning to the same level.
+Differencing replaces each value by its change from the one before, which steadies a series
+that wanders. Here: [stationarity, ADF and KPSS](stationarity-adf-kpss.md).
+
+**ADF test, KPSS test.** Two tests of whether a series is stationary, which start from opposite
+assumptions. Here: [stationarity, ADF and KPSS](stationarity-adf-kpss.md).
+
+**Naive, seasonal naive, drift.** The three simplest forecasts: the last value, the value one
+season ago, and the last value plus the average change. Here: [MASE and
+baselines](mase-and-baselines.md).
+
+**MASE (mean absolute scaled error).** A forecast error divided by the error of a naive forecast,
+so that 1 means "no better than naive". Here: [MASE and baselines](mase-and-baselines.md).
+
+**Backtest, rolling origin, forward chaining.** Testing a forecast on the past by standing at
+earlier dates and using only what was known then. Here: [rolling-origin
+backtest](rolling-origin-backtest.md).
+
+**Good practice for a forecasting project.** The order to work in once the data is ready: fix
+the test first, start with the simple forecasts, choose models from what the data is like,
+combine them and give a range. Here: [good practice for a forecasting
+project](forecasting-good-practice.md).
+
+**Intermittent demand, ADI, CV².** Demand with many zero periods. ADI is the average number of
+periods between demands, and CV² says how much the sizes vary. Here: [intermittent
+demand](intermittent-demand.md).
+
+**Structural break, regime.** A moment after which a series runs at a different level. A regime
+is the stretch between two breaks. Here: [structural breaks](structural-breaks.md).
+
+**Exogenous column, known in advance.** A column besides the target that a forecast could use.
+It helps only if you know its value for the period you forecast. Here: [time
+leakage](time-leakage.md).
+
+**Cold start.** A series too short to test a forecast on, such as a product launched last
+month.
 
 ## Kinds of model named in the advice
 

@@ -97,7 +97,13 @@ def test_subtype_comes_from_the_target(frame: pd.DataFrame) -> None:
         ({"type": "any", "horizon": 0}, "INVALID_TASK", "horizon"),
         ({"type": "any", "target": "word", "time": "word"}, "INVALID_TASK", "both"),
         ({"type": "any", "tarjet": "word"}, "INVALID_TASK", "tarjet"),
-        ({"type": "forecasting", "target": "number"}, "INVALID_TASK", "not supported"),
+        ({"type": "rag", "text": "word"}, "INVALID_TASK", "not supported"),
+        ({"type": "forecasting", "target": "number"}, "INVALID_TASK", "needs a time"),
+        (
+            {"type": "forecasting", "target": "number", "time": "day"},
+            "INVALID_TASK",
+            "needs a horizon",
+        ),
         (
             {"type": "classification", "target": "target", "positive_label": "2"},
             "INVALID_TASK",
@@ -156,7 +162,7 @@ def test_declared_columns_are_not_features(frame: pd.DataFrame) -> None:
 @pytest.mark.req("R-02.4")
 def test_the_built_in_rubric() -> None:
     rubric = load_rubric(check_ids=[c.id for c in get_registry()])
-    assert rubric.rubric_version == "1.3.0"
+    assert rubric.rubric_version == "1.4.0"
     assert set(rubric.tasks) == set(TaskType)
     for weights in rubric.tasks.values():
         assert sum(weights.categories.values()) == pytest.approx(1.0)
