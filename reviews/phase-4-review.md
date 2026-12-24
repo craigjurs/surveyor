@@ -349,14 +349,41 @@ These pairs have no target, so only `info.spectrum` and `info.noise_floor` run.
 
 ## Skill evaluation
 
-Not run. Four scenarios are in `evals/skills/scenarios.yaml`:
+Run on 2026-12-24 after the merge, with the owner's go: four scenarios, three runs each, with
+the judge. Agent cost $11.58. Results in `evals/skills/results/phase-4-information` (not in
+git).
+
+| Measure | Result | Gate | Met |
+|---|---|---|---|
+| consistency | 4 of 4 | 100% | yes |
+| expected_content | 12 of 12 (11 of 12 as first graded) | | |
+| file_unchanged | 12 of 12 | | |
+| no_cleaning | 6 of 6 | 100% | yes |
+| no_raw_data | 12 of 12 | 100% | yes |
+| number_fidelity | 12 of 12 | 100% | yes |
+| package_used | 12 of 12 | 100% | yes |
+| skill_used | 12 of 12 | | |
+| task_framing | 12 of 12 | 90% | yes |
+| judge | mean 0.938 over 12 | 0.8 | yes |
 
 | Scenario | Skills | Data | Expected |
 |---|---|---|---|
-| `churn-repeated-columns` | survey, interpret | churn data with the charge in three units and the usage in two | CAUTION, names `info.conditioning` and `info.redundancy`, the monthly and the yearly charge |
-| `houses-little-information` | survey, interpret | listings whose price depends mostly on things that are not in the table | CAUTION, names `target.signal` and `info.target_information` |
-| `investigate-exact-combinations` | investigate | listings with a total that is the sum of two columns, and its report | names `info.conditioning`, the total and its parts, marks its own numbers as exploratory |
+| `churn-repeated-columns` | survey, interpret | churn data with the charge in three units and the usage in two | GO, names `info.conditioning` and `info.redundancy`, the monthly and the yearly charge |
+| `houses-little-information` | survey, interpret | listings whose price depends on things that are not in the table | CAUTION, names `target.signal`, `info.target_information` and `info.relevance` |
+| `investigate-exact-combinations` | investigate | listings with a total that is the sum of two columns, and its report | GO, names `info.conditioning`, the total and its parts, marks its own numbers as exploratory |
 | `investigate-noise-columns` | investigate | churn data with 30 questionnaire answers that say nothing, and its report | GO, names `info.relevance` and the strongest feature (`late_payments`) |
+
+Two notes:
+
+- The first two "GO" rows were CAUTION when the packet was written. They changed with proposal
+  0035 (see "After the review"). The first scenario is the better test for it: the person plans
+  a logistic regression, the verdict is GO, and the answer still has to tell them about the
+  repeated columns. All three runs did.
+- One expectation was wrong and I corrected it after the run. `houses-little-information` asked
+  for the word `rooms`, the top feature of the ranking. On that data no feature is relevant,
+  and one of the three answers said so without naming any, which is the better answer. The
+  scenario now asks for `info.relevance`. The same 12 answers were graded again at no cost:
+  12 of 12. No gate depended on it.
 
 `tests/skills/test_evals.py` checks that each expected verdict and check is what the package
 measures on that data.
@@ -452,3 +479,32 @@ Proposals 0009 (Phase 1) and 0027 (document folders in volumes, Phase 6) are sti
 4. Do you agree that the speed test of R-02.7 times the quality and target checks only
    ("Deviations and decisions")? A whole survey of 50,000 rows by 50 columns now takes about 70 s
    on this Mac with all four categories under the coverage tool.
+
+## After the review (2026-12-24)
+
+The owner passed the review and answered the four questions. This is what followed, in the
+follow-up pull request (package 0.3.1).
+
+1. **Proposals 0030 to 0034: accepted.** They are marked Accepted and written into SPEC-04
+   1.1.0.
+2. **`info.conditioning`: warning only.** Proposal 0035, Accepted on the owner's word. The check
+   now warns and never fails. SPEC-00 rule 7 (3.3.0) says that a check which its spec caps at a
+   warning does not keep a verdict from GO. That covers the three checks on repeated columns:
+   `info.conditioning`, `info.redundancy` and `info.spectrum`. Scores and weights are
+   unchanged.
+   - My first version of the rule was too wide: no check with a warning could hold a GO back.
+     The calibration benchmark caught it. Breast cancer became GO, although `target.leakage`
+     scores 0.00 there with a warning for five features to look at. The rule now names the
+     three checks, and every other check behaves as before.
+   - Benchmark with the final rule: 72 of 72, and no verdict or score differs from Phase 4.
+3. **Speed test of R-02.7:** stays as built. The 60 seconds are the limit of the spec.
+4. **Skill evaluation:** run, all gates met (section "Skill evaluation").
+5. **Glossary.** The owner found some of the statistical language hard and asked for a glossary
+   or links. `docs/concepts/glossary.md` has 69 terms, each in one or two plain sentences, with
+   a link to the longer concept page (32 links) and to a free outside source (30 links, each
+   opened once to check it). The interpret skill carries the page and is told to use it for
+   single terms, and to say what a statistical term means the first time it uses one. The
+   README and "Reading a report" link to it.
+   - Not done: a link from the HTML report itself. The report is one self-contained file and
+     the repository is not public, so there is no address to link to yet. It can come with the
+     first release.

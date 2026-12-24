@@ -33,6 +33,7 @@ class Spectrum(Check):
     version = "1.0.0"
     investigate = ("redundancy-pruning",)
     category = "information"
+    warns_only = True
     title = "Independent directions in the features"
     applies_to = INFORMATION_TASKS
     requires = frozenset()

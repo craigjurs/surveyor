@@ -279,6 +279,11 @@ the concept doc: `references/concepts/<slug>.md`. The digest names the right slu
 "Concepts" line, and `references/concepts/reading-a-report.md` and `scoring.md` cover the report
 and the scores themselves.
 
+For a single word the person does not know ("what is a fold?", "what does collinear mean?"), use
+`references/concepts/glossary.md`. It has each term in one or two plain sentences, a pointer to
+the longer concept doc, and a free outside source to pass on when the person wants to read more.
+When your answer has to use a statistical term, say in a few words what it means the first time.
+
 Each concept doc has the same parts: one sentence, an analogy, how Surveyor uses the method, how to
 read the number, and pitfalls. Use its analogy and mention the pitfall that applies. Give the short
 version first and offer more.
@@ -534,6 +539,7 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `effective-rank.md`: The effective rank is the number of directions a dataset behaves as if it had, counting a strong direction fully and a weak one only in part.
 - `events-per-variable.md`: Events per variable is the number of rows in the smallest class divided by the number of features.
 - `famd.md`: Factor analysis of mixed data (FAMD) turns numeric and category columns into one matrix in which every original column counts about the same, so that PCA can look at all of them together.
+- `glossary.md`
 - `leakage.md`: Leakage is when the training data holds information that you won't have at the moment you need a prediction.
 - `learning-curves.md`: A learning curve shows how a model's score changes as it gets more rows to learn from.
 - `marchenko-pastur.md`: For a table of independent noise, the Marchenko-Pastur law says how large the largest eigenvalue can get, so any eigenvalue above that edge points to real structure.

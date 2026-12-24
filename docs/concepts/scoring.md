@@ -48,7 +48,9 @@ multiplied by the share of the rubric that was measured.
 
 Three rules override the table. If a blocking check fails, the overall score is capped at 0.49 and
 the verdict is NO-GO. If one check scores below 0.30, a GO becomes CAUTION, and the report names the
-check. If more than 25% of the selected checks end in an error, the verdict is
+check. The three checks on repeated columns (`info.conditioning`, `info.redundancy`,
+`info.spectrum`) are the exception: they can only warn, and a warning from them leaves a GO as it
+is. If more than 25% of the selected checks end in an error, the verdict is
 INCOMPLETE and there is no grade.
 
 **A worked example.** Suppose a rubric has three categories: quality (weight 1), target (weight 2)

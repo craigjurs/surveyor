@@ -124,7 +124,10 @@ def test_concept_docs_exist_and_have_the_headings() -> None:
     concepts = ROOT / "docs" / "concepts"
     slugs = {slug for cls in get_registry() for slug in cls.explanation.learn_more}
     assert slugs <= {p.stem for p in concepts.glob("*.md")}
+    assert (concepts / "glossary.md").exists()
     for path in concepts.glob("*.md"):
+        if path.name == "glossary.md":  # a list of terms, not a concept page
+            continue
         headings = re.findall(r"^## (.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
         assert headings == [
             "In one sentence",
@@ -134,6 +137,19 @@ def test_concept_docs_exist_and_have_the_headings() -> None:
             "Pitfalls",
             "Further reading",
         ], path.name
+
+
+def test_the_glossary_links_to_pages_that_exist() -> None:
+    concepts = ROOT / "docs" / "concepts"
+    text = (concepts / "glossary.md").read_text(encoding="utf-8")
+    links = re.findall(r"\]\((\S+?)\)(?=[\s.,]|$)", text, re.MULTILINE)
+    local = [link for link in links if not link.startswith("https://")]
+    assert len(local) > 30 and len(links) - len(local) > 20
+    assert [link for link in local if not (concepts / link).exists()] == []
+    terms = re.findall(r"^\*\*(.+?)\.\*\*", text, re.MULTILINE)
+    assert len(terms) == len(set(terms)) > 60
+    for term in ("Mutual information", "ROC AUC", "Cross-validation, fold, out-of-fold"):
+        assert term in terms
 
 
 @pytest.mark.req("R-02.9")

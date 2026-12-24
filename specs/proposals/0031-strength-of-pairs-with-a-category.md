@@ -1,8 +1,8 @@
 ---
 proposal: 0031
 title: Redundancy of a pair with a category column is measured against that column's entropy
-affects: [SPEC-04@1.0.0, section 4.3 info.redundancy, section 5]
-status: Proposed
+affects: [SPEC-04@1.0.0 (now 1.1.0), section 4.3 info.redundancy, section 5]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem

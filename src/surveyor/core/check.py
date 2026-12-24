@@ -105,6 +105,9 @@ class Check(ABC):
     requires: ClassVar[frozenset[Requirement]]
     explanation: ClassVar[Explanation]
     blocking: ClassVar[bool] = False
+    warns_only: ClassVar[bool] = False
+    """The spec caps the severity at WARN. A very low score then does not keep the verdict from
+    GO (SPEC-00 4.7 rule 7). The check sets the severity itself."""
     investigate: ClassVar[tuple[str, ...]] = ()
     config_defaults: ClassVar[Mapping[str, JSONValue]] = {}
     """Keys allowed under ``[checks."<id>"]`` with their defaults."""

@@ -13,7 +13,7 @@ from sklearn.feature_selection import mutual_info_classif, mutual_info_regressio
 from surveyor import survey
 from surveyor.config import SurveyConfig
 from surveyor.core import cache_keys
-from surveyor.core.check import CheckResult
+from surveyor.core.check import CheckResult, Severity
 from surveyor.core.context import SurveyContext
 from surveyor.core.registry import get_registry
 from surveyor.core.rng import make_rng_for
@@ -335,6 +335,24 @@ def test_an_exact_copy_makes_the_features_singular() -> None:
     listed = {entry["feature"] for entry in result.evidence["high_vif"]}
     assert listed == {"copy", "x2", "total", "x0", "x1"}
     assert "exact combinations" in result.summary
+    assert result.severity is Severity.WARN  # it warns and never fails (proposal 0035)
+
+
+@pytest.mark.req("R-04.2")
+def test_repeated_columns_alone_do_not_turn_go_into_caution() -> None:
+    from surveyor import survey
+
+    rng = np.random.default_rng(21)
+    df = gaussian(3000, d=6, seed=21)
+    df["y"] = (df["x0"] + df["x1"] + 0.5 * rng.standard_normal(3000) > 0).astype(int)
+    plain = survey(df, task="classification", target="y")
+    df["x0_in_cents"] = df["x0"] * 100
+    copied = survey(df, task="classification", target="y")
+    found = {r.check_id: r for r in copied.results}
+    assert found["info.conditioning"].score == 0.0
+    assert found["info.conditioning"].severity is Severity.WARN
+    assert "info.conditioning" not in copied.overall.held_back_by
+    assert copied.overall.verdict == plain.overall.verdict
 
 
 @pytest.mark.req("R-04.2")

@@ -5,6 +5,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-24
+
+### Added
+
+- A glossary, `docs/concepts/glossary.md`: the statistical words of a report in one or two plain
+  sentences each, with a link to the concept page and to a free outside source. The interpret
+  skill carries it and uses it for single terms.
+
+### Changed
+
+- `info.conditioning` warns and never fails. A check that can only warn (`info.conditioning`,
+  `info.spectrum`, `info.redundancy`) no longer turns a GO into CAUTION, whatever its score
+  (proposal 0035, SPEC-00 3.3.0). Scores and weights are unchanged.
+- Proposals 0030 to 0035 are accepted and written into SPEC-04 1.1.0 and SPEC-00 3.3.0.
+- The speed test of R-02.7 times the quality and target checks.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added

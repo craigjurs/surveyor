@@ -236,6 +236,18 @@ def test_one_very_low_check_keeps_the_verdict_from_go() -> None:
     off = DEFAULT_RUBRIC.model_copy(update={"checks": {"quality.low": 0.0}})
     assert verdict(res(0.0, check_id="quality.low"), off) == ("GO", [])
 
+    # A check that its spec stops at a warning can't either (proposal 0035).
+    def capped(severity: Severity) -> tuple[str, list[str]]:
+        low = res(0.0, check_id="quality.low", severity=severity)
+        overall = aggregate([*good, low], DEFAULT_RUBRIC, 9, warns_only={"quality.low"})[1]
+        return overall.verdict.value, overall.held_back_by
+
+    assert capped(Severity.WARN) == ("GO", [])
+    assert capped(Severity.FAIL) == ("CAUTION", ["quality.low"])  # it may fail for some tasks
+    # Any other check holds a GO back with a warning too, such as leakage suspects.
+    warned = res(0.0, check_id="quality.low", severity=Severity.WARN)
+    assert verdict(warned) == ("CAUTION", ["quality.low"])
+
 
 def test_held_back_is_only_for_verdicts_that_would_be_go() -> None:
     overall = aggregate([res(0.2, check_id="quality.a"), res(1.0)], DEFAULT_RUBRIC, 2)[1]
