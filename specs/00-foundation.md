@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-00
 title: Foundation - package, check contract, runner, report, test kit
-version: 3.1.0
+version: 3.2.0
 status: Approved
 depends_on: []
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # SPEC-00 Foundation
@@ -149,6 +149,17 @@ requirements make that reliable.
   = ()` listing investigation playbook slugs (SPEC-07 4.4). It is copied into
   `CheckResult.investigate: list[str]`. This is additive: if Phase 0 is not yet merged, include it
   in report schema 1.0; otherwise bump the report schema minor version.
+
+### Machine check (added in 3.2.0, proposal 0029)
+
+- **R-00.39** At the start of a survey, Surveyor multiplies one fixed 3000 by 5 matrix with one
+  fixed 5 by 256 matrix twice: with `a @ b` and with a plain sum. If the largest difference is
+  above 1e-9, `report.dataset.warnings` gets: "This machine multiplies matrices wrongly (NumPy X
+  with OpenBLAS on this processor). Surveyor's own numbers avoid the fault, but checks that fit
+  models may be affected, and so may your own work. Use NumPy 1.26 or later, or set
+  OPENBLAS_CORETYPE=SKYLAKEX before Python starts." The confidence of the checks that fit
+  models (`target.signal`, `target.leakage`, `target.learning_curve`, `coverage.reference`) is
+  then at most 0.5 in that survey. Surveyor's own matrix products don't use BLAS (ADR-0021).
 
 ## 4. Design and algorithms
 
@@ -633,3 +644,5 @@ non-error report. No score expectations yet.
 - 3.0.0 (2026-12-17): one check below 0.30 keeps the verdict from being GO (proposal 0012).
 - 3.1.0 (2026-12-22): `numpy>=1.23` and `pandas>=1.5`, the versions of a Databricks runtime with
   Python 3.11, with a CI job on them (proposal 0020).
+- 3.2.0 (2026-12-23): a survey warns on a machine that multiplies matrices wrongly, R-00.39
+  (proposal 0029).

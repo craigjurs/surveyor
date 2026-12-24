@@ -47,5 +47,18 @@ in each of five jobs (Intel Xeon 6973P, and AMD EPYC 9V45 and 9V74 with the path
 
 The models of scikit-learn, its PCA, and `np.linalg.svd` in the coverage space call BLAS and
 LAPACK themselves. On a machine with the fault their results can be wrong too, and Surveyor
-can't replace them. Ways out for a user on such a machine: NumPy 1.24 or later (a newer
-OpenBLAS), or the environment variable `OPENBLAS_CORETYPE=SKYLAKEX` set before Python starts.
+can't replace them. A survey warns on such a machine (proposal 0029, SPEC-00 R-00.39).
+
+Which NumPy has the fault, measured in a second run with the Cooperlake path forced or chosen:
+
+| NumPy | OpenBLAS inside | `a @ b` on the Cooperlake path |
+|---|---|---|
+| 1.23.5 | 0.3.20 | wrong (difference up to 27.8 over four shapes) |
+| 1.24.4 | 0.3.21 | right (one job, path forced on an AMD EPYC 9V74) |
+| 1.25.2 | 0.3.23 | right (two jobs, one on an Intel Xeon 8370C) |
+| 1.26.4 | 0.3.23 | right (two jobs, one on the Intel Xeon 6973P where 1.23.5 fails) |
+| 2.1.3 | 0.3.27 | right (it has no such path and uses SkylakeX) |
+
+So the ways out for a user are NumPy 1.26 or later, or the environment variable
+`OPENBLAS_CORETYPE=SKYLAKEX` set before Python starts, which was right with 1.23.5 on every
+machine tried.

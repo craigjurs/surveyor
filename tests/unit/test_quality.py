@@ -17,6 +17,7 @@ from surveyor.testing import assert_detects, assert_monotone, assert_no_false_al
 
 ROOT = Path(__file__).parents[2]
 CHECKS = [
+    "quality.balance",
     "quality.cardinality",
     "quality.constant",
     "quality.duplicates",
@@ -44,7 +45,11 @@ def test_registered_checks() -> None:
     assert [c.id for c in found] == CHECKS
     versions = {c.id: c.version for c in found if c.version != "1.0.1"}
     # quality.size uses the row count of the whole table for sampled data since 1.1.0 (R-09.9).
-    assert versions == {"quality.outliers": "3.0.1", "quality.size": "1.1.0"}
+    assert versions == {
+        "quality.balance": "1.0.0",
+        "quality.outliers": "3.0.1",
+        "quality.size": "1.1.0",
+    }
     assert all(c.investigate for c in found)
     assert [c.id for c in found if c.blocking] == ["quality.size"]
 
@@ -82,7 +87,7 @@ FLAWS = {
 
 
 @pytest.mark.req("R-01.10")
-@pytest.mark.parametrize("check", CHECKS)
+@pytest.mark.parametrize("check", [c for c in CHECKS if c != "quality.balance"])  # never judges
 def test_planted_flaws_are_found(check: str) -> None:
     assert_detects(check, clean(), FLAWS[check]())
 
@@ -381,3 +386,111 @@ def test_rows_labels_do_not_change_the_result() -> None:
     relabelled = df.set_index(pd.Index([7] * len(df)))
     one, two = survey(df), survey(relabelled)
     assert [r.evidence for r in one.results] == [r.evidence for r in two.results]
+
+
+# --- quality.balance (proposal 0028) ------------------------------------------------------------
+
+
+def balance_frame(n: int = 1000) -> pd.DataFrame:
+    rng = np.random.default_rng(0)
+    return pd.DataFrame(
+        {
+            "plan": rng.choice(["basic", "plus", "pro"], n, p=[0.8, 0.15, 0.05]),
+            "active": rng.random(n) < 0.3,
+            "seats": rng.choice([1, 2, 3, 4], n, p=[0.4, 0.3, 0.2, 0.1]),
+            "refund": np.where(rng.random(n) < 0.9, 0.0, rng.gamma(2.0, 50.0, n).round(2)),
+            "spend": rng.normal(100, 20, n),
+            "churned": rng.choice(["no", "yes"], n, p=[0.85, 0.15]),
+        }
+    )
+
+
+@pytest.mark.req("R-01.13")
+def test_balance_lists_the_share_of_every_value() -> None:
+    df = balance_frame()
+    result = run("quality.balance", df, task="classification", target="churned")
+    assert (result.score, result.severity.value, result.confidence) == (1.0, "pass", 1.0)
+    columns = {c["name"]: c for c in result.evidence["columns"]}
+    assert list(columns) == ["plan", "active", "seats", "churned"]  # the target is listed too
+    plan = columns["plan"]
+    assert [x["value"] for x in plan["levels"]] == ["basic", "plus", "pro"]
+    for level in plan["levels"]:
+        assert level["rows"] == int((df["plan"] == level["value"]).sum())
+        assert level["share"] == pytest.approx(level["rows"] / len(df))
+    assert sum(x["share"] for x in plan["levels"]) == pytest.approx(1.0)
+    assert plan["top_share"] == pytest.approx((df["plan"] == "basic").mean())
+    assert plan["balance"].startswith("basic 7") and ", plus 1" in plan["balance"]
+    assert [x["value"] for x in columns["seats"]["levels"]] == ["1", "2", "3", "4"]
+    assert {x["value"] for x in columns["active"]["levels"]} == {"True", "False"}
+
+
+@pytest.mark.req("R-01.13")
+def test_balance_names_the_most_lopsided_columns() -> None:
+    df = balance_frame()
+    result = run("quality.balance", df, task="classification", target="churned")
+    (refund,) = result.evidence["dominant_values"]
+    assert refund["name"] == "refund" and refund["value"] == "0"
+    assert refund["share"] == pytest.approx((df["refund"] == 0).mean())
+    assert result.summary.startswith("The most lopsided columns: refund (")
+    assert "% are 0), churned (" in result.summary and "% no), plan (" in result.summary
+    assert result.summary.endswith("Balance is listed for 5 columns.")
+    assert "spend" not in str(result.evidence)  # many values and none of them common
+    even = pd.DataFrame({"group": list("abc") * 100, "x": np.arange(300.0)})
+    assert run("quality.balance", even).summary == (
+        "No column has a value that fills half the rows. Balance is listed for 1 column."
+    )
+
+
+@pytest.mark.req("R-01.13", "R-00.23")
+def test_balance_hides_values_of_few_rows_and_sums_long_lists() -> None:
+    n = 2000
+    rng = np.random.default_rng(1)
+    df = pd.DataFrame({"city": rng.choice([f"city{i:02d}" for i in range(30)], n)})
+    df.loc[:2, "city"] = "Smallville"  # three rows: too few to show
+    df.loc[3, "city"] = "Tinytown"
+    df["code"] = [f"c{i % 400}" for i in range(n)]  # a category with very many values
+    result = run("quality.balance", df, config={"schema": {"code": "categorical"}})
+    (city,) = result.evidence["columns"]
+    values = [x["value"] for x in city["levels"]]
+    assert len(values) == 12 and values[-2:] == ["<other>", "<rare>"]
+    assert city["levels"][-2]["n_values"] == 20
+    assert city["levels"][-1] == {
+        "value": "<rare>",
+        "rows": 4,
+        "share": pytest.approx(4 / n),
+        "n_values": 2,
+    }
+    assert "20 other values" in city["balance"] and "2 rare values" in city["balance"]
+    assert "Smallville" not in str(result.model_dump()) and "Tinytown" not in str(
+        result.model_dump()
+    )
+    assert sum(x["rows"] for x in city["levels"]) == n
+    assert result.evidence["many_levels"] == [
+        {"name": "code", "n_unique": 400, "top_share": pytest.approx(5 / n)}
+    ]
+
+
+@pytest.mark.req("R-01.13")
+def test_balance_uses_the_rows_that_have_a_value() -> None:
+    df = pd.DataFrame({"plan": ["a"] * 60 + ["b"] * 20 + [None] * 20, "x": np.arange(100.0)})
+    (plan,) = run("quality.balance", df).evidence["columns"]
+    assert plan["missing_rate"] == pytest.approx(0.2)
+    assert [x["share"] for x in plan["levels"]] == pytest.approx([0.75, 0.25])
+
+
+@pytest.mark.req("R-01.13")
+def test_balance_does_not_count_in_any_score() -> None:
+    df = balance_frame()
+    for task, options in (
+        ("any", {}),
+        ("classification", {"target": "churned"}),
+        ("regression", {"target": "spend"}),
+    ):
+        scores = [
+            survey(df, task=task, config={"disabled": disabled}, **options).overall.score
+            for disabled in ([], ["quality.balance"])
+        ]
+        assert scores[0] == scores[1], task
+    measured = pd.DataFrame(np.random.default_rng(0).normal(size=(200, 3)), columns=list("abc"))
+    (skipped,) = survey(measured, config={"enabled": ["quality.balance"]}).results
+    assert skipped.severity.value == "skipped"

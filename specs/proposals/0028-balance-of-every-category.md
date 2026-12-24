@@ -1,8 +1,8 @@
 ---
 proposal: 0028
 title: Every report shows the balance of each category column
-affects: [SPEC-01@4.0.0, section 4.3 (a new check), SPEC-02 rubric, SPEC-07 interpret skill]
-status: Proposed
+affects: [SPEC-01@4.0.0 (now 4.1.0), section 4.3 (a new check), SPEC-02 rubric, SPEC-07 interpret skill]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem
@@ -53,8 +53,8 @@ SPEC-01 4.3, a new check:
 >
 > Score: always 1.0. Severity: PASS. Confidence 1.0.
 > Summary: names up to three columns with the highest `top_share`, for example "The most
-> lopsided columns: capital-loss (95.3% are 0), native-country (91.2% United-States), race
-> (85.4% White). Balance is listed for 9 columns." If no column has a `top_share` of 0.5 or
+> lopsided columns: capital-loss (95.3% are 0), capital-gain (91.7% are 0), native-country
+> (91.2% United-States). Balance is listed for 12 columns." If no column has a `top_share` of 0.5 or
 > more: "No column has a value that fills half the rows. Balance is listed for 9 columns."
 > The HTML report shows the levels of each column as a table of shares.
 

@@ -1,7 +1,7 @@
 {
-  "git_sha": "8eb9762-dirty",
-  "surveyor_version": "0.2.0",
-  "rubric_version": "1.1.0",
+  "git_sha": "3ca55f9-dirty",
+  "surveyor_version": "0.2.1",
+  "rubric_version": "1.2.0",
   "results": {
     "iris": {
       "overall": 0.7839300332446173,
@@ -13,6 +13,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -47,6 +48,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -81,6 +83,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -115,6 +118,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -149,6 +153,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 1.0,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -183,6 +188,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.373489010989011,
         "quality.constant": 0.6666666666666666,
         "quality.duplicates": 1.0,
@@ -217,6 +223,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.7139610389610389,
         "quality.constant": 0.5,
         "quality.duplicates": 1.0,
@@ -251,6 +258,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -285,6 +293,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.6264880952380952,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -319,6 +328,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -353,6 +363,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -387,6 +398,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.33333333333333337,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -421,6 +433,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.33333333333333337,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -455,6 +468,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -489,6 +503,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -523,6 +538,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
         "quality.duplicates": 0.96819589079651,
@@ -557,6 +573,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 1.0,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -591,6 +608,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": null,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -625,6 +643,7 @@
         "target": null
       },
       "checks": {
+        "quality.balance": null,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -659,6 +678,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -693,6 +713,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -727,6 +748,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -761,6 +783,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -795,6 +818,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": 1.0,
         "quality.constant": 0.7777777777777778,
         "quality.duplicates": 1.0,
@@ -829,6 +853,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": 1.0,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,
@@ -863,6 +888,7 @@
         "information": null
       },
       "checks": {
+        "quality.balance": null,
         "quality.cardinality": null,
         "quality.constant": 1.0,
         "quality.duplicates": 1.0,

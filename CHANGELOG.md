@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-23
+
+### Added
+
+- `quality.balance`: every report lists what share of the rows holds each value, for category
+  columns, yes/no columns and number columns with few values, and names the most lopsided
+  columns. It informs and doesn't count in any score (proposal 0028). The built-in rubric is
+  version 1.2.0.
+- A survey tests the maths library of the machine in under a millisecond. Where `a @ b` is
+  wrong, the report says so in its notes on the data, and the confidence of the checks that fit
+  models is at most 0.5 (proposal 0029).
+- The digest has a section "Balance of the columns", and the interpret skill gives it in its
+  answer.
+
 ### Fixed
 
 - Coverage results no longer depend on the processor. With NumPy 1.23.5, on a processor that its

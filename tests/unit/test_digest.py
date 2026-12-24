@@ -184,6 +184,27 @@ def test_the_digest_quotes_the_report() -> None:
         assert expected in text
 
 
+@pytest.mark.req("R-07.15", "R-01.13")
+def test_the_digest_names_the_lopsided_columns() -> None:
+    """``quality.balance`` informs. It has its own section and is not listed as "looks good"."""
+    df = pd.DataFrame(
+        {
+            "plan": ["basic"] * 170 + ["pro"] * 30,
+            "x": [float(i % 17) + i / 7 for i in range(200)],
+            "y": [float(i % 13) * 1.5 + i / 11 for i in range(200)],
+        }
+    )
+    found = digest(surveyor.survey(df))
+    assert found.balance == (
+        "The most lopsided column: plan (85.0% basic). Balance is listed for 1 column."
+    )
+    assert "quality.balance" not in found.passing
+    text = found.to_markdown()
+    assert "## Balance of the columns" in text and "plan (85.0% basic)" in text
+    plain = digest(surveyor.survey(df[["x", "y"]]))
+    assert plain.balance is None and "Balance of the columns" not in plain.to_markdown()
+
+
 @pytest.mark.req("R-07.15", "R-09.21")
 def test_digest_command(tmp_path: Path) -> None:
     surveyor.survey(IRIS).to_json("r.json")
@@ -216,7 +237,7 @@ def test_diff_of_clean_and_degraded_data(tmp_path: Path) -> None:
     assert (found.added, found.removed) == ([], [])
     assert found.a.versions == {
         "surveyor": surveyor.__version__,
-        "rubric": "1.1.0",
+        "rubric": "1.2.0",
         "schema": "1.4",
     }
 

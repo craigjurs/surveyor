@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-07
 title: Agent skill suite
-version: 2.1.0
+version: 2.2.0
 status: Approved
 depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2, SPEC-CAL@^1]
-last_updated: 2026-12-17
+last_updated: 2026-12-23
 ---
 
 # SPEC-07 Agent skill suite
@@ -221,7 +221,11 @@ markdown output.
   by `impact = category_weight × check_weight × (1 − score)` using the weights recorded in the
   report. Numbers are formatted to 2 decimal places for scores and 3 significant figures for
   metrics; the interpret skill quotes these forms. Because the order is computed, the top issues
-  are the same on every run.
+  are the same on every run. Since 2.2.0 the digest also has a line "Balance of the columns":
+  the summary of `quality.balance`, which names the most lopsided columns. That check is not
+  listed under "What looks good", because it doesn't judge (proposal 0028). The interpret skill
+  gives that line after the top issues, and mentions the balance of a column when it explains a
+  finding about that column.
 - **`verify_numbers.py report.json draft.md`**: extracts every number in the draft that sits near
   a check ID, a category name, or the words score, grade, verdict or confidence, and checks it
   against the report (in digest formatting). Prints mismatches with the correct value. Exit code
@@ -245,7 +249,7 @@ Playbooks per phase (slug → checks that reference it):
 | 1 | `missing-patterns` | quality.missing |
 | 1 | `duplicate-groups` | quality.duplicates |
 | 1 | `outlier-review` | quality.outliers |
-| 1 | `type-cleanup` | quality.types, quality.cardinality, quality.constant |
+| 1 | `type-cleanup` | quality.types, quality.cardinality, quality.constant, quality.balance |
 | 1 | `size-options` | quality.size |
 | 2 | `leakage-forensics` | target.leakage |
 | 2 | `imbalance-options` | target.balance |
@@ -378,3 +382,4 @@ example sessions.
 - 1.0.0 (2026-12-12): chat tutor (superseded).
 - 2.0.0 (2026-12-13): replaced by the agent skill suite (proposal 0001).
 - 2.1.0 (2026-12-17): host neutrality (section 0); S1 scope extended (proposal 0003).
+- 2.2.0 (2026-12-23): the digest and the answer name the most lopsided columns (proposal 0028).

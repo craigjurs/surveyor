@@ -16,6 +16,7 @@ from tests.conftest import cli_runner, make_check
 cli = cli_runner()
 
 QUALITY = [
+    "quality.balance",
     "quality.cardinality",
     "quality.constant",
     "quality.duplicates",
@@ -69,12 +70,12 @@ def test_checks_list() -> None:
     make_check()
     lines = cli.invoke(app, ["checks", "list"]).stdout.splitlines()
     assert lines[0].split() == ["ID", "VERSION", "CATEGORY", "APPLIES", "TO"]
-    quality = [line.split() for line in lines[1:9]]
+    quality = [line.split() for line in lines[1:10]]
     assert [(row[0], *row[2:]) for row in quality] == [
         (check_id, "quality", "any") for check_id in sorted([*QUALITY, "quality.fake"])
     ]
     assert {row[0]: row[1] for row in quality}["quality.outliers"] == "3.0.1"
-    assert lines[9].split() == ["target.balance", "1.1.0", "target", "classification"]
+    assert lines[10].split() == ["target.balance", "1.1.0", "target", "classification"]
 
 
 @pytest.mark.req("R-00.27")
@@ -131,7 +132,7 @@ def test_progress_goes_to_stderr(iris_path: Path) -> None:
 def test_human_output_of_the_other_commands() -> None:
     assert "required: target, time, horizon" in cli.invoke(app, ["tasks"]).stdout
     assert "Report schema 1.4" in cli.invoke(app, ["schema"]).stdout
-    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.2.0 (rubric")
+    assert cli.invoke(app, ["version"]).stdout.startswith("surveyor 0.2.1 (rubric")
 
 
 def test_json_error_document_is_valid_for_bad_config(iris_path: Path, tmp_path: Path) -> None:

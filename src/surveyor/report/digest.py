@@ -19,6 +19,7 @@ from surveyor.report.json_io import load_report
 from surveyor.report.models import Report
 
 DEFAULT_TOP = 3
+BALANCE_CHECK = "quality.balance"
 MAX_METRICS = 8
 NOT_PASSING = (Severity.FAIL, Severity.WARN)
 
@@ -93,6 +94,9 @@ class Digest(BaseModel):
     errors: list[str]
     n_skipped: int
     warnings: list[str]
+    balance: str | None = None
+    """The summary of ``quality.balance``: which columns are lopsided. It informs and is no
+    finding, so it is not in ``passing``."""
 
     def to_markdown(self) -> str:
         return _markdown(self)
@@ -134,7 +138,19 @@ def digest(report: Report | str | Path, top: int | None = DEFAULT_TOP) -> Digest
         ],
         priorities=[_entry(report, r) for r in (ordered if top is None else ordered[:top])],
         n_not_passing=len(ordered),
-        passing=sorted(r.check_id for r in report.results if r.severity is Severity.PASS),
+        passing=sorted(
+            r.check_id
+            for r in report.results
+            if r.severity is Severity.PASS and r.check_id != BALANCE_CHECK
+        ),
+        balance=next(
+            (
+                r.summary
+                for r in report.results
+                if r.check_id == BALANCE_CHECK and r.severity is Severity.PASS
+            ),
+            None,
+        ),
         errors=sorted(r.check_id for r in report.results if r.severity is Severity.ERROR),
         n_skipped=sum(r.severity is Severity.SKIPPED for r in report.results),
         warnings=list(report.dataset.warnings),
@@ -236,6 +252,8 @@ def _markdown(d: Digest) -> str:
             lines.append(f"   - Concepts: {', '.join(c.learn_more)}")
     lines += ["", "## What looks good", ""]
     lines.append(", ".join(_code(d.passing)) if d.passing else "No check passed.")
+    if d.balance:
+        lines += ["", "## Balance of the columns", "", f"{d.balance} (`{BALANCE_CHECK}`)"]
     if d.errors:
         lines += ["", "## Checks that could not run", "", ", ".join(_code(d.errors))]
     if d.warnings:

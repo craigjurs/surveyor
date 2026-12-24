@@ -19,6 +19,13 @@ EXPLANATION = Explanation(what="w", why="y", bad_means="b", analogy="a")
 
 
 @pytest.fixture(autouse=True)
+def a_sound_machine(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Reports in tests don't depend on the processor: some CI machines have the faulty BLAS
+    of ADR-0021, and a survey warns there. The tests of the warning set this themselves."""
+    monkeypatch.setattr("surveyor.api.blas_is_sound", lambda: True)
+
+
+@pytest.fixture(autouse=True)
 def _isolated(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
     """Run each test in an empty folder, with the registry put back afterwards."""
     registry = get_registry()

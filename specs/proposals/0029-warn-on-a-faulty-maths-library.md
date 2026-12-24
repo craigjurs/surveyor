@@ -1,8 +1,8 @@
 ---
 proposal: 0029
 title: A survey warns when the machine multiplies matrices wrongly
-affects: [SPEC-00@3.1.0, section on dataset warnings, R-00.4]
-status: Proposed
+affects: [SPEC-00@3.1.0 (now 3.2.0), section on dataset warnings, R-00.4]
+status: Accepted
 date: 2026-12-23
 ---
 ## Problem
@@ -26,7 +26,7 @@ SPEC-00, dataset warnings:
 > 256 matrix twice: with `a @ b` and with a plain sum. If the largest difference is above 1e-9,
 > `report.dataset.warnings` gets: "This machine multiplies matrices wrongly (NumPy X with
 > OpenBLAS on this processor). Surveyor's own numbers avoid the fault, but checks that fit
-> models may be affected, and so may your own work. Use NumPy 1.24 or later, or set
+> models may be affected, and so may your own work. Use NumPy 1.26 or later, or set
 > OPENBLAS_CORETYPE=SKYLAKEX before Python starts." Confidence of the checks that fit models
 > (`target.signal`, `target.leakage`, `target.learning_curve`, `coverage.reference`) is capped at
 > 0.5 in that survey.
@@ -53,3 +53,11 @@ PATCH.
   shapes of data, which is why the warning stays useful.
 - Not known: whether a Databricks cluster can land on such a processor. One cell answers it:
   `import numpy as np; from surveyor.core.linalg import blas_is_sound; print(np.__version__, blas_is_sound())`.
+- Measured after acceptance: NumPy 1.24.4, 1.25.2, 1.26.4 and 2.1.3 are right on the Cooperlake
+  path, and 1.26.4 also on the Xeon 6973P itself. The warning names 1.26, the version with a
+  measurement on that processor. ADR-0021 has the table.
+- The owner's Databricks environment on 2026-12-23: NumPy 2.1.3, sound.
+
+**What the code does now:** `surveyor.api` runs `blas_is_sound()` in each survey. On a faulty
+machine the warning is in `report.dataset.warnings`, the digest shows it under "Notes on the
+data", and the four model checks have a confidence of at most 0.5. A test forces the fault.

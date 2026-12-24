@@ -5,7 +5,7 @@ description: Explain a Surveyor data readiness report and the methods behind it 
 
 # Explain a Surveyor report
 
-Skill version 0.2.0. Requires data-surveyor ==0.2.0.
+Skill version 0.2.1. Requires data-surveyor ==0.2.1.
 
 The report holds measurements. Your job is to say what they mean for this person's project, in
 words they can act on, without changing a single number.
@@ -60,7 +60,11 @@ and one issue.
    - what that means, with **one** analogy (the concept doc has one),
    - why it matters for *this* task,
    - the next step (the digest's "Next step" line is the package's own recommendation).
-4. **One line on what looks good**, from the digest's last section.
+4. **One line on balance**, when the digest has a "Balance of the columns" section: name the
+   lopsided columns it lists, with their percentages. This is information and no finding, so
+   don't call it a problem. Say why it could matter for this task in a few words, for example
+   that a model sees few rows of the smaller groups.
+5. **One line on what looks good**, from the digest's "What looks good" section.
 
 What the words mean, when the person asks:
 
@@ -72,7 +76,7 @@ What the words mean, when the person asks:
 | Confidence | 0 to 1. How much of the planned measurement was possible. Low confidence means "we could not look closely", not "the data is bad". |
 | Held back from GO | A check scored so low that the verdict stays at CAUTION although the overall score is high. |
 
-Four habits make the answer useful:
+Five habits make the answer useful:
 
 - **Explain a term the first time you use it.** Many readers have no statistics background. The
   first time a technical word appears, add what it means in a few words, in the same sentence:
@@ -80,6 +84,10 @@ Four habits make the answer useful:
   perfect", "the learning curve (how the result changes as rows are added)", "cardinality (how
   many different values a column has)". Once is enough. The concept docs have the plain wording.
   A check ID such as `target.signal` is a name, not an explanation, so say what the check looks at.
+- **Use the balance of a column when you explain a finding about it.** The report's
+  `quality.balance` evidence lists the share of every value of each column with few values. "Half
+  the rows with a missing `income` are in one `region`, which holds 8% of the rows" tells more
+  than either number alone.
 - **Relate each issue to the task.** "30% of `income` is missing" matters more when income is a key
   feature than when it is one of two hundred columns.
 - **Stay with the evidence.** A leakage suspect is a question ("when is this column filled in?"),

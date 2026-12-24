@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-01
 title: Loading, schema inference and basic quality checks
-version: 4.0.0
+version: 4.1.0
 status: Approved
 depends_on: [SPEC-00@^3]
-last_updated: 2026-12-17
+last_updated: 2026-12-23
 ---
 
 # SPEC-01 Profile and basic quality (tabular)
@@ -57,6 +57,9 @@ of the Phase 0 placeholder check.
 - **R-01.12** (added in 1.1.0) `surveyor profile` finishes in under 10 seconds for 1,000,000 rows
   × 50 columns (it samples for string tests as in 4.2) and never prints cell values except
   category labels with at least `privacy.min_label_count` rows (top 5 per column).
+- **R-01.13** (added in 4.1.0) `quality.balance` lists the share of every value of each column
+  with few values, as section 4.3 says. It has weight 0 in the built-in rubric and never fails
+  (proposal 0028).
 
 ## 4. Design and algorithms
 
@@ -244,6 +247,36 @@ Blocking: `blocking = True`, but the check only returns FAIL from the blocking c
 
 Task-specific sample size rules arrive in Phase 2 (`sample.sufficiency`).
 
+#### quality.balance (v1.0.0)
+
+Added in 4.1.0 (proposal 0028). Reports how the rows are spread over the values of each column
+that has few values. It never fails, and it has weight 0 in the built-in rubric: it informs and
+doesn't judge. Whether 80/20 is a problem depends on the use, which the reader knows and the
+check doesn't.
+
+Columns: feature columns and the target, of type `categorical` or `boolean`, and numeric columns
+with at most `counted_levels` (20) distinct values. For each, `levels`: every value with its
+row count and its share of the non-missing rows, largest first. At most `listed_levels` (10)
+values are listed, and the rest are summed as `<other>` with the number of values in it. A
+value with fewer than `privacy.min_label_count` rows goes into `<rare>` (R-00.23). `top_share`
+is the share of the most common value, `missing_rate` is given beside it, and `balance` is the
+same list as one line of text.
+
+Other numeric columns: listed under `dominant_values` only when one value fills at least
+`dominant_share` (0.5) of the non-missing rows, with that value and its share. A single number
+that half the rows share is a default, a floor or a "none" code, and the reader should know.
+
+Columns of type `identifier`, `text`, `datetime`, `constant` and `empty` are not listed.
+Category columns with more than `many_levels` (50) values get one line under `many_levels` with
+`n_unique` and `top_share`.
+
+Score: always 1.0. Severity: PASS. Confidence 1.0. SKIPPED when no column qualifies.
+Summary: names up to three columns whose `top_share` is 0.5 or more, highest first, for example
+"The most lopsided columns: capital-loss (95.3% are 0), capital-gain (91.7% are 0),
+native-country (91.2% United-States). Balance is listed for 12 columns." If there is none: "No
+column has a value that fills half the rows. Balance is listed for 9 columns." The HTML report
+shows the levels of each column as a table of shares.
+
 ## 5. Configuration
 
 New keys:
@@ -328,3 +361,4 @@ quality ≥ 0.8.
   (proposal 0013).
 - 4.0.0 (2026-12-17): `quality.outliers` 3.0.0 decides on the log scale by the tails of a column
   (proposal 0016).
+- 4.1.0 (2026-12-23): `quality.balance` and R-01.13 (proposal 0028).
