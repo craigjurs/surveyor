@@ -158,6 +158,40 @@ def houses_distance_gap() -> pd.DataFrame:
     return synth.with_hole(houses(seed=41), ["distance_to_centre"], (0.0,), 0.8, seed=41)
 
 
+def churn_repeated_features() -> pd.DataFrame:
+    """The charge three times over and the usage twice: the same facts in other units."""
+    frame = churn(n=3000, seed=51)
+    frame["yearly_charge"] = frame["monthly_charge"] * 12.0
+    frame["charge_in_cents"] = frame["monthly_charge"] * 100.0
+    frame["data_usage_mb"] = frame["data_usage_gb"] * 1024.0
+    return frame
+
+
+def churn_noise_columns() -> pd.DataFrame:
+    """Thirty answers to a questionnaire that have nothing to do with leaving."""
+    frame = churn(n=3000, seed=52)
+    answers = _rng(52).integers(1, 8, size=(len(frame), 30)).astype(float)
+    for i in range(30):
+        frame[f"survey_q{i + 1}"] = answers[:, i]
+    return frame
+
+
+def houses_total_area() -> pd.DataFrame:
+    """A total that is the exact sum of two other columns, and one of them again in other units."""
+    frame = houses(seed=53)
+    frame["total_area"] = frame["living_area"] + frame["lot_size"]
+    frame["living_area_sqft"] = frame["living_area"] * 10.764
+    return frame
+
+
+def houses_weak_features() -> pd.DataFrame:
+    """The price depends mostly on things that are not in the table."""
+    frame = houses(seed=54)
+    unknown = _rng(54).normal(0.0, 4.0 * frame["sale_price"].std(), len(frame))
+    frame["sale_price"] = (frame["sale_price"] + unknown).round(-2)
+    return frame
+
+
 def titanic() -> pd.DataFrame:
     return pd.read_csv(ROOT / "data" / "reference" / "titanic" / "titanic.csv", na_values=["?"])
 
@@ -196,6 +230,10 @@ FIXTURES: dict[
     "churn_missing": ("customers.csv", churn_missing, _csv),
     "churn_excel": ("customer export.xlsx", churn, _messy_excel),
     "churn_tenure_gap": ("customers.csv", churn_tenure_gap, _csv),
+    "churn_repeated_features": ("customers.csv", churn_repeated_features, _csv),
+    "churn_noise_columns": ("customers.csv", churn_noise_columns, _csv),
+    "houses_total_area": ("listings.csv", houses_total_area, _csv),
+    "houses_weak_features": ("listings.csv", houses_weak_features, _csv),
     "churn_category_gaps": ("customers.csv", churn_category_gaps, _csv),
     "houses": ("listings.csv", houses, _csv),
     "houses_missing": ("listings.csv", houses_missing, _csv),

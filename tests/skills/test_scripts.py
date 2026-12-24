@@ -91,7 +91,13 @@ def test_verify_accepts_what_the_digest_shows(report: Path) -> None:
 def test_verify_catches_a_changed_number(report: Path, tmp_path: Path) -> None:
     found = surveyor.digest(report, top=None)
     first = found.priorities[0]
-    wrong = f"{float(first.score) + 0.11:.2f}"
+    # A score that stands nowhere in the report.
+    text = report.read_text(encoding="utf-8")
+    wrong = next(
+        f"{float(first.score) + step / 100:.2f}"
+        for step in range(11, 60)
+        if f"{float(first.score) + step / 100:.2f}"[1:] not in text
+    )
     wrong_grade = "A" if found.grade != "A" else "F"
     wrong_verdict = "GO" if found.verdict != "GO" else "CAUTION"
     draft = tmp_path / "draft.md"
