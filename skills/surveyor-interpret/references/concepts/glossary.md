@@ -316,8 +316,14 @@ number of steps is the lag. Elsewhere:
 be forecast beyond its average. Elsewhere:
 [Forecasting: Principles and Practice, 2.9](https://otexts.com/fpp3/wn.html).
 
+**Variance ratio.** The spread of the change over several steps, divided by what a random walk
+would give. 1 means a random walk, well below 1 means noise around a steady path. Here:
+[spectral entropy](spectral-entropy.md).
+
 **Random walk.** A series where each value is the last one plus a fresh draw. It wanders, and
-its best forecast is its last value. Elsewhere:
+its best forecast is its last value. Share prices are the usual example. Its past wander looks
+like a trend and isn't one. Here: [spectral entropy](spectral-entropy.md), which holds the test.
+Elsewhere:
 [Wikipedia: Random walk](https://en.wikipedia.org/wiki/Random_walk).
 
 **Spectral entropy.** How much a series looks like noise, from 0 (one clean rhythm) to 1 (pure

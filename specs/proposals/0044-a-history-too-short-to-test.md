@@ -2,7 +2,7 @@
 proposal: 0044
 title: A series too short for one backtest should not get GO
 affects: [SPEC-05@1.1.0, section 4.3 ts.history, and section 8]
-status: Proposed
+status: Accepted
 date: 2026-12-24
 ---
 ## Problem
@@ -19,8 +19,8 @@ That fails the check, stays above the 0.30 that holds a GO back, and leaves the 
 0.90. The verdict is GO for a series on which no forecast can be tested even once. The same
 happens with 21 observations.
 
-**Not built.** The package follows the text. The calibration entry `short_series` asserts the
-score of the check and the count of folds, and not the verdict.
+**Built on 2026-12-26**, after the owner accepted it: `ts.history` 1.1.0. The calibration entry
+`short_series` now asserts the verdict.
 
 ## Proposed change (exact new text or formula)
 

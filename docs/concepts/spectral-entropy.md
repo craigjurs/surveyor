@@ -33,6 +33,20 @@ companions:
   one step and one season earlier.
 - **Ljung-Box test**: a small p-value says the series is not white noise.
 
+**The random walk test.** In a random walk each value is the last one plus a step nobody can
+foresee. Such a series has one telltale property: the change over 7 steps varies exactly 7
+times as much as the change over 1 step. Surveyor computes that **variance ratio** over the
+horizon, after taking out the season and the average step (the drift).
+
+- Ratio near 1: a random walk. The entropy of the *changes* is scored, because the changes say
+  what can be foreseen. A season still counts (it shows in the changes), and so does a steady
+  drift: the part of the movement that the drift explains is credited.
+- Ratio far below 1: noise around a line or a season. That can be forecast, and the entropy of
+  the values is scored.
+- Ratio above 1: steps that keep their direction. Also scored on the values.
+
+"Near 1" means within 0.20, or within two standard errors for a short series.
+
 ## How to read the number
 
 - **Below 0.6:** a clear rhythm or trend. Something repeats, and a model can learn it.
@@ -42,9 +56,11 @@ companions:
 ## Pitfalls
 
 - **A wandering series looks forecastable and isn't.** A random walk has low entropy, because
-  its slow drift puts all the movement into long waves. Yet its next step is a coin flip. When
-  the entropy is low and the lag-1 autocorrelation is above 0.9, the summary says so. Look at
-  `ts.baseline_backtest`: if nothing beats "tomorrow equals today", that is what you have.
+  its slow wander puts all the movement into long waves. Yet its next step is a coin flip.
+  Surveyor tests for this (see below) and then scores the changes of the series, not its values.
+- **A series close to a walk is treated as one.** A series that pulls back to its level only
+  slowly (each value is 0.95 times the last plus noise) is a walk for all practical purposes over
+  a short horizon, and is scored like one. Over a long horizon it is not.
 - **It measures rhythm, not the reason.** A series driven by prices or weather can look noisy on
   its own and still be forecastable with those columns.
 - **Short series give noisy spectra.** Below about 50 observations, read it loosely.

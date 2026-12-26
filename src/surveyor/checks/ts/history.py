@@ -15,11 +15,15 @@ from surveyor.core.scoring import blend, ramp
 from surveyor.timeseries.panel import MIN_TIMES, build_panel
 from surveyor.timeseries.stats import min_train, possible_folds
 
+UNTESTABLE = 0.20
+"""The most a series can score when not one test forecast fits into it. It is below the 0.30
+under which a check holds the verdict back from GO."""
+
 
 @register_check
 class History(Check):
     id = "ts.history"
-    version = "1.0.0"
+    version = "1.1.0"
     investigate = ("forecast-readiness",)
     category = "temporal"
     title = "Length of the history"
@@ -93,6 +97,11 @@ class History(Check):
                 f"{typical['history_to_horizon']:.0f} times the horizon of {h}, enough for "
                 f"{count(typical['backtest_folds'], 'test forecast')}."
             )
+        if typical["backtest_folds"] == 0:
+            summary += (
+                f" No forecast can be tested: one test needs {needed} observations before "
+                f"the {h} that are held back."
+            )
         if score < self._pass_at:
             advice.append(
                 "Collect a longer history, forecast a shorter horizon, or use a coarser "
@@ -118,4 +127,6 @@ def _score(found: dict[str, Any], m: int, wanted: int) -> float:
     ]
     if m > 1:  # without a season there are no seasons to count
         parts.append((ramp(found["complete_seasons"], good=3, bad=1), 0.35))
-    return blend(parts)
+    score = blend(parts)
+    # No forecast can be tested on this series, however many seasons it holds (proposal 0044).
+    return min(score, UNTESTABLE) if found["backtest_folds"] == 0 else score

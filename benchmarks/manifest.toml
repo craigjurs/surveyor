@@ -403,8 +403,12 @@ time = "time"
 horizon = 7
 offline = true
 phase = 5
-# SPEC-05 names no expectation for the walk, and the entry records what Surveyor says: a walk
-# has memory, so spectral entropy and the baselines rate it as orderly (proposal 0045).
+# A walk can't be forecast better than by its last value. The variance ratio finds it, the
+# entropy of its changes is scored, and the verdict can't be GO (proposal 0045, accepted and
+# built on 2026-12-26).
+expect.verdict = ["CAUTION", "NO-GO"]
+expect.checks."ts.forecastability".max_score = 0.3
+expect.evidence."ts.forecastability".variance_ratio = { min = 0.8, max = 1.2 }
 expect.evidence."ts.seasonality_trend".suggested_differences = { min = 1, max = 1 }
 
 [[dataset]]
@@ -416,10 +420,10 @@ time = "time"
 horizon = 14
 offline = true
 phase = 5
-# 40 days for a horizon of 14: no backtest fold is possible. SPEC-05 expects CAUTION or NO-GO
-# "via history". Its formula gives the check 0.35, which fails the check and leaves the verdict
-# at GO, so the verdict is not asserted here until proposal 0044 is decided.
-expect.checks."ts.history".max_score = 0.5
+# 40 days for a horizon of 14: no backtest fold is possible, so the check is capped at 0.20
+# and the verdict can't be GO (proposal 0044, accepted on 2026-12-26).
+expect.verdict = ["CAUTION", "NO-GO"]
+expect.checks."ts.history".max_score = 0.2
 expect.evidence."ts.history".backtest_folds = { min = 0, max = 0 }
 
 [[ordering]]

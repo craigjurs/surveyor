@@ -136,6 +136,43 @@ def without_season(y: Floats, m: int) -> tuple[Floats, str]:
     return y - season_means(y, m), "classical"
 
 
+WALK_BAND = 0.20
+"""How far the variance ratio may be from 1 for a series to count as a random walk. The band is
+wider for a short series: twice the standard error of the ratio (Lo and MacKinlay 1988)."""
+
+
+def walk_reading(y: Floats, m: int, horizon: int) -> dict[str, Any]:
+    """Does the series behave like a random walk over the horizon? (Proposal 0045.)
+
+    In a random walk the change over ``q`` steps has ``q`` times the variance of the change
+    over one step, so their ratio is 1. Noise around a line or around a season gives a ratio
+    near ``1/q``, and a series whose steps keep their direction gives more than 1. The season
+    and the mean step (the drift) are taken out first.
+
+    ``drift_share`` is the part of the change over ``q`` steps that the drift accounts for.
+    """
+    z, _ = without_season(y, m)
+    n = len(z)
+    q = int(min(max(horizon, 2), max(2, n // 10)))
+    steps = np.diff(z)
+    out: dict[str, Any] = {"variance_ratio_lag": q}
+    if n < 3 * q + 2 or len(steps) < 2:
+        return {**out, "variance_ratio": None, "walk_like": False, "drift_share": 0.0}
+    mu = float(steps.mean())
+    one = float(((steps - mu) ** 2).sum() / (len(steps) - 1))
+    if not one > 0 or not math.isfinite(one):
+        return {**out, "variance_ratio": None, "walk_like": False, "drift_share": 0.0}
+    far = z[q:] - z[:-q] - q * mu
+    ratio = float((far**2).sum() / (q * (n - q) * (1 - q / n)) / one)
+    error = math.sqrt(2 * (2 * q - 1) * (q - 1) / (3 * q * (n - 1)))
+    return {
+        **out,
+        "variance_ratio": ratio,
+        "walk_like": bool(abs(ratio - 1.0) <= max(2 * error, WALK_BAND)),
+        "drift_share": float((q * mu) ** 2 / ((q * mu) ** 2 + q * one)),
+    }
+
+
 def stationarity(y: Floats) -> dict[str, Any]:
     """The ADF and KPSS tests at 5% and what the two say together. Needs statsmodels."""
     from statsmodels.tsa.stattools import adfuller, kpss

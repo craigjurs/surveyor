@@ -61,17 +61,15 @@ You don't need to read code. These are the points where your judgement matters.
    (B), the cleanest clustering data gets CAUTION and blurry data gets GO. I built A: those
    three checks still run and show their numbers, and they don't count in the score of a
    clustering project. If you choose B, I remove three lines.
-3. **A series too short to test gets GO** (proposal 0044, not built). 40 days of history and a
-   forecast 14 days ahead: not one test forecast is possible. The spec's formula gives the
-   history check 0.35. That fails the check and still leaves the verdict at GO with 0.90,
-   because only a score below 0.30 holds a GO back. The spec itself expects CAUTION or NO-GO
-   here. I propose a cap of 0.20 when no test forecast is possible. Yes or no?
-4. **A random walk gets GO** (proposal 0045, not built). A random walk is a series where each
-   value is the last one plus a random step, like a share price. Nobody can forecast it better
-   than "tomorrow equals today". Surveyor rates it as orderly, because it moves slowly and
-   slow movement looks like pattern to the measure the spec uses. The report does say in a
-   sentence that it can't tell a trend from a wander. The score doesn't show it. I describe a
-   possible fix and recommend deciding after you have seen it on your own data.
+3. **A series too short to test** (proposal 0044). 40 days of history and a forecast 14 days
+   ahead: not one test forecast is possible. The spec's formula gave the history check 0.35 and
+   left the verdict at GO. **Decided and built on 2026-12-26:** the check is capped at 0.20
+   when no test forecast is possible, and the verdict is CAUTION.
+4. **A random walk** (proposal 0045). A random walk is a series where each value is the last
+   one plus a random step, like a share price. Nobody can forecast it better than "tomorrow
+   equals today", and Surveyor rated it GO 1.00. **Decided and built on 2026-12-26:** a test
+   (the variance ratio) finds a walk, its changes are scored in place of its values, and the
+   verdict is CAUTION. No other benchmark series changed.
 5. **The other seven proposals** are in "The proposals in plain words". For each, the question
    is whether the right-hand result is the one you would want in a report.
 6. **Evaluation budget.** Six scenarios, three runs each, is 18 agent runs. The last run of 12
@@ -218,14 +216,15 @@ drawn at random and the report says so.
 
 - 309 tests in the affected files pass, slow tests included (time series, clustering, report,
   repository, generators, skills, settings). 21 are new.
-- Full benchmark: **112 expectations pass, 0 fail**. No verdict of an earlier entry changed.
+- Full benchmark: **116 expectations pass, 0 fail** (with the two fixes of 2026-12-26). No verdict of an earlier entry changed.
 - A proposal for a check that the series of a hierarchy add up (0046) was written on its own
   branch and dropped by the owner the same day. It is not in this pull request.
 
 ## The proposals in plain words
 
 All ten are marked Proposed. None is written into a spec. Eight are built and switched on. Two
-(0044 and 0045) describe a finding and are **not** built.
+(0044 and 0045) described a finding and were not built at first. The owner accepted both on
+2026-12-26 and both are built now.
 
 | # | What the spec says | What that gives on data | What I built or propose |
 |---|---|---|---|
@@ -237,8 +236,8 @@ All ten are marked Proposed. None is written into a spec. Eight are built and sw
 | 0041 | A season read from the series passes a test made for one try | With 100 tries, pure noise gets a "season" in 169 of 300 series of 200 points | A test that allows for the number of tries: 6 of 300. Data every 15 minutes or 2 hours gets a season too |
 | 0042 | Duplicate and size checks as for any table | CO2 gets "74.5% hidden duplicates" because 316.1 appears in more than one week, and the verdict drops to CAUTION | For a series, two rows are duplicates only at the same time. Size is left to `ts.history` |
 | 0043 | Several details of clustering are open | Evenly spread points can score 1.0 on stability. The group count comes out as 5 or 6 for 4 groups | Stability is capped at 0.4 when one group is found. Rules for which rows each method takes. 4 groups found in 5 of 5 |
-| 0044 | History score is a blend of three terms | 40 days, horizon 14: check 0.35, verdict GO | **Not built.** Cap at 0.20 when no test forecast is possible |
-| 0045 | Low spectral entropy means forecastable | Random walk: GO 1.00 | **Not built.** Measure the entropy of the changes as well |
+| 0044 | History score is a blend of three terms | 40 days, horizon 14: check 0.35, verdict GO | Built after acceptance: cap at 0.20 when no test forecast is possible |
+| 0045 | Low spectral entropy means forecastable | Random walk: GO 1.00 | Built after acceptance: a variance ratio test finds a walk, and then its changes are scored. Random walk: CAUTION 0.89 |
 
 ## Spec versions implemented
 
@@ -349,8 +348,8 @@ What section 8 of SPEC-05 expects, and what came out:
 | `sunspots` (yearly, 309 years) | long cycle | GO, 0.98. A cycle of 10 years is read from the series (the known one is about 11) |
 | `realgdp` (quarterly, 51 years) | | GO, 1.00. Season of 4 |
 | white noise | `ts.forecastability` fails, overall at most CAUTION | Fails with 0.00. CAUTION, 0.87 |
-| random walk | none stated | GO, 1.00, and "difference" (proposal 0045) |
-| short series (40 days, horizon 14) | NO-GO or CAUTION through history | `ts.history` 0.35, fails. **Verdict GO, 0.90.** Not asserted (proposal 0044) |
+| random walk | none stated | CAUTION, 0.89: found as a walk, `ts.forecastability` 0.00 (proposal 0045, built) |
+| short series (40 days, horizon 14) | NO-GO or CAUTION through history | `ts.history` 0.20, capped. Verdict CAUTION, 0.89 (proposal 0044, built) |
 | iris without its species, clustering | 2 or 3 groups | 3 groups. GO, 0.88 |
 | uniform noise, clustering | low | 1 group, structure 0.08. CAUTION, 0.52 |
 | digits, representation (moved here from Phase 4) | at least 10 directions above noise | 16 |
@@ -479,8 +478,8 @@ Each of these is a proposal, listed above. Three smaller decisions are not:
 | 0041 | Season length for multiples of a unit, and a stricter test for a detected season | Accepted 2026-12-26 | yes |
 | 0042 | `quality.duplicates` and `quality.size` for a forecasting task | Accepted 2026-12-26 | yes |
 | 0043 | Clustering: where points are drawn, rows for each method, cap on stability | Accepted 2026-12-26 | yes |
-| 0044 | A series too short for one backtest should not get GO | Proposed | **no** |
-| 0045 | A random walk is rated as an orderly series | Proposed | **no** |
+| 0044 | A series too short for one backtest should not get GO | Accepted 2026-12-26 | yes, built after acceptance |
+| 0045 | A random walk is rated as an orderly series | Accepted 2026-12-26 | yes, built after acceptance |
 | 0047 | A check for unusual values in a series, and charts of the series and of the groups | Proposed | yes |
 | 0048 | Counting groups in tables that hold categories | Proposed | the calibration entry yes, a fix **no** |
 | 0049 | statsmodels is a requirement, not an extra | Accepted 2026-12-26 (the owner asked for it) | yes |
@@ -489,7 +488,8 @@ Still open from earlier phases: 0009 and 0027.
 
 ## Known limitations and risks
 
-- **A random walk gets GO** (proposal 0045) and **a very short series gets GO** (0044).
+- Fixed on 2026-12-26: a random walk and a series too short to test no longer get GO
+  (proposals 0045 and 0044).
 - **The gap statistic is cautious.** On the digits data (10 kinds of handwritten digit) it
   finds one group, while the silhouette finds 10 with a weak score of 0.29. Groups that
   overlap count as one cloud. The report shows all three methods and says when they disagree.
@@ -513,7 +513,7 @@ Still open from earlier phases: 0009 and 0027.
 
 - "Section 7 tests pass": all pass.
 - "SPEC-02 checks bumped to v1.1.0": bumped by one MINOR step from 2.x instead (proposal 0036).
-- Calibration: the short series gets GO where the spec expects CAUTION or NO-GO (proposal 0044).
+- Calibration: the short series now gets CAUTION, as the spec expects (proposal 0044, built).
 - "Review packet includes reports for co2 and white noise side by side": above, and as two HTML
   files.
 
@@ -521,8 +521,8 @@ Still open from earlier phases: 0009 and 0027.
 
 1. Clustering: A (built) or B (as the spec)? Proposal 0038. **Answered 2026-12-26: A.**
 2. Do you accept proposals 0036, 0037 and 0039 to 0043 as built? **Answered 2026-12-26: yes.**
-3. Proposal 0044: cap the history score at 0.20 when no test forecast is possible?
-4. Proposal 0045: leave the random walk as it is for now, or build the fix?
+3. Proposal 0044: cap the history score at 0.20 when no test forecast is possible? **Answered 2026-12-26: yes, and built.**
+4. Proposal 0045: leave the random walk as it is for now, or build the fix? **Answered 2026-12-26: build it. Built.**
 5. May I run the six evaluation scenarios, three times each (about $16)?
 6. Do you want a real time series in `data/reference/`, so that later phases have one with a
    known answer? A public one with a free licence, a few hundred kilobytes.

@@ -298,8 +298,8 @@ def test_one_long_gap_counts_even_when_few_periods_are_missing() -> None:
 def test_a_short_history_is_flagged() -> None:
     short = synth.make_series(40, "D", 7, 0.0, 1.0)
     found = one("ts.history", short, horizon=14)
-    assert found.score is not None
-    assert found.score <= 0.5
+    assert found.score == pytest.approx(0.20)  # capped: no forecast can be tested
+    assert "No forecast can be tested" in found.summary
     assert found.evidence["n_obs"] == 40
     assert found.evidence["min_train"] == 42  # max(2 x 7, 3 x 14, 30)
     assert found.evidence["backtest_folds"] == 0
@@ -817,3 +817,88 @@ def test_the_values_of_a_series_are_not_drawn_when_the_settings_forbid_it() -> N
     for check in ("ts.seasonality_trend", "ts.outliers"):
         found = one(check, frame, {"privacy": {"show_series_values": False}})
         assert "_figures" not in found.evidence
+
+
+def test_a_series_that_can_not_be_tested_is_never_go() -> None:
+    short = synth.make_series(40, "D", 7, 0.0, 1.0)
+    report = scan(short, horizon=14)
+    assert report.overall.verdict.value != "GO"
+    testable = synth.make_series(120, "D", 7, 0.0, 1.0)
+    found = one("ts.history", testable, horizon=14)
+    assert found.evidence["backtest_folds"] >= 1
+    assert found.score is not None and found.score > 0.20  # the cap is for zero folds only
+
+
+def _walk_frame(steps: Any, n: int = 730) -> pd.DataFrame:
+    return synth.make_series(n, "D", 1).assign(y=100.0 + np.asarray(steps).cumsum())
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2, 3])
+def test_a_random_walk_is_scored_on_its_changes(seed: int) -> None:
+    steps = np.random.default_rng(seed).normal(size=730)
+    found = one("ts.forecastability", _walk_frame(steps))
+    assert found.evidence["walk_like"] is True
+    assert found.evidence["variance_ratio"] == pytest.approx(1.0, abs=0.25)
+    assert found.evidence["spectral_entropy"] < 0.6  # the values look orderly
+    assert found.evidence["entropy_scored"] > 0.9  # the changes are noise
+    assert found.score is not None and found.score <= 0.2
+    assert "random walk" in found.summary
+    assert any("naive forecast" in line for line in found.recommendations)
+
+
+def test_a_random_walk_is_never_go() -> None:
+    steps = np.random.default_rng(0).normal(size=1000)
+    assert scan(_walk_frame(steps, 1000)).overall.verdict.value != "GO"
+
+
+def test_a_drift_is_credited_to_a_walk() -> None:
+    steps = np.random.default_rng(5).normal(size=730)
+    plain = one("ts.forecastability", _walk_frame(steps))
+    drifting = one("ts.forecastability", _walk_frame(steps + 1.0))
+    assert drifting.evidence["walk_like"] is True
+    assert drifting.evidence["drift_share"] > 0.8
+    assert plain.evidence["drift_share"] < 0.1
+    assert drifting.score is not None and plain.score is not None
+    assert drifting.score > plain.score + 0.5
+    assert "drift" in drifting.summary
+
+
+@pytest.mark.parametrize("kind", ["line", "season", "season_and_line", "noise"])
+def test_noise_around_a_steady_path_is_not_a_walk(kind: str) -> None:
+    rng = np.random.default_rng(7)
+    t = np.arange(730)
+    noise = rng.normal(size=730)
+    season = 5 * np.sin(2 * np.pi * t / 7)
+    y = {
+        "line": 0.05 * t + noise,
+        "season": season + noise,
+        "season_and_line": season + 0.05 * t + noise,
+        "noise": noise,
+    }[kind]
+    m = 1 if kind in ("line", "noise") else 7
+    found = one("ts.forecastability", synth.make_series(730, "D", m).assign(y=y))
+    assert found.evidence["walk_like"] is False
+    assert found.evidence["variance_ratio"] < 0.5
+    assert found.evidence["entropy_scored"] == found.evidence["spectral_entropy"]
+    assert (found.score == 0.0) is (kind == "noise")
+
+
+def test_a_walk_with_a_season_keeps_the_credit_for_its_season() -> None:
+    rng = np.random.default_rng(3)
+    t = np.arange(730)
+    y = 5 * np.sin(2 * np.pi * t / 7) + rng.normal(size=730).cumsum()
+    found = one("ts.forecastability", synth.make_series(730, "D", 7).assign(y=y))
+    assert found.score is not None and found.score >= 0.8
+
+
+def test_the_walk_reading_by_hand() -> None:
+    # Steps of +1 and -1 in turn: the series returns after two steps, so the change over two
+    # steps is always 0 and the ratio is 0.
+    z = np.cumsum(np.tile([1.0, -1.0], 50))
+    back = stats.walk_reading(z, 1, 2)
+    assert back["variance_ratio"] == pytest.approx(0.0, abs=1e-3)  # 99 steps: mean not quite 0
+    assert back["walk_like"] is False
+    flat = stats.walk_reading(np.full(100, 3.0), 1, 7)
+    assert flat["variance_ratio"] is None and flat["walk_like"] is False
+    short = stats.walk_reading(np.arange(10.0), 1, 7)
+    assert short["variance_ratio"] is None

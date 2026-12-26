@@ -27,6 +27,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
   categories, with `gamma` and `gower_max_rows`. `cluster.structure` says when a rare value
   of a category makes the count of groups less certain (proposal 0048).
 - `surveyor.testing.synth.with_spikes` and `make_mixed_frame`.
+- `ts.forecastability` tests for a random walk with a variance ratio and then scores the
+  changes of the series, so that a walk is rated as what it is (proposal 0045).
+- `ts.history` scores at most 0.20 when not one test forecast fits into the series, so that
+  such a series can't get GO (proposal 0044).
 - statsmodels is a requirement, no longer the extra `ts` (proposal 0049). The extra name
   stays and is empty.
 - Three clustering checks, category `information`. `cluster.tendency`: whether rows bunch at

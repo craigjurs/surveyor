@@ -1,5 +1,5 @@
 {
-  "git_sha": "2259c2e-dirty",
+  "git_sha": "ea135b1-dirty",
   "surveyor_version": "0.4.0",
   "rubric_version": "1.4.0",
   "results": {
@@ -1269,11 +1269,11 @@
       }
     },
     "random_walk_series": {
-      "overall": 1.0,
-      "verdict": "GO",
+      "overall": 0.8857142857142857,
+      "verdict": "CAUTION",
       "categories": {
         "quality": 1.0,
-        "temporal": 1.0,
+        "temporal": 0.8571428571428571,
         "target": null,
         "coverage": null,
         "information": null
@@ -1313,7 +1313,7 @@
         "info.target_information": null,
         "ts.baseline_backtest": 1.0,
         "ts.exogenous_leakage": null,
-        "ts.forecastability": 1.0,
+        "ts.forecastability": 0.0,
         "ts.gaps": 1.0,
         "ts.history": 1.0,
         "ts.index_integrity": 1.0,
@@ -1324,11 +1324,11 @@
       }
     },
     "short_series": {
-      "overall": 0.9133333333333333,
-      "verdict": "GO",
+      "overall": 0.8933333333333333,
+      "verdict": "CAUTION",
       "categories": {
         "quality": 1.0,
-        "temporal": 0.8916666666666666,
+        "temporal": 0.8666666666666667,
         "target": null,
         "coverage": null,
         "information": null
@@ -1370,7 +1370,7 @@
         "ts.exogenous_leakage": null,
         "ts.forecastability": 1.0,
         "ts.gaps": 1.0,
-        "ts.history": 0.35,
+        "ts.history": 0.2,
         "ts.index_integrity": 1.0,
         "ts.intermittency": null,
         "ts.outliers": 1.0,
@@ -2147,8 +2147,12 @@
     "white_noise_series:verdict": "pass",
     "white_noise_series:ts.forecastability": "pass",
     "random_walk_series:no_errors": "pass",
+    "random_walk_series:verdict": "pass",
+    "random_walk_series:ts.forecastability": "pass",
+    "random_walk_series:ts.forecastability.variance_ratio": "pass",
     "random_walk_series:ts.seasonality_trend.suggested_differences": "pass",
     "short_series:no_errors": "pass",
+    "short_series:verdict": "pass",
     "short_series:ts.history": "pass",
     "short_series:ts.history.backtest_folds": "pass",
     "iris_clustering:no_errors": "pass",
