@@ -2,7 +2,7 @@
 proposal: 0043
 title: Clustering: where points are drawn, how many rows each method takes, and a cap on stability
 affects: [SPEC-05@1.1.0, section 4.1]
-status: Proposed
+status: Accepted
 date: 2026-12-24
 ---
 ## Problem

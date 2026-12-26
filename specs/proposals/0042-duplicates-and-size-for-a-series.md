@@ -2,7 +2,7 @@
 proposal: 0042
 title: quality.duplicates and quality.size for a forecasting task
 affects: [SPEC-01, quality.duplicates and quality.size; SPEC-05@1.1.0, section 4.3]
-status: Proposed
+status: Accepted
 date: 2026-12-24
 ---
 ## Problem

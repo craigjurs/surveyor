@@ -2,7 +2,7 @@
 proposal: 0039
 title: ts.structural_breaks: noise measured one season apart, and a steady trend removed first
 affects: [SPEC-05@1.1.0, section 4.3 ts.structural_breaks]
-status: Proposed
+status: Accepted
 date: 2026-12-24
 ---
 ## Problem

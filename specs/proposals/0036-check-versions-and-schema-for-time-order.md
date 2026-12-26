@@ -2,7 +2,7 @@
 proposal: 0036
 title: Version numbers for the checks that learn time order, and the report schema 1.5
 affects: [SPEC-05@1.1.0, R-05.20, sections 6 and 10]
-status: Proposed
+status: Accepted
 date: 2026-12-24
 ---
 ## Problem

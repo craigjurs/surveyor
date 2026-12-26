@@ -2,7 +2,7 @@
 proposal: 0040
 title: ts.structural_breaks without statsmodels: take out the season, not the level
 affects: [SPEC-05@1.1.0, section 4.3 ts.structural_breaks]
-status: Proposed
+status: Accepted
 date: 2026-12-24
 ---
 ## Problem

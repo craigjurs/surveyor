@@ -2,7 +2,7 @@
 proposal: 0037
 title: ts.exogenous_leakage: which direction is flagged, and when a strong column blocks
 affects: [SPEC-05@1.1.0, section 4.3 ts.exogenous_leakage, and section 7]
-status: Proposed
+status: Accepted
 date: 2026-12-24
 ---
 ## Problem

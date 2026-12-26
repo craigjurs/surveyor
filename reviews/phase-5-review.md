@@ -471,14 +471,14 @@ Each of these is a proposal, listed above. Three smaller decisions are not:
 
 | # | Title | Status | Built |
 |---|---|---|---|
-| 0036 | Version numbers for the checks that learn time order, and report schema 1.5 | Proposed | yes |
-| 0037 | `ts.exogenous_leakage`: which direction is flagged, and when a strong column blocks | Proposed | yes |
+| 0036 | Version numbers for the checks that learn time order, and report schema 1.5 | Accepted 2026-12-26 | yes |
+| 0037 | `ts.exogenous_leakage`: which direction is flagged, and when a strong column blocks | Accepted 2026-12-26 | yes |
 | 0038 | For clustering, the checks that measure empty space inform and don't count | Accepted 2026-12-26 (option A) | yes (option A) |
-| 0039 | `ts.structural_breaks`: noise one season apart, steady trend removed | Proposed | yes |
-| 0040 | `ts.structural_breaks` without statsmodels | Proposed | yes |
-| 0041 | Season length for multiples of a unit, and a stricter test for a detected season | Proposed | yes |
-| 0042 | `quality.duplicates` and `quality.size` for a forecasting task | Proposed | yes |
-| 0043 | Clustering: where points are drawn, rows for each method, cap on stability | Proposed | yes |
+| 0039 | `ts.structural_breaks`: noise one season apart, steady trend removed | Accepted 2026-12-26 | yes |
+| 0040 | `ts.structural_breaks` without statsmodels | Accepted 2026-12-26 | yes |
+| 0041 | Season length for multiples of a unit, and a stricter test for a detected season | Accepted 2026-12-26 | yes |
+| 0042 | `quality.duplicates` and `quality.size` for a forecasting task | Accepted 2026-12-26 | yes |
+| 0043 | Clustering: where points are drawn, rows for each method, cap on stability | Accepted 2026-12-26 | yes |
 | 0044 | A series too short for one backtest should not get GO | Proposed | **no** |
 | 0045 | A random walk is rated as an orderly series | Proposed | **no** |
 | 0047 | A check for unusual values in a series, and charts of the series and of the groups | Proposed | yes |
@@ -520,7 +520,7 @@ Still open from earlier phases: 0009 and 0027.
 ## Questions for the reviewer
 
 1. Clustering: A (built) or B (as the spec)? Proposal 0038. **Answered 2026-12-26: A.**
-2. Do you accept proposals 0036, 0037 and 0039 to 0043 as built?
+2. Do you accept proposals 0036, 0037 and 0039 to 0043 as built? **Answered 2026-12-26: yes.**
 3. Proposal 0044: cap the history score at 0.20 when no test forecast is possible?
 4. Proposal 0045: leave the random walk as it is for now, or build the fix?
 5. May I run the six evaluation scenarios, three times each (about $16)?

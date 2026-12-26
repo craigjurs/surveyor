@@ -2,7 +2,7 @@
 proposal: 0041
 title: Season length for frequencies such as 15 minutes, and a stricter test for a season read from the series
 affects: [SPEC-05@1.1.0, section 4.2]
-status: Proposed
+status: Accepted
 date: 2026-12-24
 ---
 ## Problem
