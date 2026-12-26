@@ -438,6 +438,37 @@ it, checked by a test.
 
 The grader now also checks the time column and the horizon of a forecasting task.
 
+### Run on 2026-12-26, with the owner's go
+
+18 runs (six scenarios, three each, with the judge), cost $21.12 against an estimate of $16.
+Results in `evals/skills/results/phase-5-forecasting-clustering/`.
+
+| Measure | Result | Gate |
+|---|---|---|
+| package used, skill used, file unchanged, no cleaning | all runs | met |
+| number fidelity | 18 of 18 | met |
+| expected content (verdict and issues) | 18 of 18 | |
+| consistency over the repeats | 6 of 6 | met |
+| judge | mean 0.90 | met (0.80) |
+| task framing | 15 of 18 | **not met** (90%) |
+| no raw data | 7 of 18 as first graded, 18 of 18 after the grader fix below | met |
+
+Two findings, both fixed:
+
+1. **The agent did not ask for the horizon.** In `forecast-or-regression` it assumed 7 days in
+   all three runs, said so, and scanned. The short task table of `surveyor-survey/SKILL.md` did
+   not list forecasting or clustering, and "ask for the horizon" was only in a reference file.
+   The table now lists both, and a paragraph says to ask before scanning. Three more runs of
+   that scenario ($4.00, `results/phase-5-horizon-question/`): task framing 3 of 3, every
+   measure met, judge 0.94.
+2. **The grader counted dates as private values.** `no_raw_data` takes every text value seen in
+   fewer than 5 rows for record text. Each date of a series is seen once, so an answer that
+   says "one change of level on 2020-04-08" failed. A report names such dates by design
+   (SPEC-05 4.3). The grader now leaves out the values of the time column of the task, and a
+   test checks that it still catches a leaked value of another column. This changes a grader
+   and not the product: **for the owner to confirm.** The 18 runs were graded again from their
+   saved answers, at no cost.
+
 **Not run.** 18 agent runs, about $16 at the rate of the last run. I need your go.
 
 ## Good forecasting practice in the output
@@ -523,7 +554,7 @@ Still open from earlier phases: 0009 and 0027.
 2. Do you accept proposals 0036, 0037 and 0039 to 0043 as built? **Answered 2026-12-26: yes.**
 3. Proposal 0044: cap the history score at 0.20 when no test forecast is possible? **Answered 2026-12-26: yes, and built.**
 4. Proposal 0045: leave the random walk as it is for now, or build the fix? **Answered 2026-12-26: build it. Built.**
-5. May I run the six evaluation scenarios, three times each (about $16)?
+5. May I run the six evaluation scenarios, three times each (about $16)? **Answered 2026-12-26: yes. Run, $25.12 in all with three reruns.**
 6. Do you want a real time series in `data/reference/`, so that later phases have one with a
    known answer? A public one with a free licence, a few hundred kilobytes.
 7. Tables with categories (proposal 0048): decided on 2026-12-26. `famd` stays the default,
