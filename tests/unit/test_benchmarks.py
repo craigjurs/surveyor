@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from benchmarks import harness
+from benchmarks import harness, reference_series
 from benchmarks import run as run_module
 from benchmarks.harness import load_manifest, markdown, run, summarise
 from benchmarks.reference import REFERENCE_DIR, answer_key, reference_file, registry
@@ -346,3 +346,135 @@ def test_sampling_ladder_passes_and_fails(manifest_path: Path) -> None:
     failed = run(load_manifest(manifest_path), only="sampled", survey_fn=drifting)
     assert failed.tests == {"sampled:overall": False}
     assert "largest shift" in failed.details["sampled:overall"]
+
+
+def workbook(rows: list[list[Any]]) -> bytes:
+    """An .xlsx file with one sheet, text as shared strings and numbers as they are."""
+    strings: list[str] = []
+    lines = []
+    for r, row in enumerate(rows, start=1):
+        cells = []
+        for c, value in enumerate(row):
+            ref = f"{chr(ord('A') + c)}{r}"
+            if isinstance(value, str):
+                strings.append(value)
+                cells.append(f'<c r="{ref}" t="s"><v>{len(strings) - 1}</v></c>')
+            else:
+                cells.append(f'<c r="{ref}"><v>{value!r}</v></c>')
+        lines.append(f'<row r="{r}">{"".join(cells)}</row>')
+    space = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    shared = "".join(f"<si><t>{text}</t></si>" for text in strings)
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("xl/sharedStrings.xml", f"<sst {space}>{shared}</sst>")
+        z.writestr(
+            "xl/worksheets/sheet1.xml",
+            f"<worksheet {space}><sheetData>{''.join(lines)}</sheetData></worksheet>",
+        )
+    return archive.getvalue()
+
+
+def test_walmart_units_are_added_up_by_store_and_category() -> None:
+    items = pd.DataFrame(
+        {
+            "id": ["a", "b", "c", "d"],
+            "item_id": ["F1", "F2", "H1", "F1"],
+            "dept_id": ["FOODS_1", "FOODS_2", "HOBBIES_1", "FOODS_1"],
+            "cat_id": ["FOODS", "FOODS", "HOBBIES", "FOODS"],
+            "store_id": ["CA_1", "CA_1", "CA_1", "TX_1"],
+            "state_id": ["CA", "CA", "CA", "TX"],
+            "d_1": [1, 2, 4, 8],
+            "d_2": [0, 3, 0, 5],
+        }
+    )
+    calendar = pd.DataFrame(
+        {
+            "date": ["2011-01-29", "2011-01-30", "2011-01-31"],
+            "weekday": ["Saturday", "Sunday", "Monday"],
+            "d": ["d_1", "d_2", "d_3"],
+            "event_name_1": [None, "SuperBowl", None],
+            "event_type_1": [None, "Sporting", None],
+            "event_name_2": [None, None, None],
+            "event_type_2": [None, None, None],
+            "snap_CA": [0, 1, 0],
+            "snap_TX": [1, 0, 0],
+        }
+    )
+    sales = reference_series.walmart_sales(items, calendar)
+    assert list(sales.columns) == ["date", "state", "store", "category", "units"]
+    assert len(sales) == 3 * 2  # three series, two days
+    units = sales.set_index(["store", "category", "date"])["units"].to_dict()
+    assert units[("CA_1", "FOODS", "2011-01-29")] == 3
+    assert units[("CA_1", "FOODS", "2011-01-30")] == 3
+    assert units[("CA_1", "HOBBIES", "2011-01-30")] == 0
+    assert units[("TX_1", "FOODS", "2011-01-29")] == 8
+    assert sales["units"].sum() == items[["d_1", "d_2"]].to_numpy().sum()
+    days = reference_series.walmart_calendar(calendar)
+    assert list(days.columns)[:4] == ["date", "weekday", "event", "event_type"]
+    assert len(days) == 3 and days.loc[1, "event"] == "SuperBowl"
+
+
+def test_a_sheet_is_read_cell_by_cell() -> None:
+    book = workbook(
+        [
+            ["Quarter", "Region", "State", "Purpose", "Trips"],
+            ["1998-01-01", "Adelaide", "South Australia", "Business", 135.0776903],
+            ["1998-04-01", "Adelaide", "South Australia", "Business", 0],
+        ]
+    )
+    assert reference_series.sheet_rows(book)[1][:2] == ["1998-01-01", "Adelaide"]
+    trips = reference_series.tourism_trips(book)
+    assert list(trips.columns) == ["quarter", "region", "state", "purpose", "trips"]
+    assert trips["trips"].tolist() == [135.0776903, 0.0]
+
+
+def test_a_built_table_is_checked_against_its_hash(tmp_path: Path) -> None:
+    book = workbook([["Quarter", "Trips"], ["1998-01-01", 2.5]])
+    built = b"quarter,trips\n1998-01-01,2.5\n"
+    registry_text = (
+        '[tourism]\nurl = "https://example.org/t.xlsx"\nsource_sha256 = "%s"\n'
+        'committed = true\nbuilt = true\n[tourism.sha256]\n"tourism.csv" = "%s"\n'
+    )
+    (tmp_path / "datasets.toml").write_text(registry_text % (digest(book), digest(built)))
+    with pytest.raises(FileNotFoundError, match="reference_series tourism"):
+        reference_file("tourism/tourism.csv", tmp_path)
+    served = {"https://example.org/t.xlsx": book}
+    (path,) = reference_series.build("tourism", tmp_path, served.__getitem__)
+    assert path.read_bytes() == built
+    assert reference_file("tourism/tourism.csv", tmp_path) == path
+    with pytest.raises(HashMismatchError, match=r"t\.xlsx"):
+        reference_series.build(
+            "tourism", tmp_path, {"https://example.org/t.xlsx": b"x"}.__getitem__
+        )
+    (tmp_path / "datasets.toml").write_text(registry_text % (digest(book), digest(b"other")))
+    with pytest.raises(HashMismatchError, match=r"tourism/tourism\.csv"):
+        reference_series.build("tourism", tmp_path, served.__getitem__)
+
+
+@pytest.mark.req("R-05.13")
+def test_the_walmart_series_is_closed_on_christmas_day() -> None:
+    """The answer key of ``data/reference/walmart``: the shops are shut on each 25 December."""
+    sales = pd.read_csv(reference_file("walmart/sales.csv"))
+    assert sales.groupby(["store", "category"]).ngroups == 30
+    assert sales["date"].nunique() == 1941
+    total = sales.groupby("date", as_index=False)["units"].sum()
+    report = survey(total, task="forecasting", target="units", time="date", horizon=28)
+    found = {result.check_id: result for result in report.results}
+    assert found["ts.index_integrity"].evidence["season_length"] == 7
+    assert found["ts.gaps"].score == 1.0
+    closed = [f"{year}-12-25" for year in range(2011, 2016)]
+    assert sorted(found["ts.outliers"].evidence["largest_outlier_dates"]) == closed
+
+
+@pytest.mark.req("R-05.11")
+def test_the_tourism_table_has_304_quarterly_series() -> None:
+    """The answer key of ``data/reference/tourism``: 76 regions, 4 purposes, 80 quarters."""
+    trips = pd.read_csv(reference_file("tourism/tourism.csv"))
+    assert trips.groupby(["region", "purpose"]).ngroups == 304
+    assert trips.groupby(["region", "purpose"]).size().eq(80).all()
+    total = trips.groupby("quarter", as_index=False)["trips"].sum()
+    report = survey(total, task="forecasting", target="trips", time="quarter", horizon=4)
+    found = {result.check_id: result for result in report.results}
+    assert found["ts.index_integrity"].evidence["season_length"] == 4
+    assert found["ts.gaps"].score == 1.0
+    assert report.overall.verdict.value == "GO"

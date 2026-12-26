@@ -31,6 +31,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
   changes of the series, so that a walk is rated as what it is (proposal 0045).
 - `ts.history` scores at most 0.20 when not one test forecast fits into the series, so that
   such a series can't get GO (proposal 0044).
+- Two real hierarchies of series in `data/reference/`, each with what is known about it:
+  `walmart` (the M5 data, daily units for 30 series of store and category) and `tourism`
+  (quarterly trips in Australia, 304 series). `python -m benchmarks.reference_series` builds
+  them again from their sources.
 - statsmodels is a requirement, no longer the extra `ts` (proposal 0049). The extra name
   stays and is empty.
 - Three clustering checks, category `information`. `cluster.tendency`: whether rows bunch at

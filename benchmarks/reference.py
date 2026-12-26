@@ -57,6 +57,11 @@ def reference_file(
     if expected is None:
         raise ValueError(f"unknown reference file {name!r}; see data/reference/datasets.toml")
     path = folder / dataset / file
+    if not path.exists() and entry.get("built"):
+        raise FileNotFoundError(
+            f"{path} is built from its source: "
+            f"run `python -m benchmarks.reference_series {dataset}`"
+        )
     if not path.exists():
         body = fetch(entry["url"].format(file=file))
         if member := entry.get("member"):

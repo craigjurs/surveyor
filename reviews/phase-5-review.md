@@ -41,8 +41,9 @@ the spec and wrote down why.
 
 - Six new skill-evaluation scenarios are written and not run with an agent. That costs money and
   needs your go.
-- None of the reference datasets in `data/reference/` is a time series, so the walkthrough uses
-  the CO2 series that ships with the statsmodels library, as the spec asks.
+- The walkthrough uses the CO2 series that ships with the statsmodels library, as the spec
+  asks. Since 2026-12-26 `data/reference/` also holds two real hierarchies of series, Walmart
+  and Australian tourism, and the walkthrough has a section on them.
 
 Nothing has been published.
 
@@ -422,6 +423,65 @@ name columns), which is the same finding as in Phase 1.
 **Asking for a forecast without a time column** gives a plain error and no report:
 "The task 'forecasting' needs a time."
 
+### Walmart and tourism: two real hierarchies (added 2026-12-26)
+
+The owner asked for real hierarchical series in the repository and chose to store reduced
+copies (question 6, option B). `data/reference/README.md` has the sources, the credits, what
+is not known about the licences, and the answer key. You can open both tables in a
+spreadsheet.
+
+- **`walmart/sales.csv`**: the M5 competition data. Units sold each day from 2011-01-29 to
+  2016-05-22 in ten shops in three states. The 30,490 items are added up to their category,
+  which leaves 30 series (10 shops, 3 categories) and 1.8 MB. I had said 70 series by shop and
+  department: that came to 5.5 MB, and this repository already keeps `adult` out of git for
+  being 4 MB, so I went one level up.
+- **`tourism/tourism.csv`**: overnight trips in Australia for each quarter from 1998 to 2017,
+  by state, region and purpose of travel: 304 series, 1.4 MB. The spreadsheet of the textbook
+  turned into CSV, nothing added or left out.
+
+**The known answer that Surveyor finds.** Walmart shuts on Christmas Day. The total of all
+shops is 11 to 20 units on each 25 December, against 33,830 on a median day. `ts.outliers`
+names exactly five dates as the largest unusual values of the total: 2011-12-25, 2012-12-25,
+2013-12-25, 2014-12-25 and 2015-12-25. A test holds it to that.
+
+**The same data at four levels**, 28 days ahead:
+
+| Level | Series | Verdict | Overall | `ts.forecastability` | `ts.baseline_backtest` |
+|---|---|---|---|---|---|
+| total | 1 | GO | 0.93 | 1.00 | 0.38 |
+| state | 3 | GO | 0.92 | 0.81 | 0.47 |
+| store | 10 | GO | 0.87 | 0.73 | 0.30 |
+| store and category | 30 | CAUTION | 0.84 | 0.41 | 0.29 |
+
+This is the reason hierarchies are forecast at several levels: adding series up cancels noise,
+so the total is easy and the small series are hard. Tourism shows it more strongly, 4 quarters
+ahead: total GO 0.89, by state GO 0.88, by region and purpose CAUTION 0.82 with
+`ts.forecastability` at 0.16 (spectral entropy of a typical series 0.87, mostly noise).
+
+Other things the reports say, all of which fit what is known:
+
+- Walmart is read as daily data with a season of 7, with no missing day in any series. Season
+  strength of the total 0.77, trend strength 0.78. Five changes of level in the total, the
+  last on 2016-02-01, which fits sales that grow from 26,281 units a day in 2011 to 41,835 in
+  2016.
+- The best simple forecast of the Walmart total is "the same weekday last week", with a MASE
+  of 1.23 at 28 days. Above 1 means its error that far ahead is larger than the usual error
+  of the same rule one step ahead, which is normal. It is the number a model has to beat.
+- Tourism is read as quarterly data with a season of 4. 12 of the 200 series looked at are
+  zero in more than 30% of their quarters, and the report counts them.
+
+**What Surveyor does not do with a hierarchy.** It treats the 30 series as 30 separate series.
+It does not check that they add up, and it does not say which level to forecast at. That was
+proposal 0046, which the owner dropped. The table above is made by adding the series up by
+hand before each survey.
+
+Reports to open: `reviews/assets/phase-5-walmart-total.html` (with the charts of the series
+and the five marked Christmas Days) and `reviews/assets/phase-5-walmart-store-category.html`.
+
+```bash
+surveyor scan data/reference/walmart/sales.csv --task forecasting --target units --time date --horizon 28 --groups store --groups category
+```
+
 ## Skill evaluation
 
 Six scenarios are written. Each has a made-up data file and the verdict the package gives for
@@ -556,7 +616,9 @@ Still open from earlier phases: 0009 and 0027.
 4. Proposal 0045: leave the random walk as it is for now, or build the fix? **Answered 2026-12-26: build it. Built.**
 5. May I run the six evaluation scenarios, three times each (about $16)? **Answered 2026-12-26: yes. Run, $25.12 in all with three reruns.**
 6. Do you want a real time series in `data/reference/`, so that later phases have one with a
-   known answer? A public one with a free licence, a few hundred kilobytes.
+   known answer? **Answered 2026-12-26: yes, real hierarchical series, the Walmart M5 data among
+   them, stored in the repository (option B). Built: `walmart` and `tourism`. For neither did
+   I find written permission to publish copies; `data/reference/README.md` says so.**
 7. Tables with categories (proposal 0048): decided on 2026-12-26. `famd` stays the default,
    `kprototypes` and `gower` are a setting. Do you accept proposal 0048 as built?
 8. Proposal 0047: do you accept the outlier check with its limits (0.5% and 5%), the charts,
