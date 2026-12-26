@@ -25,6 +25,7 @@ dependencies = [
   "pandas>=1.5",
   "scipy>=1.11",
   "scikit-learn>=1.3",
+  "statsmodels>=0.14",
   "pydantic>=2.5",
   "typer>=0.20",
   "jinja2>=3.1",
@@ -34,7 +35,9 @@ dependencies = [
 [project.optional-dependencies]
 io = ["pyarrow>=14", "openpyxl>=3.1"]
 viz = ["matplotlib>=3.7"]
-ts = ["statsmodels>=0.14"]
+# statsmodels is a requirement since 0.4.0 (proposal 0049). The name stays so that
+# "data-surveyor[ts]" in an existing install command still works.
+ts = []
 genai = ["sentence-transformers>=2.2", "pypdf>=4"]
 pii = ["presidio-analyzer>=2.2"]
 # Chosen under SPEC-09 R-09.1 from the documentation of December 2026 (ADR 0019). Version 4 of

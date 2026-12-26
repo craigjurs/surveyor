@@ -65,7 +65,6 @@ checks run.
 To forecast a series, name the time column and say how many steps ahead you need:
 
 ```bash
-pip install -e ".[ts]"
 surveyor scan sales.csv --task forecasting --target units --time day --horizon 14
 ```
 

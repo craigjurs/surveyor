@@ -545,9 +545,8 @@ Python:  surveyor.survey("sales.csv", task={"type": "forecasting", "target": "un
 Columns that are known in advance (holidays, planned prices) go in `[timeseries] known_future`,
 so that the leakage check doesn't count them.
 
-The time series checks that describe season and trend need the `ts` extra:
-`pip install "data-surveyor[ts]"`. Without it one check is skipped with that advice, and the
-rest run.
+The time series checks need no extra install. If the report says that statsmodels did not
+load, one check is skipped with that advice and the rest run: `pip install statsmodels`.
 
 ### Clustering
 

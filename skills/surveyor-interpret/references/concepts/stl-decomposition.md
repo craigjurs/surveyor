@@ -25,8 +25,8 @@ Both ask the same thing: once this part is put back, how much of the movement do
 The check has no score. It describes the series, and it advises a seasonal model when the
 seasonal strength is above 0.6 and a trend term when the trend strength is above 0.6.
 
-`ts.structural_breaks` also uses STL, to take the season out before it looks for jumps. When
-statsmodels is not installed it uses the classical method instead: a moving average for the
+`ts.structural_breaks` also uses STL, to take the season out before it looks for jumps. If
+statsmodels does not load it uses the classical method instead: a moving average for the
 trend and the mean of each place in the season.
 
 ## How to read the number

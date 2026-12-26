@@ -27,6 +27,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
   categories, with `gamma` and `gower_max_rows`. `cluster.structure` says when a rare value
   of a category makes the count of groups less certain (proposal 0048).
 - `surveyor.testing.synth.with_spikes` and `make_mixed_frame`.
+- statsmodels is a requirement, no longer the extra `ts` (proposal 0049). The extra name
+  stays and is empty.
 - Three clustering checks, category `information`. `cluster.tendency`: whether rows bunch at
   all (Hopkins statistic). `cluster.structure`: the number of groups by the gap statistic,
   silhouette and BIC, and how well they are separated. `cluster.stability`: whether the same

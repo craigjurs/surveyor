@@ -52,6 +52,7 @@ def test_core_dependencies() -> None:
         "pandas>=1.5",
         "scipy>=1.11",
         "scikit-learn>=1.3",
+        "statsmodels>=0.14",
         "pydantic>=2.5",
         "typer>=0.20",
         "jinja2>=3.1",

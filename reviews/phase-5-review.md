@@ -483,6 +483,7 @@ Each of these is a proposal, listed above. Three smaller decisions are not:
 | 0045 | A random walk is rated as an orderly series | Proposed | **no** |
 | 0047 | A check for unusual values in a series, and charts of the series and of the groups | Proposed | yes |
 | 0048 | Counting groups in tables that hold categories | Proposed | the calibration entry yes, a fix **no** |
+| 0049 | statsmodels is a requirement, not an extra | Accepted 2026-12-26 (the owner asked for it) | yes |
 
 Still open from earlier phases: 0009 and 0027.
 

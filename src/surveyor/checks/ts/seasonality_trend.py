@@ -34,7 +34,7 @@ from surveyor.timeseries.stats import (
 )
 
 MIN_POINTS = 20
-NEEDS_EXTRA = "needs statsmodels: install it with pip install 'data-surveyor[ts]'"
+NEEDS_EXTRA = "needs statsmodels, which did not load: install it with pip install statsmodels"
 READINGS = {
     "stationary": "the level is steady: both tests agree",
     "difference": "the level wanders: both tests say to model the changes, not the values",

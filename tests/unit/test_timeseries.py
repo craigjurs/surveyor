@@ -382,7 +382,7 @@ def test_checks_that_need_statsmodels_say_how_to_install_it(
     monkeypatch.setattr(seasonality_trend, "has_statsmodels", lambda: False)
     found = one("ts.seasonality_trend", daily(200))
     assert found.severity is Severity.SKIPPED
-    assert "data-surveyor[ts]" in (found.skipped_reason or "")
+    assert "pip install statsmodels" in (found.skipped_reason or "")
     # The other checks have their own arithmetic and run without it.
     monkeypatch.setattr(stats, "has_statsmodels", lambda: False)
     breaks = one("ts.structural_breaks", synth.with_breaks(synth.make_series(200, "MS", 12)))
