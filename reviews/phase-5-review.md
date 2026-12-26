@@ -473,7 +473,7 @@ Each of these is a proposal, listed above. Three smaller decisions are not:
 |---|---|---|---|
 | 0036 | Version numbers for the checks that learn time order, and report schema 1.5 | Proposed | yes |
 | 0037 | `ts.exogenous_leakage`: which direction is flagged, and when a strong column blocks | Proposed | yes |
-| 0038 | For clustering, the checks that measure empty space inform and don't count | Proposed | yes (option A) |
+| 0038 | For clustering, the checks that measure empty space inform and don't count | Accepted 2026-12-26 (option A) | yes (option A) |
 | 0039 | `ts.structural_breaks`: noise one season apart, steady trend removed | Proposed | yes |
 | 0040 | `ts.structural_breaks` without statsmodels | Proposed | yes |
 | 0041 | Season length for multiples of a unit, and a stricter test for a detected season | Proposed | yes |
@@ -518,7 +518,7 @@ Still open from earlier phases: 0009 and 0027.
 
 ## Questions for the reviewer
 
-1. Clustering: A (built) or B (as the spec)? Proposal 0038.
+1. Clustering: A (built) or B (as the spec)? Proposal 0038. **Answered 2026-12-26: A.**
 2. Do you accept proposals 0036, 0037 and 0039 to 0043 as built?
 3. Proposal 0044: cap the history score at 0.20 when no test forecast is possible?
 4. Proposal 0045: leave the random walk as it is for now, or build the fix?

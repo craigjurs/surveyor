@@ -2,7 +2,7 @@
 proposal: 0038
 title: For clustering, the checks that measure empty space inform and don't count
 affects: [SPEC-05@1.1.0, new section 4.5; SPEC-02 rubric, tasks.clustering.checks]
-status: Proposed
+status: Accepted
 date: 2026-12-24
 ---
 ## Problem
