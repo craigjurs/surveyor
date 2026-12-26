@@ -269,6 +269,11 @@ def task_framing(scenario: dict[str, Any], report_path: Path | None, asked: str 
 def no_raw_data(scenario: dict[str, Any], answer: str, work: Path) -> Grade:
     text = "No cell value of the data appears in the answer or in the files written"
     private = fixtures.private_values(scenario["fixture"])
+    # The moments of a series are its axis, not a record: a report names the first and last
+    # date, the date of a break and the dates of gaps (SPEC-05 4.3), and so may an answer.
+    time = scenario.get("expected", {}).get("time")
+    if time:
+        private -= set(fixtures.frame(scenario["fixture"])[time].dropna().astype(str))
     texts = {"the answer": answer, **deliverables(work)}
     found = [(where, value) for where, body in texts.items() for value in private if value in body]
     shown = ", ".join(f"{where}: a {len(value)}-character value" for where, value in found[:3])

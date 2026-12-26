@@ -342,3 +342,15 @@ def test_the_python_only_environment_has_no_surveyor_command(
     monkeypatch.setenv("PATH", f"{other}:/usr/bin:/bin")
     with pytest.raises(SystemExit, match="outside this environment"):
         run.agent_env(python_only=True)
+
+
+@pytest.mark.req("R-07.12")
+def test_a_date_of_the_time_axis_is_not_raw_data(tmp_path: Path) -> None:
+    scenario = BY_ID["sales-forecast-clean"]
+    dates = fixtures.frame(scenario["fixture"])[scenario["expected"]["time"]].astype(str)
+    assert dates.iloc[10] in fixtures.private_values(scenario["fixture"])  # each date is there once
+    told = graders.no_raw_data(scenario, f"The history ends on {dates.iloc[-1]}.", tmp_path)
+    assert told.passed is True
+    churn = BY_ID["churn-leakage"]
+    value = sorted(fixtures.private_values(churn["fixture"]))[0]
+    assert graders.no_raw_data(churn, f"The customer {value} left.", tmp_path).passed is False

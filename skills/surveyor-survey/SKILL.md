@@ -71,12 +71,20 @@ Map the goal to a task with `references/task-mapping.md`. The short version:
 |---|---|---|
 | predict a category, such as churn or fraud | `classification` | the target column |
 | predict a number, such as price or demand | `regression` | the target column |
+| forecast the next values of a series, such as sales for each day | `forecasting` | the target, the time column and the horizon (how many steps ahead) |
+| find natural groups, such as customer segments | `clustering` | nothing |
 | look at data quality with no model in mind | `any` | nothing |
 
 If something is still missing after that, ask **once**, and only for what is missing. Offer the
 candidates from the profile so the person can confirm instead of typing: "I think the target is
 `churned`. Is that right?" Ask too when the request could mean two different targets or tasks. A
 guess that turns out wrong wastes the whole survey.
+
+For forecasting, the horizon is part of the question: the same file can be ready for a forecast
+7 days ahead and not for 90. If the person gave none, ask for it before you scan, and offer one
+season as a suggestion: "How far ahead do you need the forecast? 7 days would be one weekly
+cycle." Don't pick a horizon yourself and scan: the verdict would answer a question the person
+did not ask.
 
 Ask whether rows belong together (several rows for one customer or patient). If they do, pass that
 column as `groups`. Without it, the leakage and signal checks look better than they should.
