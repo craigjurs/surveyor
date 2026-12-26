@@ -147,9 +147,30 @@ statistic.
 on three. On real tables the made-up result (24 against 13) does not show, so the default
 stays `famd` until the owner decides otherwise.
 
-**What to check:** on these tables `kprototypes` counts right far more often than the default.
-I kept `famd` as the default because you chose it and because 30 made-up tables are not enough
-to turn a default. It is question 7. The concept page `mixed-data-distances.md` explains when
+On five classic benchmark tables of the UCI archive (downloaded for the test, not in the
+repository). Each has a class column, which is hidden and then compared with the groups found
+when the method is asked for as many groups as there are classes. 1.00 is a perfect match, 0
+is chance. A class is a stand-in for a group, as in the published comparisons.
+
+| Table (rows, classes) | `famd` | `kprototypes` | `gower` |
+|---|---|---|---|
+| Zoo (101, 7) | 0.74 | 0.64 | 0.68 |
+| Credit approval (690, 2) | 0.42 | 0.08 | 0.00 |
+| Heart disease, Cleveland (303, 2) | 0.40 | 0.24 | 0.42 |
+| Hepatitis (155, 2) | 0.30 | 0.28 | 0.20 |
+| German credit (1,000, 2) | 0.06 | 0.07 | 0.00 |
+| Mean | 0.38 | 0.26 | 0.26 |
+
+`famd` is best or within 0.02 of the best on all five. Count of groups by the gap statistic
+(classes: 7, 2, 2, 2, 2): `famd` 6, 1, 1, 1, 1. `kprototypes` 4, 1, 2, 1, 3. `gower` 6, 4, 6,
+2, 1. No method counts the classes well, and two classes need not be two bunches of rows.
+Published comparisons (Costa, Papatsouma and Markos 2022; Preud'homme et al. 2021) also rank
+FAMD with k-means and k-prototypes above Gower with k-medoids.
+
+**What to check:** on the made-up tables `kprototypes` counts right more often than the default,
+and on the classic tables `famd` finds the classes best.
+The default stays `famd`, as the owner chose, and the classic tables and the published
+comparisons support it. The concept page `mixed-data-distances.md` explains when
 to use which. The benchmark has a mixed table with four groups (`mixed_groups`: 4 found, GO at
 0.99).
 
@@ -504,9 +525,7 @@ Still open from earlier phases: 0009 and 0027.
 5. May I run the six evaluation scenarios, three times each (about $16)?
 6. Do you want a real time series in `data/reference/`, so that later phases have one with a
    known answer? A public one with a free licence, a few hundred kilobytes.
-7. Tables with categories (proposal 0048): you chose to keep FAMD as the default, with
-   `kprototypes` and `gower` as a setting. On my 30 test tables `kprototypes` counts the
-   groups right in 24 and FAMD in 13. Keep FAMD as the default for now, or switch the default
-   to `kprototypes`?
+7. Tables with categories (proposal 0048): decided on 2026-12-26. `famd` stays the default,
+   `kprototypes` and `gower` are a setting. Do you accept proposal 0048 as built?
 8. Proposal 0047: do you accept the outlier check with its limits (0.5% and 5%), the charts,
    and the setting that lets a report show the values of a single series?

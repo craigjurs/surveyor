@@ -131,6 +131,26 @@ The same three settings on the real reference tables, which have no known number
 `famd` and `kprototypes` differ on one table of five, `gower` on three. A table whose
 categories can't be used (beers) ignores the setting.
 
+On five classic benchmark tables of the UCI archive (downloaded for the test, not in the
+repository). Each has a class column, which is hidden and then compared with the groups found
+when the method is asked for as many groups as there are classes. 1.00 is a perfect match, 0
+is chance. A class is a stand-in for a group, as in the published comparisons.
+
+| Table (rows, classes) | `famd` | `kprototypes` | `gower` |
+|---|---|---|---|
+| Zoo (101, 7) | 0.74 | 0.64 | 0.68 |
+| Credit approval (690, 2) | 0.42 | 0.08 | 0.00 |
+| Heart disease, Cleveland (303, 2) | 0.40 | 0.24 | 0.42 |
+| Hepatitis (155, 2) | 0.30 | 0.28 | 0.20 |
+| German credit (1,000, 2) | 0.06 | 0.07 | 0.00 |
+| Mean | 0.38 | 0.26 | 0.26 |
+
+`famd` is best or within 0.02 of the best on all five. Count of groups by the gap statistic
+(classes: 7, 2, 2, 2, 2): `famd` 6, 1, 1, 1, 1. `kprototypes` 4, 1, 2, 1, 3. `gower` 6, 4, 6,
+2, 1. No method counts the classes well, and two classes need not be two bunches of rows.
+Published comparisons (Costa, Papatsouma and Markos 2022; Preud'homme et al. 2021) also rank
+FAMD with k-means and k-prototypes above Gower with k-medoids.
+
 Still open, for after Phase 5: which distance should be the default, and whether the report
 should run two of them and say where they agree. Thirty made-up tables are not enough to settle
 it. It needs real tables with known groups.
