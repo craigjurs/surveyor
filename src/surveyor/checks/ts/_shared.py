@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Any
+
+import numpy as np
 
 from surveyor.core import cache_keys
 from surveyor.core.context import SurveyContext
@@ -85,3 +88,49 @@ def score_series(
 
 def over_series(text_one: str, text_many: Callable[[], str], panel: Panel) -> str:
     return text_many() if panel.is_panel else text_one
+
+
+FIGURE_POINTS = 400
+
+
+def thinned(values: Any, how: str = "mean") -> tuple[list[int], list[float]]:
+    """A long series as at most ``FIGURE_POINTS`` points for a figure: the step where each
+    stretch starts, and its mean, or with ``how="extreme"`` its value furthest from zero."""
+    y = np.asarray(values, dtype=np.float64)
+    if len(y) <= FIGURE_POINTS:
+        return list(range(len(y))), [float(v) for v in y]
+    edges = np.linspace(0, len(y), FIGURE_POINTS + 1).astype(np.intp)
+    steps, out = [], []
+    for a, b in pairwise(edges):
+        if b > a:
+            part = y[a:b]
+            steps.append(int(a))
+            out.append(float(part.mean() if how == "mean" else part[np.abs(part).argmax()]))
+    return steps, out
+
+
+def line_figure(
+    title: str, y_label: str, series: Sequence[tuple[str, list[int], list[float]]], x_label: str
+) -> dict[str, Any]:
+    return {
+        "title": title,
+        "kind": "line",
+        "data": {
+            "x_label": x_label,
+            "y_label": y_label,
+            "markers": False,
+            "series": [{"name": name, "x": x, "y": y} for name, x, y in series],
+        },
+    }
+
+
+def steps_label(panel: Panel, item: Prepared) -> str:
+    """The x axis of a figure of one series: steps, with the dates of the first and the last."""
+    first = panel.when(item.series, item.stretch.start)
+    last = panel.when(item.series, item.stretch.start + len(item.y) - 1)
+    return f"Time step (0 is {first}, {len(item.y) - 1} is {last})"
+
+
+def draws_values(ctx: SurveyContext, panel: Panel) -> bool:
+    """Figures of the values are for a single series, and only when the settings allow it."""
+    return not panel.is_panel and ctx.config.privacy.show_series_values

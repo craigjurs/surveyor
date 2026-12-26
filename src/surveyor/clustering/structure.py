@@ -14,6 +14,7 @@ from sklearn.metrics import adjusted_rand_score, silhouette_score
 from sklearn.mixture import GaussianMixture
 
 from surveyor.clustering.matrix import ClusterMatrix, Floats
+from surveyor.core.linalg import product
 from surveyor.coverage.geometry import nearest_distance, neighbours, sobol
 
 MAX_PROBES = 500
@@ -255,4 +256,70 @@ def stability(
         "k": k,
         "n_pairs": pairs,
         "n_rows_clustered": n,
+    }
+
+
+MAP_CELLS = (36, 24)
+MAP_ROWS = 20_000
+
+
+def group_map(
+    matrix: ClusterMatrix, k: int, min_count: int, rng: np.random.Generator
+) -> dict[str, Any] | None:
+    """The ``k`` groups of k-means, seen on the two directions that spread the rows most.
+
+    No row is drawn. The plane is cut into cells, a cell is shown when it holds at least
+    ``min_count`` rows, with the colour of the group that most of them belong to and a size that
+    grows with their number. Groups are numbered from the largest. None when the matrix has one
+    dimension or the groups cannot be formed."""
+    if matrix.d < 2 or k < 2 or matrix.n <= k:
+        return None
+    x = matrix.x[_take(matrix.n, MAP_ROWS, rng)]
+    labels = np.asarray(_inertia(x, k, N_INIT, _state(rng))[1])
+    sizes = np.bincount(labels, minlength=k)
+    if (sizes == 0).any():
+        return None
+    order = np.argsort(-sizes, kind="stable")
+    number = np.empty(k, dtype=np.intp)
+    number[order] = np.arange(1, k + 1)
+    centred = x - x.mean(axis=0)
+    _, singular, directions = np.linalg.svd(centred, full_matrices=False)
+    flat = product(centred, directions[:2].T)
+    total = float((singular**2).sum())
+    lo, hi = flat.min(axis=0), flat.max(axis=0)
+    span = np.where(hi > lo, hi - lo, 1.0)
+    cells = np.asarray(MAP_CELLS)
+    place = np.minimum(((flat - lo) / span * cells).astype(np.intp), cells - 1)
+    key = place[:, 0] * cells[1] + place[:, 1]
+    counts = np.zeros((cells[0] * cells[1], k), dtype=np.intp)
+    np.add.at(counts, (key, labels), 1)
+    in_cell = counts.sum(axis=1)
+    shown = np.flatnonzero(in_cell >= min_count)
+    if not len(shown):
+        return None
+    winner = counts[shown].argmax(axis=1)
+    centre_x = lo[0] + (shown // cells[1] + 0.5) / cells[0] * span[0]
+    centre_y = lo[1] + (shown % cells[1] + 0.5) / cells[1] * span[1]
+    largest = float(in_cell[shown].max())
+    series, notes, groups = [], [], []
+    for g in order:
+        mine = winner == g
+        series.append(
+            {
+                "name": f"Group {number[g]}",
+                "x": [float(v) for v in centre_x[mine]],
+                "y": [float(v) for v in centre_y[mine]],
+                "size": [float(8 + 70 * math.sqrt(c / largest)) for c in in_cell[shown][mine]],
+            }
+        )
+        middle = flat[labels == g].mean(axis=0)
+        notes.append({"x": float(middle[0]), "y": float(middle[1]), "text": str(number[g])})
+        groups.append({"group": int(number[g]), "share_of_rows": float(sizes[g] / len(x))})
+    return {
+        "series": series,
+        "annotations": notes,
+        "groups": groups,
+        "variance_shown": float((singular[:2] ** 2).sum() / total) if total > 0 else 0.0,
+        "share_of_rows_drawn": float(in_cell[shown].sum() / len(x)),
+        "k": k,
     }

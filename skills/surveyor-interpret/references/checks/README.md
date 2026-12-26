@@ -42,5 +42,6 @@
 | [`ts.history`](ts.history.md) | Length of the history | temporal |
 | [`ts.index_integrity`](ts.index_integrity.md) | Time index | temporal |
 | [`ts.intermittency`](ts.intermittency.md) | Zeros and sporadic demand | temporal |
+| [`ts.outliers`](ts.outliers.md) | Unusual values in the series | temporal |
 | [`ts.seasonality_trend`](ts.seasonality_trend.md) | Season, trend and steadiness | temporal |
 | [`ts.structural_breaks`](ts.structural_breaks.md) | Changes of level | temporal |

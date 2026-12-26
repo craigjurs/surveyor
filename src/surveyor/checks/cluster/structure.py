@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from surveyor.checks.cluster._shared import NO_MATRIX, TASKS, build, structure
+from surveyor.clustering.structure import group_map
 from surveyor.core.check import Check, CheckResult, Explanation
 from surveyor.core.context import SurveyContext
 from surveyor.core.registry import register_check
@@ -33,7 +34,7 @@ class ClusterStructure(Check):
         "clear segments.",
         analogy="Sorting laundry into piles. Whites and colours make two clear piles. "
         "Sorting a heap of greys by shade gives as many piles as you care to make.",
-        learn_more=["gap-statistic", "silhouette"],
+        learn_more=["gap-statistic", "silhouette", "mixed-data-distances"],
     )
 
     def run(self, ctx: SurveyContext) -> CheckResult:
@@ -68,6 +69,20 @@ class ClusterStructure(Check):
                 f"{found.best_silhouette:.2f} at {found.k_silhouette} groups. {agreement}"
             )
         advice = []
+        rare = matrix.note.get("rare_value_columns") or []
+        if rare and matrix.source == "famd":
+            confidence = min(confidence, 0.5)
+            names = ", ".join(rare[:5]) + (" and others" if len(rare) > 5 else "")
+            summary += (
+                " The count is less certain here: a category column holds a value that fewer "
+                "than 1 row in 10 has."
+            )
+            advice.append(
+                f"A rare value weighs heavily in this way of measuring distance ({names}). "
+                "Run the survey again with clustering.mixed_distance set to 'kprototypes', "
+                "where every category mismatch costs the same, and compare the number of "
+                "groups. If the two agree, trust it."
+            )
         if found.k_gap == 1:
             advice.append(
                 "Treat any segments as a convenience, not as a finding: the data does not "
@@ -106,6 +121,30 @@ class ClusterStructure(Check):
                 }
             ],
         }
+        drawn = group_map(
+            matrix, found.k_star, ctx.config.privacy.min_label_count, ctx.rng_for("cluster.map")
+        )
+        if drawn is not None:
+            doubt = " The gap statistic does not support this split." if found.k_gap == 1 else ""
+            evidence["groups"] = drawn["groups"]
+            evidence["map"] = {
+                key: drawn[key] for key in ("k", "variance_shown", "share_of_rows_drawn")
+            }
+            evidence["_figures"].append(
+                {
+                    "title": f"Map of the {drawn['k']} groups, numbered from the largest, on "
+                    "the two directions that spread the rows most. Each dot is a cell of at "
+                    f"least {ctx.config.privacy.min_label_count} rows, and no single row is "
+                    f"drawn.{doubt}",
+                    "kind": "scatter",
+                    "data": {
+                        "x_label": "First direction",
+                        "y_label": "Second direction",
+                        "series": drawn["series"],
+                        "annotations": drawn["annotations"],
+                    },
+                }
+            )
         return self.result(
             score=score,
             confidence=confidence,

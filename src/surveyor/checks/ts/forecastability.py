@@ -20,7 +20,7 @@ from surveyor.core.registry import register_check
 from surveyor.core.scoring import ramp
 from surveyor.timeseries.panel import MIN_TIMES, build_panel
 from surveyor.timeseries.stats import ljung_box, spectral_entropy
-from surveyor.timeseries.timing import acf
+from surveyor.timeseries.timing import acf, pacf
 
 MIN_POINTS = 16
 SHOWN_LAGS = 60
@@ -107,23 +107,40 @@ class Forecastability(Check):
         if not panel.is_panel:
             lags = min(SHOWN_LAGS, max(2 * m, 20), len(items[0].y) - 1)
             r = acf(items[0].y, lags)
-            evidence["_figures"] = [
-                {
-                    "title": "How much the series looks like itself some steps earlier "
-                    "(autocorrelation)",
+            partial = pacf(items[0].y, lags)
+            band = 1.96 / float(np.sqrt(len(items[0].y)))
+            evidence["noise_band"] = band
+
+            def bars(title: str, name: str, values: Any) -> dict[str, Any]:
+                return {
+                    "title": title,
                     "kind": "bar",
                     "data": {
                         "x_label": "Steps earlier (lag)",
-                        "y_label": "Autocorrelation",
+                        "y_label": name,
                         "series": [
                             {
-                                "name": "Autocorrelation",
-                                "x": list(range(1, len(r))),
-                                "y": [float(v) for v in r[1:]],
+                                "name": name,
+                                "x": list(range(1, len(values))),
+                                "y": [float(v) for v in values[1:]],
                             }
                         ],
                     },
                 }
+
+            evidence["_figures"] = [
+                bars(
+                    "How much the series looks like itself some steps earlier "
+                    f"(autocorrelation). Bars within {band:.2f} of zero are noise",
+                    "Autocorrelation",
+                    r,
+                ),
+                bars(
+                    "What each lag still adds once the shorter lags are accounted for "
+                    "(partial autocorrelation)",
+                    "Partial autocorrelation",
+                    partial,
+                ),
             ]
         advice = []
         if score < self._pass_at:

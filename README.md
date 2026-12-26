@@ -71,12 +71,13 @@ surveyor scan sales.csv --task forecasting --target units --time day --horizon 1
 
 The report then says whether the time steps are regular, where periods are missing, whether the
 history is long enough for that horizon, how much of the series is pattern and how much is noise,
-what the simplest forecasts achieve, and whether another column holds the answer. For many series
+what the simplest forecasts achieve, which values stand apart from the rest, and whether another
+column holds the answer. The HTML report draws the series with its trend and seasonal pattern. For many series
 in one table, name the column that tells them apart with `--groups store`.
 
 To look for groups in a table with no target, use `--task clustering`. The report says whether
 the rows bunch at all, how many groups there are by three methods, and whether the same groups
-come back from a different part of the data.
+come back from a different part of the data, and draws a numbered map of them.
 
 To compare with the data the model will meet later, give a sample of it with `reference=` or
 `--reference`: the report then says which part of that data your rows don't cover. If several

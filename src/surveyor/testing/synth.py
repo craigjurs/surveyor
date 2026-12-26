@@ -491,6 +491,63 @@ def with_breaks(
     return out
 
 
+def with_spikes(
+    df: pd.DataFrame, n: int, size: float = 10.0, seed: int = 0, *, target: str = SERIES
+) -> pd.DataFrame:
+    """Unusual values: ``n`` rows of ``target``, picked at random, move up or down by ``size``
+    times the standard deviation of its step-to-step changes."""
+    if n < 0 or n > len(df):
+        raise ValueError(f"n must be between 0 and the {len(df)} rows, not {n}")
+    rng = child_generator(seed, "synth:with_spikes")
+    out = df.copy()
+    values = out[target].to_numpy(dtype=np.float64, copy=True)
+    spread = float(np.nanstd(np.diff(values))) or 1.0
+    rows = rng.choice(len(values), size=n, replace=False)
+    values[rows] += size * spread * rng.choice([-1.0, 1.0], size=n)
+    out[target] = values
+    return out
+
+
+def make_mixed_frame(
+    n: int = 600,
+    centers: int = 4,
+    signal: str = "both",
+    seed: int = 0,
+    *,
+    purity: float = 0.8,
+    number_scales: Sequence[float] = (1.0, 1.0, 1.0),
+) -> pd.DataFrame:
+    """Clustered data with numbers and categories: three number columns ``n0..n2`` and three
+    category columns ``c0..c2``, in ``centers`` groups of equal size (2 to 4).
+
+    ``signal`` says where the groups show: ``both``, ``numbers`` (the categories are noise with
+    3, 5 and 20 values) or ``categories`` (the numbers are noise). A category column that
+    carries the groups names the group of a row with probability ``purity`` and a random value
+    otherwise. ``number_scales`` multiplies the number columns, to put them on unlike scales.
+    The column ``group`` holds the answer: drop it before a survey."""
+    if not 2 <= centers <= 4:
+        raise ValueError(f"centers must be 2, 3 or 4, not {centers}")
+    if signal not in ("both", "numbers", "categories"):
+        raise ValueError(f"signal must be both, numbers or categories, not {signal!r}")
+    _check_rate(purity)
+    rng = child_generator(seed, "synth:make_mixed_frame")
+    group = np.arange(n) % centers
+    corners = np.array([[0, 0, 0], [4, 0, 4], [0, 4, 4], [4, 4, 0]], dtype=np.float64)
+    numbers = rng.normal(0.0, 1.0, (n, 3))
+    if signal != "categories":
+        numbers += corners[group]
+    data: dict[str, Any] = {f"n{i}": numbers[:, i] * scale for i, scale in enumerate(number_scales)}
+    for i, levels in enumerate((3, 5, 20)):
+        if signal == "numbers":
+            codes = rng.integers(0, levels, n)
+        else:
+            codes = np.where(rng.random(n) < purity, group, rng.integers(0, centers, n))
+        data[f"c{i}"] = [f"v{code}" for code in codes]
+    data["group"] = group
+    frame = pd.DataFrame(data)
+    return frame.iloc[rng.permutation(n)].reset_index(drop=True)
+
+
 # Phase 6. SPEC-00 gives these as "(...)", so their parameters are provisional.
 
 

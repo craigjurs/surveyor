@@ -5,6 +5,10 @@ A spec is ``{"title", "kind", "data"}`` with ``kind`` one of ``line``, ``bar`` o
     data = {"x_label": str, "y_label": str,
             "series": [{"name": str, "x": [...], "y": [...]}, ...]}
 
+Three optional keys: ``data["markers"] = False`` draws lines without a dot on every point (for
+long series), a scatter series may carry ``"size"`` (one marker area for each point), and
+``data["annotations"] = [{"x", "y", "text"}, ...]`` writes labels into the plot.
+
 Without matplotlib, or for a spec this module cannot draw, the report shows the data as a table.
 """
 
@@ -20,7 +24,18 @@ from typing import Any
 logger = logging.getLogger("surveyor.report")
 
 KINDS = ("line", "bar", "scatter")
-_COLOURS = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647")
+_COLOURS = (
+    "#257de0",
+    "#f47230",
+    "#00b894",
+    "#f2a600",
+    "#ee7fac",
+    "#008a17",
+    "#6a4ce2",
+    "#ec4647",
+    "#5c6b7a",
+    "#8a5a2b",
+)
 _INK = "#7a7a7a"  # readable on both the light and the dark page
 _METADATA = re.compile(r"<metadata>.*?</metadata>", re.DOTALL)
 
@@ -65,6 +80,7 @@ def _series(spec: Mapping[str, Any]) -> list[Mapping[str, Any]]:
             and isinstance(s.get("x"), list)
             and isinstance(s.get("y"), list)
             and len(s["x"]) == len(s["y"])
+            and ("size" not in s or (isinstance(s["size"], list) and len(s["size"]) == len(s["x"])))
         ):
             return []
     return series
@@ -93,15 +109,34 @@ def _draw(spec: Mapping[str, Any], series: list[Mapping[str, Any]]) -> str:
             name = str(s.get("name", ""))
             y = [float("nan") if v is None else v for v in s["y"]]
             if kind == "line":
-                axes.plot(s["x"], y, color=colour, linewidth=2, marker="o", label=name)
+                dots = data.get("markers", True)
+                axes.plot(
+                    s["x"],
+                    y,
+                    color=colour,
+                    linewidth=2 if dots else 1.4,
+                    marker="o" if dots else None,
+                    label=name,
+                )
             elif kind == "scatter":
-                axes.scatter(s["x"], y, color=colour, s=36, label=name)
+                axes.scatter(s["x"], y, color=colour, s=s.get("size", 36), label=name, linewidths=0)
             else:
                 offset = (i - (len(series) - 1) / 2) * width
                 places = [p + offset for p in range(len(y))]
                 axes.bar(places, y, width * 0.92, color=colour, label=name)
         if kind == "bar":
             axes.set_xticks(range(len(series[0]["x"])), [str(x) for x in series[0]["x"]])
+        for note in data.get("annotations") or []:
+            axes.annotate(
+                str(note["text"]),
+                (note["x"], note["y"]),
+                ha="center",
+                va="center",
+                fontsize=11,
+                fontweight="bold",
+                color="#111111",
+                bbox={"boxstyle": "circle,pad=0.25", "fc": "#ffffff", "ec": _INK, "alpha": 0.9},
+            )
         axes.set_xlabel(str(data.get("x_label") or ""))
         axes.set_ylabel(str(data.get("y_label") or ""))
         axes.spines[["top", "right"]].set_visible(False)

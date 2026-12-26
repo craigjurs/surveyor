@@ -12,15 +12,21 @@ from surveyor.checks.ts._shared import (
     FORECASTING,
     REQUIRES,
     TOO_FEW_TIMES,
+    Prepared,
+    draws_values,
+    line_figure,
     preparation_note,
     prepared,
+    steps_label,
+    thinned,
 )
 from surveyor.core.check import Check, CheckResult, Explanation
 from surveyor.core.context import SurveyContext
 from surveyor.core.registry import register_check
-from surveyor.timeseries.panel import MIN_TIMES, build_panel
+from surveyor.timeseries.panel import MIN_TIMES, Panel, build_panel
 from surveyor.timeseries.stats import (
     STRONG,
+    Decomposition,
     differences_needed,
     has_statsmodels,
     stationarity,
@@ -69,9 +75,11 @@ class SeasonalityTrend(Check):
             return self.skip(f"needs {MIN_POINTS} observations in a row that are not all equal")
         m = panel.m
         trend, season, readings, orders = [], [], [], []
+        first_parts = None
         for item in items:
             parts = stl(item.y, m)
             if parts is not None:
+                first_parts = first_parts or parts
                 trend.append(parts.trend_strength)
                 season.append(parts.seasonal_strength)
             readings.append(stationarity(item.y)["reading"])
@@ -126,5 +134,39 @@ class SeasonalityTrend(Check):
                 f"Difference the series {'once' if order == 1 else 'twice'} for models that "
                 "need a steady level, such as ARIMA without its own differencing."
             )
+        if draws_values(ctx, panel):
+            evidence["_figures"] = self._figures(panel, items[0], first_parts, m)
         result = self.info(summary=". ".join(sentences) + ".", evidence=evidence)
         return result.model_copy(update={"recommendations": advice})
+
+    @staticmethod
+    def _figures(
+        panel: Panel, item: Prepared, parts: Decomposition | None, m: int
+    ) -> list[dict[str, Any]]:
+        """The series, and when it could be split, its trend, its season and what is left."""
+        x_label = steps_label(panel, item)
+        steps, values = thinned(item.y)
+        if parts is None:
+            return [line_figure("The series", "Value", [("Series", steps, values)], x_label)]
+        cycle = [float(parts.seasonal[np.arange(len(item.y)) % m == k].mean()) for k in range(m)]
+        cycle_steps, cycle_values = thinned(cycle)
+        return [
+            line_figure(
+                "The series and its trend (STL)",
+                "Value",
+                [("Series", steps, values), ("Trend", *thinned(parts.trend))],
+                x_label,
+            ),
+            line_figure(
+                f"The seasonal pattern: the average effect of each place in the season of {m}",
+                "Effect on the value",
+                [("Season", cycle_steps, cycle_values)],
+                "Place in the season",
+            ),
+            line_figure(
+                "What is left once trend and season are taken out (remainder)",
+                "Remainder",
+                [("Remainder", *thinned(parts.remainder, how="extreme"))],
+                x_label,
+            ),
+        ]

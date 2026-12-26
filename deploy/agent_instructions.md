@@ -400,6 +400,7 @@ The `investigate` field holds the slugs. The playbook is `references/playbooks/<
 | `forecast-readiness` | `ts.history`, `ts.forecastability`, `ts.seasonality_trend`, `ts.baseline_backtest` |
 | `intermittent-demand-options` | `ts.intermittency` |
 | `break-review` | `ts.structural_breaks` |
+| `series-outlier-review` | `ts.outliers` |
 | `time-leakage-forensics` | `ts.exogenous_leakage` |
 
 If the person did not name a finding, take the first entry of the digest's priority list:
@@ -607,6 +608,7 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `marchenko-pastur.md`: For a table of independent noise, the Marchenko-Pastur law says how large the largest eigenvalue can get, so any eigenvalue above that edge points to real structure.
 - `mase-and-baselines.md`: A baseline is the simplest forecast anyone could make, and MASE is an error measure that says how a forecast compares with such a simple one, so that 1 always means "no better than naive".
 - `missing-data.md`: How much is missing matters, and why it's missing matters more.
+- `mixed-data-distances.md`: To look for groups, Surveyor has to say how far apart two rows are, and for a table that mixes numbers with categories there are three common ways to say it, each with its own blind spot.
 - `mrmr.md`: Minimum redundancy, maximum relevance (mRMR) orders features so that each next one tells much about the target and little that the features before it already told.
 - `mutual-information.md`: Mutual information measures how much knowing one column reduces the uncertainty about another, whatever the shape of their relation.
 - `parallel-analysis.md`: Parallel analysis counts the directions in a dataset that are stronger than the strongest directions of the same columns after all relations between them have been destroyed.
@@ -626,6 +628,7 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `stl-decomposition.md`: STL splits a series into three parts that add up to it again: a slow trend, a pattern that repeats every season, and what is left over.
 - `structural-breaks.md`: A structural break is a moment after which a series runs at a different level, so that what came before no longer describes what comes next.
 - `time-leakage.md`: Time leakage is a column that holds information from the moment you are forecasting, or from after it, so that a model looks excellent in testing and has nothing to work with in use.
+- `time-series-outliers.md`: An unusual value (an outlier) in a time series is one that stands far apart from its neighbours in time, after the season and the level of the series are accounted for.
 
 ## Playbooks
 
@@ -649,6 +652,7 @@ One for each kind of finding, in `surveyor-investigate/references/playbooks/`. T
 - `outlier-review.md`
 - `redundancy-pruning.md`
 - `relevance-deep-dive.md`
+- `series-outlier-review.md`
 - `signal-diagnosis.md`
 - `size-options.md`
 - `structure-check.md`

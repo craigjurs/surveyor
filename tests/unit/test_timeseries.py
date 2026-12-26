@@ -1,4 +1,4 @@
-"""Time handling and the nine time series checks (SPEC-05 4.2 to 4.4 and section 7)."""
+"""Time handling and the ten time series checks (SPEC-05 4.2 to 4.4 and section 7)."""
 
 from __future__ import annotations
 
@@ -20,10 +20,11 @@ from surveyor.core.runner import Runner
 from surveyor.core.scoring import Verdict
 from surveyor.core.task import TaskSpec, TaskType
 from surveyor.profile import infer_schema
+from surveyor.report import figures
 from surveyor.report.models import Report
 from surveyor.testing import synth
 from surveyor.testing.asserts import assert_detects
-from surveyor.timeseries import stats
+from surveyor.timeseries import stats, timing
 from surveyor.timeseries.panel import build_panel, clean, combine
 from surveyor.timeseries.timing import (
     acf,
@@ -42,6 +43,7 @@ CHECKS = [
     "ts.history",
     "ts.index_integrity",
     "ts.intermittency",
+    "ts.outliers",
     "ts.seasonality_trend",
     "ts.structural_breaks",
 ]
@@ -721,3 +723,97 @@ def test_the_advice_carries_good_forecasting_practice() -> None:
     assert any("more than one season" in r for r in hourly.recommendations)
     pooled = one("ts.history", panel_frame([150] * 6), groups=["store"])
     assert any("one model trained on all" in r for r in pooled.recommendations)
+
+
+# ---------------------------------------------------------------- unusual values and figures
+
+
+def test_noise_has_no_unusual_values_and_planted_spikes_are_all_found() -> None:
+    clean = synth.make_series(730, "D", season=7, noise=2.0, seed=3)
+    assert len(stats.unusual_values(clean["y"].to_numpy(), 7)["positions"]) <= 3
+    for n in (3, 15, 60):
+        spiked = synth.with_spikes(clean, n, size=10.0, seed=n)
+        planted = set(np.flatnonzero(spiked["y"].to_numpy() != clean["y"].to_numpy()))
+        marked = set(stats.unusual_values(spiked["y"].to_numpy(), 7)["positions"].tolist())
+        assert planted <= marked
+        assert len(marked) <= n + 3
+
+
+@pytest.mark.parametrize("kind", ["walk", "trend", "smooth"])
+def test_wandering_and_rising_series_are_not_read_as_unusual(kind: str) -> None:
+    rng = np.random.default_rng(5)
+    noise = rng.standard_normal(2000)
+    y = {
+        "walk": noise.cumsum(),
+        "trend": 0.5 * np.arange(2000) + noise,
+        "smooth": np.convolve(noise, np.ones(5) / 5, mode="same"),
+    }[kind]
+    assert len(stats.unusual_values(y, 1)["positions"]) <= 4
+
+
+def test_the_outlier_score_falls_as_spikes_are_added() -> None:
+    clean = synth.make_series(730, "D", season=7, noise=2.0, seed=1)
+    scores = []
+    for n in (0, 8, 20, 60):
+        found = one("ts.outliers", synth.with_spikes(clean, n, size=10.0, seed=2), horizon=14)
+        assert found.score is not None
+        scores.append(found.score)
+        assert abs(found.evidence["n_outliers"] - n) <= 3
+    assert scores == sorted(scores, reverse=True)
+    assert scores[0] >= 0.95
+    assert scores[-1] <= 0.1
+
+
+def test_a_recent_spike_and_its_direction_are_reported() -> None:
+    frame = synth.make_series(400, "D", season=7, noise=1.0, seed=4)
+    frame.loc[len(frame) - 3, "y"] += 80.0
+    found = one("ts.outliers", frame, horizon=14)
+    assert found.evidence["recent_outliers"] >= 1
+    assert found.evidence["n_above"] >= 1
+    assert found.evidence["largest_outlier_dates"][-1] == f"{frame['time'].iloc[-3]:%Y-%m-%d}"
+    assert any("most recent" in line for line in found.recommendations)
+    assert found.evidence["_figures"][0]["kind"] == "scatter"
+
+
+def test_a_short_or_flat_series_skips_the_outlier_check() -> None:
+    flat = synth.make_series(200, "D", season=1).assign(y=5.0)
+    assert one("ts.outliers", flat).severity is Severity.SKIPPED
+
+
+def test_partial_autocorrelation_of_a_series_that_follows_its_last_value() -> None:
+    rng = np.random.default_rng(0)
+    y = np.zeros(20_000)
+    for i in range(1, len(y)):
+        y[i] = 0.7 * y[i - 1] + rng.standard_normal()
+    found = timing.pacf(y, 10)
+    assert found[0] == 1.0
+    assert found[1] == pytest.approx(0.7, abs=0.03)
+    assert np.abs(found[2:]).max() < 0.04
+    assert not timing.pacf(np.ones(50), 5).any()
+    statsmodels = pytest.importorskip("statsmodels.tsa.stattools")
+    theirs = statsmodels.pacf(y, nlags=10, method="ldbiased")
+    assert found == pytest.approx(theirs, abs=1e-6)
+
+
+def test_one_series_is_drawn_with_trend_season_and_both_correlation_charts() -> None:
+    pytest.importorskip("statsmodels")
+    frame = synth.make_series(730, "D", season=7, noise=2.0, seed=1)
+    drawn = one("ts.seasonality_trend", frame).evidence["_figures"]
+    assert [f["kind"] for f in drawn] == ["line", "line", "line"]
+    assert [s["name"] for s in drawn[0]["data"]["series"]] == ["Series", "Trend"]
+    assert len(drawn[1]["data"]["series"][0]["y"]) == 7
+    assert all(len(s["x"]) <= 400 for f in drawn for s in f["data"]["series"])
+    bars = one("ts.forecastability", frame).evidence["_figures"]
+    assert [f["data"]["y_label"] for f in bars] == ["Autocorrelation", "Partial autocorrelation"]
+    for figure in [*drawn, *bars]:
+        assert figures.to_table(figure) is not None
+        if figures.has_matplotlib():
+            assert figures.to_svg(figure) is not None
+
+
+def test_the_values_of_a_series_are_not_drawn_when_the_settings_forbid_it() -> None:
+    pytest.importorskip("statsmodels")
+    frame = synth.with_spikes(synth.make_series(400, "D", season=7, seed=2), 10, seed=1)
+    for check in ("ts.seasonality_trend", "ts.outliers"):
+        found = one(check, frame, {"privacy": {"show_series_values": False}})
+        assert "_figures" not in found.evidence

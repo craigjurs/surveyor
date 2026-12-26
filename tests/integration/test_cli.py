@@ -50,7 +50,7 @@ def test_scan_writes_both_reports(iris_path: Path, tmp_path: Path) -> None:
     assert ran == INFORMATION
     others = [r for r in report.results if r.check_id not in QUALITY + COVERAGE + INFORMATION]
     assert {r.skipped_reason for r in others} == {"does not apply to task 'any'"}
-    assert "24 more for other tasks" in done.stdout
+    assert "25 more for other tasks" in done.stdout
     assert "target.signal" not in done.stdout
     assert "Number of rows" in (tmp_path / "surveyor-report.html").read_text(encoding="utf-8")
     # Iris has a real gap between one species and the other two, and coverage.holes finds it.

@@ -66,6 +66,9 @@ class PrivacyConfig(_Section):
     show_series_ids: bool = False
     """Name the weakest series of a panel by their own IDs. Without it a report shows a short
     code made from the ID (SPEC-05 4.4)."""
+    show_series_values: bool = True
+    """Draw a single series, its trend, its season and its unusual values in the report. Turn
+    it off when the values of the series themselves must not leave the data."""
 
 
 class ReportConfig(_Section):
@@ -140,6 +143,17 @@ class ClusteringConfig(_Section):
     bootstrap: int = Field(default=10, ge=2)
     """Pairs of subsamples that ``cluster.stability`` compares, and reference sets of the gap
     statistic."""
+    mixed_distance: Literal["famd", "kprototypes", "gower"] = "famd"
+    """How the distance between two rows is measured when the table holds categories.
+    ``famd``: every column counts about the same, and a rare value of a category weighs more.
+    ``kprototypes``: numbers on one scale, and every mismatch of a category costs ``gamma``.
+    ``gower``: a number counts as its share of the range of its column, a category as same or
+    different, over at most ``gower_max_rows`` rows. A table of numbers alone ignores this."""
+    gamma: float = Field(default=0.5, gt=0)
+    """``kprototypes``: the cost of one mismatch, in squared standard deviations of a number
+    column. 0.5 is the default of Huang's method for standardised numbers."""
+    gower_max_rows: int = Field(default=2000, ge=100, le=5000)
+    """``gower``: the most rows that are compared with each other."""
 
 
 class TimeseriesConfig(_Section):

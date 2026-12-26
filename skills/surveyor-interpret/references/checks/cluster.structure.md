@@ -23,3 +23,4 @@
 
 - [gap-statistic](../concepts/gap-statistic.md)
 - [silhouette](../concepts/silhouette.md)
+- [mixed-data-distances](../concepts/mixed-data-distances.md)

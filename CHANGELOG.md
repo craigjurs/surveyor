@@ -10,14 +10,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 ### Added
 
 - Tasks `forecasting`, `clustering` and `representation` (SPEC-05).
-- Nine time series checks, category `temporal`. `ts.index_integrity`: times that can't be read,
+- Ten time series checks, category `temporal`. `ts.index_integrity`: times that can't be read,
   repeated times, uneven steps. `ts.gaps`: missing periods. `ts.history`: whether the history is
   long enough for the horizon. `ts.forecastability`: how much of the series is pattern and how
   much is noise. `ts.seasonality_trend`: strength of season and trend, and whether the level
   wanders. `ts.baseline_backtest`: what the naive, seasonal naive and drift forecasts achieve.
   `ts.intermittency`: demand with many zero periods. `ts.structural_breaks`: changes of level,
   and how much history there is since the last one. `ts.exogenous_leakage`: columns that hold
-  the target of the same moment, or show it ahead of time.
+  the target of the same moment, or show it ahead of time. `ts.outliers`: values that stand
+  apart from their neighbours once season and level are taken out (proposal 0047).
+- Charts in the HTML report: a numbered map of the groups (cells of at least five rows, no
+  single row), the series with its trend, its seasonal pattern and its remainder, the partial
+  autocorrelation, and the series with its unusual values marked. `privacy.show_series_values`
+  turns the charts of the values off.
+- `[clustering] mixed_distance`: `famd` (default), `kprototypes` or `gower` for tables with
+  categories, with `gamma` and `gower_max_rows`. `cluster.structure` says when a rare value
+  of a category makes the count of groups less certain (proposal 0048).
+- `surveyor.testing.synth.with_spikes` and `make_mixed_frame`.
 - Three clustering checks, category `information`. `cluster.tendency`: whether rows bunch at
   all (Hopkins statistic). `cluster.structure`: the number of groups by the gap statistic,
   silhouette and BIC, and how well they are separated. `cluster.stability`: whether the same
@@ -36,7 +45,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 - The advice of the time series checks carries good forecasting practice: test on later
   periods and never on a random split, keep the simple forecasts in every comparison, average
   a few models, give a range. Concept page `forecasting-good-practice`.
-- Fourteen concept pages, six investigation playbooks (`time-index-repair`,
+- Sixteen concept pages, seven investigation playbooks (`time-index-repair`,
   `forecast-readiness`, `intermittent-demand-options`, `break-review`,
   `time-leakage-forensics`, `cluster-validity`) and two glossary sections.
 

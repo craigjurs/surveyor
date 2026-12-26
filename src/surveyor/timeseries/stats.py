@@ -339,3 +339,47 @@ def peak_lag(profile: Floats) -> tuple[int, float]:
         if np.isfinite(r) and abs(r) > abs(best) + 1e-9:
             best, at = float(r), lag
     return at, best
+
+
+# ---------------------------------------------------------------- unusual values
+
+OUTLIER_FENCE = 3.0
+"""Hyndman's rule in ``tsoutliers``: a remainder further than 3 interquartile ranges beyond the
+quartiles is unusual. For bell-shaped noise that is 4.7 standard deviations from the middle."""
+FENCE_IN_SD = 0.6745 + OUTLIER_FENCE * 1.349
+
+
+def unusual_values(y: Floats, m: int) -> dict[str, Any]:
+    """Values that stand apart from their neighbours once season and level are taken out.
+
+    The season goes out as in ``without_season``. The level is a running median over one season
+    (at least 7 steps), which a single spike can't move. What is left is compared with the usual
+    size of a step of the series: the median absolute change from one value to the next and
+    from one season to the next, scaled to a standard deviation. A running median returns many
+    of its own inputs, so the quartiles of what is left would read the noise as too small. When
+    more than half of the steps are exactly zero, the standard deviation of what is left takes
+    the place of the step size."""
+    import pandas as pd
+
+    level, method = without_season(y, m)
+    window = min(max(m, 7), max(3, len(y) // 3)) | 1
+    smooth = pd.Series(level).rolling(window, center=True, min_periods=1).median().to_numpy()
+    rest = level - smooth
+    # Taking the season out smooths the series a little, so the steps of ``level`` alone read
+    # the noise as too small. The series one season apart has its full noise.
+    sigma = math.sqrt(max(noise_variance(level), noise_variance(y, m) if m > 1 else 0.0))
+    rule = "step size"
+    if sigma <= 0:
+        sigma, rule = float(rest.std()), "spread"
+    middle = float(np.median(rest))
+    reach = max(FENCE_IN_SD * sigma, 1e-300)
+    above, below = rest > middle + reach, rest < middle - reach
+    return {
+        "positions": np.flatnonzero(above | below),
+        "size": np.abs(rest - middle) / reach,
+        "n_above": int(above.sum()),
+        "n_below": int(below.sum()),
+        "rule": rule,
+        "season_removed_by": method,
+        "window": int(window),
+    }

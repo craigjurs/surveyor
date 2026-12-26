@@ -6,7 +6,7 @@ Until now Surveyor answered one kind of question: "can I predict this column fro
 Phase 5 adds two more.
 
 - **"Can this series be forecast?"** You have sales for each day and want the next 14 days.
-  Nine new checks, in a new part of the report called "temporal".
+  Ten new checks, in a new part of the report called "temporal".
 - **"Are there natural groups in this table?"** You want to split customers into segments and
   there is no column to predict. Three new checks.
 
@@ -77,6 +77,114 @@ You don't need to read code. These are the points where your judgement matters.
 6. **Evaluation budget.** Six scenarios, three runs each, is 18 agent runs. The last run of 12
    cost $10.71, so expect about $16.
 
+## Added on 2026-12-26 at the owner's request
+
+After the first version of this packet the owner asked four things in the thread. All four are
+in this pull request. Nothing of the earlier work changed, except that every forecasting score
+moved by 0.01 to 0.03, because the temporal part is now the average of ten checks.
+
+### 1. Are categories handled by a method made for them?
+
+I compared the method that is built (FAMD with k-means) with the two the owner named, on 30
+tables with 4 known groups. The number says how well the true groups are found (1.00 is
+perfect, 0 is chance).
+
+| Situation | FAMD + k-means (built) | k-prototypes | Gower + k-medoids |
+|---|---|---|---|
+| Groups show in numbers and categories | 1.00 | 1.00 | 0.95 |
+| Groups only in numbers, categories are noise | 0.98 | 0.98 | **0.05** |
+| Groups only in categories, numbers are noise | 0.92 | **0.04** | 0.93 |
+| One number in thousands, one in thousandths | 1.00 | 1.00 (0.30 without rescaling) | 0.95 |
+| Noise categories with a rare value (95% / 5%) | 0.99 | 0.99 | **0.64** |
+
+FAMD is the only one that never collapses when it is told how many groups to find. **But
+counting the groups is a second step, and there it goes wrong**: with a rare value the report
+says "one group" although four clear groups exist, and with groups only in categories it says
+one or two.
+
+The owner chose to keep FAMD as the default and asked for the other two as an option. Built:
+
+- **A setting, `clustering.mixed_distance`**, with the values `famd`, `kprototypes` and
+  `gower`. It swaps how the distance between two rows is measured. The three checks run the
+  same way on top, so the answers can be compared. Surveyor uses the distance of those methods,
+  not their original programs. In a configuration file:
+
+  ```toml
+  [clustering]
+  mixed_distance = "kprototypes"
+  ```
+
+- **A note in the report.** With `famd`, when a category has a value that fewer than 1 row in
+  10 holds, `cluster.structure` says that the count is less certain, halves its confidence and
+  recommends a second run with `kprototypes`.
+
+All three settings on the same 30 tables. "Count" is the number of groups the report gives for
+each of the 5 tables. The right answer is 4, and 1 in the last row.
+
+| Situation | `famd` | `kprototypes` | `gower` |
+|---|---|---|---|
+| Groups in numbers and categories | 4, 4, 4, **1**, 4 | 4, 4, 4, 4, 4 | 4, 4, 4, 4, 4 |
+| Groups only in numbers | 4, 4, 4, 4, 4 | 4, 4, 4, 4, 4 | **3, 3, 3, 3, 3** (groups not found) |
+| Groups only in categories | **1, 2, 1, 1, 1** | **1, 1, 1, 1, 1** (groups not found) | 4, **7, 5, 10, 5** |
+| Unlike scales | 4, 4, 4, **1**, 4 | 4, 4, 4, 4, 4 | 4, 4, 4, 4, 4 |
+| Rare value | **1, 1, 1, 1, 1** | 4, 4, 4, 4, **1** | **1, 1, 1, 1, 1** |
+| No groups | 1, 1, 1, 1, 1 | 1, 1, 1, 1, 1 | **3, 3, 3, 3, 3** |
+| Right count | 13 of 30 | 24 of 30 | 11 of 30 |
+
+**What to check:** on these tables `kprototypes` counts right far more often than the default.
+I kept `famd` as the default because you chose it and because 30 made-up tables are not enough
+to turn a default. It is question 7. The concept page `mixed-data-distances.md` explains when
+to use which. The benchmark has a mixed table with four groups (`mixed_groups`: 4 found, GO at
+0.99).
+
+### 2. A map of the groups
+
+`cluster.structure` now draws the groups on the two directions that spread the rows most, each
+group in its own colour with its number (1 is the largest). To keep the rule that a report
+shows no single row, the plane is cut into cells and a cell is drawn only when it holds at
+least 5 rows. On the four-group test table, 83% of the rows are inside drawn cells.
+
+### 3. Charts of the series
+
+For a single series the report now draws: the series with its trend, the seasonal pattern (the
+average effect of each day of the week, for a weekly season), what is left over, the
+autocorrelation and the partial autocorrelation. A long series is drawn as 400 stretches.
+
+**What to check:** these charts show the values of the series, which the spec forbids
+("aggregates only"). I made it a setting, `privacy.show_series_values`, on by default because
+you asked for the charts. For a table of many series they are not drawn. Proposal 0047.
+
+### 4. Unusual values in a series: the new check `ts.outliers`
+
+It takes the season and the level out of the series and marks values further out than 4.7
+times the usual noise. It reports how many, whether up or down, the dates of the largest, and
+whether any are recent. The score is 1 with 0.5% unusual values or fewer and 0 with 5% or more.
+Those two limits are my starting values (question 8).
+
+| Series | Unusual values found | `ts.outliers` |
+|---|---|---|
+| 12 clean seasonal series of 730 days | 1 in all | 1.00 |
+| The same with 3, 15 or 60 planted spikes | all planted spikes in 35 of 36 cases | 0.99, 0.62, 0.00 |
+| co2, GDP, white noise, random walk | 0 | 1.00 |
+| sunspots | 6 of 309 years | 0.68, still GO |
+
+It comes with a concept page (`time-series-outliers.md`), a playbook for the investigate skill
+(`series-outlier-review`) and two glossary entries.
+
+### How the program knows which series to test
+
+The user names the value column, the time column and the columns that identify a series
+(`groups`). Each combination is one series and is tested by itself. Above 200 series, 200 are
+drawn at random and the report says so.
+
+### Tests and calibration after these additions
+
+- 309 tests in the affected files pass, slow tests included (time series, clustering, report,
+  repository, generators, skills, settings). 21 are new.
+- Full benchmark: **112 expectations pass, 0 fail**. No verdict of an earlier entry changed.
+- A proposal for a check that the series of a hierarchy add up (0046) was written on its own
+  branch and dropped by the owner the same day. It is not in this pull request.
+
 ## The proposals in plain words
 
 All ten are marked Proposed. None is written into a spec. Eight are built and switched on. Two
@@ -110,7 +218,7 @@ SPEC-CAL@1.1.0 as before. Package 0.4.0, report schema 1.5, rubric 1.4.0.
 | R-05.10 forecasting needs a target, a time and a horizon; groups make a panel | done | 2 in `tests/unit/test_timeseries.py` |
 | R-05.11 the frequency is read from the times and recorded | done | 6 |
 | R-05.12 the season length is derived and recorded, and the user can set it | done, with proposal 0041 | 3 |
-| R-05.13 the nine checks; those that need statsmodels say how to install it | done, with proposals 0037, 0039, 0040 | 20 |
+| R-05.13 the nine checks of the spec (a tenth, `ts.outliers`, is proposal 0047); those that need statsmodels say how to install it | done, with proposals 0037, 0039, 0040 | 20 |
 | R-05.14 many series in one table: up to 200 are checked and the results combined | done | 4 |
 | R-05.20 folds in time order when a time column is set | done, with proposal 0036 | 9 in `tests/unit/test_time_folds.py` |
 
@@ -120,7 +228,7 @@ SPEC-CAL@1.1.0 as before. Package 0.4.0, report schema 1.5, rubric 1.4.0.
 
 - `src/surveyor/timeseries/`: reading times, frequency and season (`timing.py`), one series or
   many in one table (`panel.py`), and the statistics (`stats.py`).
-- `src/surveyor/checks/ts/`: the nine checks.
+- `src/surveyor/checks/ts/`: the nine checks of the spec and `ts.outliers`.
 - `src/surveyor/clustering/` and `src/surveyor/checks/cluster/`: the matrix the groups are
   looked for in, the three methods, and the three checks.
 - `src/surveyor/models/cv.py`: folds in time order with a gap as long as the horizon.
@@ -130,7 +238,7 @@ SPEC-CAL@1.1.0 as before. Package 0.4.0, report schema 1.5, rubric 1.4.0.
 - Generators in `surveyor.testing.synth`: `make_series`, `with_ts_gaps`, `with_breaks`,
   `make_blobs_frame`, `make_uniform_frame`.
 - Rubric 1.4.0. Report schema 1.5 with `task.season_length` and `task.season_length_from`.
-- 14 concept pages (13 from the spec's list and `forecasting-good-practice.md`), 6 playbooks for `surveyor-investigate`, 12 check pages, two new sections in
+- 16 concept pages (13 from the spec's list, `forecasting-good-practice.md`, `time-series-outliers.md` and `mixed-data-distances.md`), 7 playbooks for `surveyor-investigate`, 13 check pages, two new sections in
   the glossary ("Are there groups?" and "Can the series be forecast?"), and the skill copies
   and agent instructions made from them.
 - Calibration: 9 new entries and 2 orderings. The benchmark can now pass a horizon, leave
@@ -336,6 +444,8 @@ Each of these is a proposal, listed above. Three smaller decisions are not:
 | 0043 | Clustering: where points are drawn, rows for each method, cap on stability | Proposed | yes |
 | 0044 | A series too short for one backtest should not get GO | Proposed | **no** |
 | 0045 | A random walk is rated as an orderly series | Proposed | **no** |
+| 0047 | A check for unusual values in a series, and charts of the series and of the groups | Proposed | yes |
+| 0048 | Counting groups in tables that hold categories | Proposed | the calibration entry yes, a fix **no** |
 
 Still open from earlier phases: 0009 and 0027.
 
@@ -378,3 +488,9 @@ Still open from earlier phases: 0009 and 0027.
 5. May I run the six evaluation scenarios, three times each (about $16)?
 6. Do you want a real time series in `data/reference/`, so that later phases have one with a
    known answer? A public one with a free licence, a few hundred kilobytes.
+7. Tables with categories (proposal 0048): you chose to keep FAMD as the default, with
+   `kprototypes` and `gower` as a setting. On my 30 test tables `kprototypes` counts the
+   groups right in 24 and FAMD in 13. Keep FAMD as the default for now, or switch the default
+   to `kprototypes`?
+8. Proposal 0047: do you accept the outlier check with its limits (0.5% and 5%), the charts,
+   and the setting that lets a report show the values of a single series?

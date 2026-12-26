@@ -19,7 +19,9 @@ from surveyor.core.registry import get_registry
 from surveyor.core.rng import make_rng_for
 from surveyor.core.scoring import Verdict
 from surveyor.core.task import TaskSpec, TaskType
+from surveyor.information.famd import build_matrix
 from surveyor.profile import infer_schema
+from surveyor.report import figures
 from surveyor.report.models import Report
 from surveyor.testing import synth
 from surveyor.testing.asserts import assert_monotone
@@ -237,3 +239,155 @@ def test_a_large_table_is_clustered_on_a_sample_in_reasonable_time() -> None:
     assert time.perf_counter() - start < 120
     assert found["cluster.structure"].evidence["k_gap"] == 4
     assert found["cluster.stability"].evidence["n_rows_clustered"] == 10_000
+
+
+# ---------------------------------------------------------------- the map and mixed tables
+
+
+def test_the_map_numbers_the_groups_from_the_largest_and_draws_no_single_row() -> None:
+    blobs = synth.make_blobs_frame(1200, 5, 4, 0.5, seed=1)
+    found = results(scan(blobs))["cluster.structure"]
+    assert [g["group"] for g in found.evidence["groups"]] == [1, 2, 3, 4]
+    shares = [g["share_of_rows"] for g in found.evidence["groups"]]
+    assert shares == sorted(shares, reverse=True)
+    assert sum(shares) == pytest.approx(1.0)
+    drawn = found.evidence["_figures"][-1]
+    assert drawn["kind"] == "scatter"
+    assert [s["name"] for s in drawn["data"]["series"]] == [f"Group {i}" for i in range(1, 5)]
+    assert sorted(a["text"] for a in drawn["data"]["annotations"]) == ["1", "2", "3", "4"]
+    cells = sum(len(s["x"]) for s in drawn["data"]["series"])
+    assert cells * 5 <= 1200  # every cell stands for at least five rows
+    assert 0.5 < found.evidence["map"]["share_of_rows_drawn"] <= 1.0
+    assert figures.to_table(drawn) is not None
+    if figures.has_matplotlib():
+        svg = figures.to_svg(drawn)
+        assert svg is not None
+        assert "Group 4" in svg
+
+
+def test_the_map_is_drawn_from_cells_of_the_size_that_privacy_asks_for() -> None:
+    matrix = cluster_matrix.build(context(synth.make_blobs_frame(600, 4, 3, 0.5, seed=2)))
+    assert matrix is not None
+    loose = structure.group_map(matrix, 3, 2, np.random.default_rng(0))
+    strict = structure.group_map(matrix, 3, 12, np.random.default_rng(0))
+    assert loose is not None
+    assert strict is not None
+    assert strict["share_of_rows_drawn"] < loose["share_of_rows_drawn"]
+    assert structure.group_map(matrix, 1, 5, np.random.default_rng(0)) is None
+
+
+def test_a_split_that_the_gap_statistic_does_not_support_says_so_on_the_map() -> None:
+    found = results(scan(synth.make_uniform_frame(800, 4, seed=3)))["cluster.structure"]
+    assert found.evidence["k_gap"] == 1
+    assert "does not support" in found.evidence["_figures"][-1]["title"]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("scales", [(1.0, 1.0, 1.0), (1.0, 1000.0, 0.001)])
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_a_table_of_numbers_and_categories_gives_its_four_groups_whatever_the_scales(
+    scales: tuple[float, float, float], seed: int
+) -> None:
+    frame = synth.make_mixed_frame(600, 4, "both", seed, number_scales=scales)
+    found = results(scan(frame.drop(columns="group")))
+    evidence = found["cluster.structure"].evidence
+    assert evidence["matrix"] == "famd"
+    assert evidence["k_gap"] == 4
+    assert evidence["k_silhouette"] == 4
+    assert found["cluster.structure"].score == pytest.approx(1.0)
+    assert found["cluster.stability"].score == pytest.approx(1.0)
+
+
+def test_mixed_frame_holds_what_it_promises() -> None:
+    frame = synth.make_mixed_frame(400, 3, "numbers", seed=5)
+    assert list(frame.columns) == ["n0", "n1", "n2", "c0", "c1", "c2", "group"]
+    assert frame["group"].value_counts().tolist() == [134, 133, 133]
+    assert frame["c2"].nunique() > 10
+    pd.testing.assert_frame_equal(frame, synth.make_mixed_frame(400, 3, "numbers", seed=5))
+    with pytest.raises(ValueError, match="signal"):
+        synth.make_mixed_frame(signal="neither")
+    with pytest.raises(ValueError, match="centers"):
+        synth.make_mixed_frame(centers=7)
+
+
+@pytest.mark.parametrize("method", ["kprototypes", "gower"])
+def test_the_distance_of_a_mixed_table_can_be_chosen(method: str) -> None:
+    frame = synth.make_mixed_frame(600, 4, "both", seed=1).drop(columns="group")
+    settings = {"clustering": {"mixed_distance": method}}
+    built = cluster_matrix.build(context(frame, **settings))
+    assert built is not None
+    assert built.source == method
+    assert built.d <= 8
+    found = results(scan(frame, **settings))["cluster.structure"]
+    assert found.evidence["matrix"] == method
+    assert found.evidence["mixed_distance"] == method
+    assert found.evidence["k_silhouette"] == 4
+    numbers = synth.make_blobs_frame(300, 4, 3, seed=1)
+    assert cluster_matrix.build(context(numbers, **settings)).source == "coverage_space"
+
+
+def test_prototype_points_are_as_far_apart_as_the_method_says() -> None:
+    frame = pd.DataFrame(
+        {
+            "n": np.tile([0.0, 1.0, 2.0, 5.0], 20),
+            "a": np.tile(["x", "x", "y", "y"], 20),
+            "b": np.tile(["p", "q", "p", "q"], 20),
+        }
+    )
+    ctx = context(frame, clustering={"mixed_distance": "kprototypes", "gamma": 0.8})
+    famd = build_matrix(ctx)
+    assert famd is not None
+    points = cluster_matrix.prototype_points(famd, 0.8)
+    z = famd.z[:, famd.groups["n"][0]]
+
+    def squared(i: int, j: int) -> float:
+        return float(((points[i] - points[j]) ** 2).sum())
+
+    assert squared(0, 1) == pytest.approx((z[0] - z[1]) ** 2 + 0.8)  # b differs
+    assert squared(0, 3) == pytest.approx((z[0] - z[3]) ** 2 + 1.6)  # a and b differ
+    assert squared(0, 4) == pytest.approx(0.0)  # the same row again
+
+
+def test_gower_points_keep_the_distances_of_gower() -> None:
+    frame = synth.make_mixed_frame(120, 3, "both", seed=2).drop(columns="group")
+    ctx = context(frame, clustering={"mixed_distance": "gower"})
+    famd = build_matrix(ctx)
+    assert famd is not None
+    chosen = np.arange(famd.n)
+    points = cluster_matrix.gower_points(famd, chosen)
+    i, j = 3, 77
+    expected = 0.0
+    for name in famd.numeric:
+        column = famd.z[:, famd.groups[name][0]]
+        expected += abs(column[i] - column[j]) / np.ptp(column)
+    for name in famd.categorical:
+        expected += float(frame[name].iloc[i] != frame[name].iloc[j])
+    expected /= 6
+    assert float(((points[i] - points[j]) ** 2).sum()) == pytest.approx(expected, rel=1e-6)
+
+
+def test_gower_looks_at_a_sample_of_a_large_table() -> None:
+    frame = synth.make_mixed_frame(900, 4, "both", seed=3).drop(columns="group")
+    built = cluster_matrix.build(
+        context(frame, clustering={"mixed_distance": "gower", "gower_max_rows": 300})
+    )
+    assert built is not None
+    assert built.n == 300
+    assert len(set(built.rows.tolist())) == 300
+
+
+def test_a_rare_category_value_makes_the_count_less_certain_and_says_what_to_try() -> None:
+    frame = synth.make_mixed_frame(600, 4, "numbers", seed=4).drop(columns="group")
+    frame["flag"] = np.where(np.arange(600) % 20 == 0, "rare", "common")
+    found = results(scan(frame))["cluster.structure"]
+    assert "flag" in found.evidence["rare_value_columns"]
+    assert found.confidence == 0.5
+    assert "less certain" in found.summary
+    assert any("kprototypes" in line for line in found.recommendations)
+    other = results(scan(frame, clustering={"mixed_distance": "kprototypes"}))
+    assert "less certain" not in other["cluster.structure"].summary
+
+
+def test_an_unknown_distance_is_refused() -> None:
+    with pytest.raises(ValueError, match="mixed_distance"):
+        SurveyConfig.model_validate({"clustering": {"mixed_distance": "cosine"}})

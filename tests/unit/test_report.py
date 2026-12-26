@@ -225,6 +225,27 @@ def test_figures_are_drawn(kind: str) -> None:
     assert svg == figures.to_svg(spec)
 
 
+def test_figures_take_sizes_labels_and_lines_without_dots() -> None:
+    pytest.importorskip("matplotlib")
+    dots = {"name": "g", "x": [0.0, 1.0], "y": [1.0, 2.0], "size": [10, 40]}
+    notes = [{"x": 0.5, "y": 1.5, "text": "7"}]
+    labelled = {"kind": "scatter", "data": {"series": [dots], "annotations": notes}}
+    svg = figures.to_svg(labelled)
+    assert svg is not None
+    assert ">7<" in svg
+    assert figures.to_svg({"kind": "scatter", "data": {"series": [dots]}}) != svg
+    line = {"name": "y", "x": [0, 1, 2], "y": [1.0, 3.0, 2.0]}
+    with_dots = figures.to_svg({"kind": "line", "data": {"series": [line]}})
+    without = figures.to_svg({"kind": "line", "data": {"series": [line], "markers": False}})
+    assert with_dots is not None
+    assert without is not None
+    assert len(without) < len(with_dots)
+    ten = [{"name": str(i), "x": [0], "y": [i]} for i in range(10)]
+    assert figures.to_svg({"kind": "scatter", "data": {"series": ten}}) is not None
+    uneven = {**dots, "size": [10]}
+    assert figures.to_svg({"kind": "scatter", "data": {"series": [uneven]}}) is None
+
+
 def test_figures_without_matplotlib_show_a_table(
     small: pd.DataFrame, monkeypatch: pytest.MonkeyPatch
 ) -> None:

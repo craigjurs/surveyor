@@ -64,6 +64,7 @@ The `investigate` field holds the slugs. The playbook is `references/playbooks/<
 | `forecast-readiness` | `ts.history`, `ts.forecastability`, `ts.seasonality_trend`, `ts.baseline_backtest` |
 | `intermittent-demand-options` | `ts.intermittency` |
 | `break-review` | `ts.structural_breaks` |
+| `series-outlier-review` | `ts.outliers` |
 | `time-leakage-forensics` | `ts.exogenous_leakage` |
 
 If the person did not name a finding, take the first entry of the digest's priority list:

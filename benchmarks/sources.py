@@ -78,7 +78,8 @@ def _statsmodels(name: str) -> pd.DataFrame:
 
 
 def _series(name: str) -> pd.DataFrame:
-    """A made-up daily series: ``white_noise``, ``random_walk`` or ``short``."""
+    """A made-up daily series: ``white_noise``, ``random_walk``, ``short``, ``weekly`` (two
+    years with a season of 7) or ``weekly_spikes`` (the same with 60 unusual values)."""
     import numpy as np
 
     if name == "white_noise":
@@ -88,7 +89,12 @@ def _series(name: str) -> pd.DataFrame:
         return synth.make_series(1000, "D", season=1).assign(y=100.0 + steps.cumsum())
     if name == "short":
         return synth.make_series(40, "D", season=7, trend=0.0, noise=1.0)
-    raise ValueError(f"unknown series {name!r}; use white_noise, random_walk or short")
+    if name in ("weekly", "weekly_spikes"):
+        clean = synth.make_series(730, "D", season=7, trend=0.0, noise=2.0)
+        return clean if name == "weekly" else synth.with_spikes(clean, 60, size=10.0)
+    raise ValueError(
+        f"unknown series {name!r}; use white_noise, random_walk, short, weekly or weekly_spikes"
+    )
 
 
 def cached(

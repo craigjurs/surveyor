@@ -277,6 +277,10 @@ evenly (about 0.5). Here: [Hopkins statistic](hopkins-statistic.md).
 spread points. It can answer "one", which means no groups. Here: [gap
 statistic](gap-statistic.md).
 
+**Distance between rows of a mixed table.** How far apart two rows are when some columns are
+numbers and some are categories. There are several ways to say it, and they can give different
+groups. Here: [distances in tables with numbers and categories](mixed-data-distances.md).
+
 **Silhouette.** A number from −1 to 1 that says how cleanly groups are separated. Above 0.5 is
 clear. Here: [silhouette](silhouette.md).
 
@@ -348,6 +352,16 @@ project](forecasting-good-practice.md).
 **Intermittent demand, ADI, CV².** Demand with many zero periods. ADI is the average number of
 periods between demands, and CV² says how much the sizes vary. Here: [intermittent
 demand](intermittent-demand.md).
+
+**Partial autocorrelation (PACF).** What a lag still tells you once the shorter lags are
+accounted for. Sales that follow last week's sales also look like the sales of two weeks ago,
+only because last week did. The PACF removes that echo. A single tall bar at lag 1 says
+"yesterday is enough". Elsewhere:
+[Forecasting: Principles and Practice, 9.5](https://otexts.com/fpp3/non-seasonal-arima.html).
+
+**Outlier in a series (unusual value).** A value far from its neighbours in time once season
+and level are taken out. It can be an event or an error. Here:
+[unusual values in a time series](time-series-outliers.md).
 
 **Structural break, regime.** A moment after which a series runs at a different level. A regime
 is the stretch between two breaks. Here: [structural breaks](structural-breaks.md).

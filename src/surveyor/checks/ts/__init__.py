@@ -8,6 +8,7 @@ from surveyor.checks.ts import (
     history,
     index_integrity,
     intermittency,
+    outliers,
     seasonality_trend,
     structural_breaks,
 )
@@ -20,6 +21,7 @@ __all__ = [
     "history",
     "index_integrity",
     "intermittency",
+    "outliers",
     "seasonality_trend",
     "structural_breaks",
 ]

@@ -458,6 +458,52 @@ worse = "uniform_noise"
 metric = "information"
 phase = 5
 
+# A table of numbers and categories with four known groups (proposal 0048 holds the cases in
+# which the count of groups goes wrong: they are not asserted here).
+[[dataset]]
+name = "mixed_groups"
+source = "synth:make_mixed_frame"
+task = "clustering"
+drop = ["group"]
+offline = true
+phase = 5
+expect.evidence."cluster.structure".k_gap = { min = 4, max = 4 }
+expect.evidence."cluster.structure".k_silhouette = { min = 4, max = 4 }
+expect.checks."cluster.structure".min_score = 0.8
+expect.checks."cluster.stability".min_score = 0.8
+
+# Unusual values (proposal 0047): two years of days with a weekly season, clean and with 60
+# planted spikes.
+[[dataset]]
+name = "weekly_series"
+source = "series:weekly"
+task = "forecasting"
+target = "y"
+time = "time"
+horizon = 14
+offline = true
+phase = 5
+expect.checks."ts.outliers".min_score = 0.9
+
+[[dataset]]
+name = "weekly_spikes_series"
+source = "series:weekly_spikes"
+task = "forecasting"
+target = "y"
+time = "time"
+horizon = 14
+offline = true
+phase = 5
+expect.checks."ts.outliers".max_score = 0.3
+expect.evidence."ts.outliers".n_outliers = { min = 55, max = 70 }
+
+[[ordering]]
+name = "weekly_over_weekly_spikes"
+better = "weekly_series"
+worse = "weekly_spikes_series"
+metric = "temporal"
+phase = 5
+
 # The expectation of SPEC-04 that waited for the task `representation` (proposal 0032): the 64
 # pixels of a digit hold at least 10 directions that stand above noise.
 [[dataset]]

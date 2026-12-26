@@ -33,7 +33,8 @@ class ClusterMatrix:
     rows: Ints
     """Positions of the rows in ``ctx.data``."""
     source: str
-    """``coverage_space`` or ``famd``."""
+    """``coverage_space`` for a table of numbers. With categories, the distance that was asked
+    for: ``famd``, ``kprototypes`` or ``gower``."""
     envelope: Envelope
     """The support of the points, as in SPEC-03 4.3."""
     lo: Floats
@@ -82,17 +83,41 @@ def _build(ctx: SurveyContext) -> ClusterMatrix | None:
         famd = build_matrix(ctx)
         if famd is None:
             return None
-        k = min(famd.k90 or len(famd.singular), ctx.config.coverage.max_dims, len(famd.singular))
-        if k < 1:
-            return None
+        method = ctx.config.clustering.mixed_distance
         seed = int(ctx.rng_for("clustering:matrix").integers(0, 2**31 - 1))
-        x, rows, source = scores(famd, k, seed), np.asarray(famd.rows, dtype=np.intp), "famd"
+        rows = np.asarray(famd.rows, dtype=np.intp)
+        rare = rare_value_columns(famd)
+        if method == "famd":
+            k = min(
+                famd.k90 or len(famd.singular), ctx.config.coverage.max_dims, len(famd.singular)
+            )
+            if k < 1:
+                return None
+            x, kept = scores(famd, k, seed), float(famd.ratios[:k].sum())
+        else:
+            if method == "gower":
+                take = ctx.config.clustering.gower_max_rows
+                if famd.n > take:
+                    chosen = np.sort(ctx.rng_for("clustering:gower").choice(famd.n, take, False))
+                else:
+                    chosen = np.arange(famd.n)
+                rows = rows[chosen]
+                points = gower_points(famd, chosen)
+            else:
+                points = prototype_points(famd, ctx.config.clustering.gamma)
+            x, kept = leading(points, ctx.config.coverage.max_dims)
+        source = method
         note = {
+            "mixed_distance": method,
             "n_numeric": len(famd.numeric),
             "n_categorical": len(famd.categorical),
-            "k90": famd.k90,
-            "variance_kept": float(famd.ratios[:k].sum()),
+            "variance_kept": kept,
+            "rare_value_columns": rare,
         }
+        if method == "famd":
+            note["k90"] = famd.k90
+        if method == "kprototypes":
+            note["gamma"] = ctx.config.clustering.gamma
     assert rows is not None
     if len(x) < MIN_ROWS or x.shape[1] < 1:
         return None
@@ -130,3 +155,75 @@ def scores(famd: Famd, k: int, seed: int) -> Floats:
         basis = np.linalg.qr(product(z, other))[0]
     _, _, directions = np.linalg.svd(product(basis.T, z), full_matrices=False)
     return product(z, directions[:k].T)
+
+
+RARE_SHARE = 0.10
+VARIANCE_KEPT = 0.90
+
+
+def _indicators(famd: Famd, name: str) -> Floats:
+    """The 0 and 1 columns of a category column. In the FAMD block a row that holds the value
+    is above zero and every other row below."""
+    block = famd.z[:, famd.groups[name]]
+    out: Floats = (block > 0).astype(np.float64)
+    return out
+
+
+def rare_value_columns(famd: Famd) -> list[str]:
+    """Category columns with a value that fewer than one row in ten holds. FAMD gives such a
+    value a large weight, which can mislead the count of groups (proposal 0048)."""
+    return [
+        name for name in famd.categorical if _indicators(famd, name).mean(axis=0).min() < RARE_SHARE
+    ]
+
+
+def leading(points: Floats, max_dims: int) -> tuple[Floats, float]:
+    """The points on their leading directions: as many as hold 90% of the variance, at most
+    ``max_dims``. Also the share of the variance that is kept."""
+    centred = points - points.mean(axis=0)
+    left, singular, _ = np.linalg.svd(centred, full_matrices=False)
+    power = singular**2
+    total = float(power.sum())
+    if total <= 0:
+        return centred[:, :1], 0.0
+    share = np.cumsum(power) / total
+    k = min(int(np.searchsorted(share, VARIANCE_KEPT - 1e-12)) + 1, max_dims, len(singular))
+    out: Floats = left[:, :k] * singular[:k]
+    return out, float(share[k - 1])
+
+
+def prototype_points(famd: Famd, gamma: float) -> Floats:
+    """Rows as points whose squared distance is the dissimilarity of k-prototypes (Huang 1998):
+    the squared difference of the standardised numbers, plus ``gamma`` for every category
+    column in which two rows differ."""
+    blocks = [famd.z[:, famd.groups[name]] for name in famd.numeric]
+    blocks += [_indicators(famd, name) * np.sqrt(gamma / 2.0) for name in famd.categorical]
+    out: Floats = np.hstack(blocks)
+    return out
+
+
+def gower_points(famd: Famd, chosen: Ints) -> Floats:
+    """Rows as points whose squared distance is Gower's distance (1971): the mean over the
+    columns of the difference of two rows, which for a number is its share of the range of the
+    column and for a category 0 or 1. Gower showed that the square root of this distance can
+    always be held by points, so classical scaling (principal coordinates) of it loses nothing,
+    and k-means on the points keeps the sum of Gower distances to the centres small."""
+    n = len(chosen)
+    distance = np.zeros((n, n))
+    for name in famd.numeric:
+        values = famd.z[chosen, famd.groups[name][0]]
+        reach = float(np.ptp(values))
+        if reach > 0:
+            distance += np.abs(values[:, None] - values[None, :]) / reach
+    for name in famd.categorical:
+        ones = _indicators(famd, name)[chosen]
+        codes = ones.argmax(axis=1)
+        distance += codes[:, None] != codes[None, :]
+    distance /= max(len(famd.numeric) + len(famd.categorical), 1)
+    squared = distance
+    row = squared.mean(axis=0)
+    centred = -0.5 * (squared - row[None, :] - row[:, None] + squared.mean())
+    values, vectors = np.linalg.eigh(centred)
+    keep = values > 1e-9 * max(float(values.max()), 1e-300)
+    out: Floats = vectors[:, keep][:, ::-1] * np.sqrt(values[keep][::-1])
+    return out

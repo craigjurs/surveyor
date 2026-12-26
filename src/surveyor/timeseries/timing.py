@@ -322,3 +322,24 @@ def detect_season(y: Floats) -> int:
         if r[lag] > best and r[lag] > r[lag - 1] and r[lag] >= r[lag + 1]:
             best, at = float(r[lag]), lag
     return at
+
+
+def pacf(y: Floats, lags: int) -> Floats:
+    """Partial autocorrelation at lags 0 to ``lags`` by the Durbin-Levinson recursion: what lag k
+    still says once the lags before it are accounted for. All zero for a series that does not
+    vary."""
+    r = acf(y, lags)
+    out = np.zeros(len(r))
+    if len(r) < 2 or not r.any():
+        return out
+    out[0] = 1.0
+    phi = np.zeros(len(r))
+    phi[1] = out[1] = r[1]
+    for k in range(2, len(r)):
+        below = 1.0 - float(phi[1:k] @ r[1:k])
+        if abs(below) < 1e-12:
+            break
+        value = (r[k] - float(phi[1:k] @ r[k - 1 : 0 : -1])) / below
+        phi[1:k] = phi[1:k] - value * phi[k - 1 : 0 : -1]
+        phi[k] = out[k] = float(np.clip(value, -1.0, 1.0))
+    return out
