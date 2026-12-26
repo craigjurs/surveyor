@@ -46,7 +46,7 @@ Four groups in five columns, 1,000 rows, before and after:
 | Data | Overall before | Verdict before | Overall after | Verdict after |
 |---|---|---|---|---|
 | tight groups (spread 0.5) | 0.66 to 0.73 | CAUTION | 0.90 to 0.94 | GO |
-| blurry groups (spread 2.0) | 0.89 | GO | | |
+| blurry groups (spread 2.0) | 0.89 | GO | 0.83 to 0.84 | CAUTION in 2 of 3 tables, GO in 1 |
 | evenly spread points, no groups | 0.70 | CAUTION | 0.52 to 0.58 | CAUTION |
 
 Before, blurry groups scored higher than tight ones, and tight groups scored below data with no
