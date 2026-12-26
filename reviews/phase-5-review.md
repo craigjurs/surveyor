@@ -131,6 +131,22 @@ each of the 5 tables. The right answer is 4, and 1 in the last row.
 | No groups | 1, 1, 1, 1, 1 | 1, 1, 1, 1, 1 | **3, 3, 3, 3, 3** |
 | Right count | 13 of 30 | 24 of 30 | 11 of 30 |
 
+The same on the real reference tables. They have no known number of groups, so this shows
+whether the methods agree, not which is right. The number is the count of groups by the gap
+statistic.
+
+| Table | Columns used | `famd` | `kprototypes` | `gower` |
+|---|---|---|---|---|
+| titanic | 6 numbers, 4 categories | 1 | 1 | 2 |
+| hospital | 3 numbers, 10 categories | 2 | 3 | 1 |
+| adult | 6 numbers, 9 categories | 1 | 1 | 4 |
+| flights | 1 category | 1 | 1 | 1 |
+| beers | 5 numbers, no category that can be used | 1 | 1 (setting ignored) | 1 (setting ignored) |
+
+`famd` and `kprototypes` agree on every table but hospital (2 against 3). `gower` stands alone
+on three. On real tables the made-up result (24 against 13) does not show, so the default
+stays `famd` until the owner decides otherwise.
+
 **What to check:** on these tables `kprototypes` counts right far more often than the default.
 I kept `famd` as the default because you chose it and because 30 made-up tables are not enough
 to turn a default. It is question 7. The concept page `mixed-data-distances.md` explains when

@@ -117,6 +117,20 @@ default.** It is blind where groups live in categories alone, and `gower` covers
 invents groups in noise. This also shows a fourth miss of `famd` that the first run with three
 seeds did not: one of five tables with groups in numbers and categories is counted as 1.
 
+The same three settings on the real reference tables, which have no known number of groups
+(count by the gap statistic):
+
+| Table | Columns used | `famd` | `kprototypes` | `gower` |
+|---|---|---|---|---|
+| titanic | 6 numbers, 4 categories | 1 | 1 | 2 |
+| hospital | 3 numbers, 10 categories | 2 | 3 | 1 |
+| adult | 6 numbers, 9 categories | 1 | 1 | 4 |
+| flights | 1 category | 1 | 1 | 1 |
+| beers | 5 numbers, no category that can be used | 1 | 1 (setting ignored) | 1 (setting ignored) |
+
+`famd` and `kprototypes` differ on one table of five, `gower` on three. A table whose
+categories can't be used (beers) ignores the setting.
+
 Still open, for after Phase 5: which distance should be the default, and whether the report
 should run two of them and say where they agree. Thirty made-up tables are not enough to settle
 it. It needs real tables with known groups.

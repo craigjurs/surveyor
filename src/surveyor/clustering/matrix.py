@@ -83,7 +83,9 @@ def _build(ctx: SurveyContext) -> ClusterMatrix | None:
         famd = build_matrix(ctx)
         if famd is None:
             return None
-        method = ctx.config.clustering.mixed_distance
+        # The setting is for tables with categories. When none of them can be used (too many
+        # values, or one value only), the numbers are measured the usual way.
+        method = ctx.config.clustering.mixed_distance if famd.categorical else "famd"
         seed = int(ctx.rng_for("clustering:matrix").integers(0, 2**31 - 1))
         rows = np.asarray(famd.rows, dtype=np.intp)
         rare = rare_value_columns(famd)

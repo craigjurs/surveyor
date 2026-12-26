@@ -391,3 +391,14 @@ def test_a_rare_category_value_makes_the_count_less_certain_and_says_what_to_try
 def test_an_unknown_distance_is_refused() -> None:
     with pytest.raises(ValueError, match="mixed_distance"):
         SurveyConfig.model_validate({"clustering": {"mixed_distance": "cosine"}})
+
+
+@pytest.mark.parametrize("method", ["kprototypes", "gower"])
+def test_the_distance_setting_needs_a_category_that_can_be_used(method: str) -> None:
+    frame = synth.make_blobs_frame(300, 4, 3, seed=1)
+    frame["id"] = [f"row-{i}" for i in range(len(frame))]  # a name for every row: left out
+    plain = cluster_matrix.build(context(frame))
+    chosen = cluster_matrix.build(context(frame, clustering={"mixed_distance": method}))
+    assert plain is not None and chosen is not None
+    assert chosen.source == plain.source
+    assert np.allclose(chosen.x, plain.x)
