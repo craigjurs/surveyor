@@ -14,7 +14,12 @@ from evals.skills import fixtures, graders, run
 
 SCENARIOS = run.load_scenarios()
 BY_ID = {s["id"]: s for s in SCENARIOS}
-SKILLS = {"surveyor-survey", "surveyor-interpret", "surveyor-investigate"}
+SKILLS = {
+    "surveyor-survey",
+    "surveyor-interpret",
+    "surveyor-investigate",
+    "surveyor-check-author",
+}
 
 
 def finished_run(scenario: dict[str, Any], folder: Path, answer: str | None = None) -> Path:

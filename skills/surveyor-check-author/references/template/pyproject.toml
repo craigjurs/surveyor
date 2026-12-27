@@ -1,0 +1,25 @@
+# A package of your own Surveyor checks. Rename "team-checks" and "team_checks" to your own name.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "team-checks"
+version = "0.1.0"
+description = "Our own readiness checks for Surveyor"
+requires-python = ">=3.10"
+dependencies = ["data-surveyor"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+# Surveyor finds the checks here. The name on the left is free; the value is the module that
+# holds the checks. Importing it registers them.
+[project.entry-points."surveyor.checks"]
+team_checks = "team_checks"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/team_checks"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

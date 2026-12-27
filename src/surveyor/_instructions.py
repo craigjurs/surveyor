@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 
 ORDER = ("surveyor-survey", "surveyor-interpret", "surveyor-investigate")
+# A skill that is needed rarely is named and not copied, to keep the file short.
+BY_NAME = ("surveyor-check-author",)
 _FRONT = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 _DROP = (
     re.compile(r"^Skill version \S+\. Requires data-surveyor ==\S+\.\n\n", re.MULTILINE),
@@ -30,12 +32,15 @@ Every step has a shell form and a Python form. Use the one that works where you 
 
 Some steps name files such as `scripts/digest.py` or `references/playbooks/leakage-forensics.md`.
 They are inside the folder of the skill that the section describes. This prints the folder that
-holds the three skill folders:
+holds the skill folders:
 
 ```
 Shell:   surveyor skills path
 Python:  surveyor.skills.path()
 ```
+
+When someone wants to add a check of their own to Surveyor, read
+`surveyor-check-author/SKILL.md` in that folder and follow it.
 """
 
 

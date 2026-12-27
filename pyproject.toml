@@ -75,6 +75,7 @@ packages = ["src/surveyor"]
 "skills/surveyor-survey" = "surveyor/_skills/surveyor-survey"
 "skills/surveyor-interpret" = "surveyor/_skills/surveyor-interpret"
 "skills/surveyor-investigate" = "surveyor/_skills/surveyor-investigate"
+"skills/surveyor-check-author" = "surveyor/_skills/surveyor-check-author"
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "skills", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
@@ -87,6 +88,11 @@ extend-exclude = ["*.md"]  # ruff would otherwise reformat the code blocks in sp
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "NPY", "PD"]
 ignore = ["PD901"]
+
+[tool.ruff.lint.per-file-ignores]
+# The template is a package of its own: there "surveyor" is a dependency and "team_checks" the
+# first-party name, so its import order differs from the order ruff expects inside this repository.
+"skills/surveyor-check-author/references/template/**" = ["I001"]
 
 [tool.mypy]
 strict = true

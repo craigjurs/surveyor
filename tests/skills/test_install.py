@@ -21,7 +21,12 @@ from surveyor.core.errors import InputError
 from tests.conftest import ROOT, cli_runner
 
 cli = cli_runner()
-NAMES = ["surveyor-interpret", "surveyor-investigate", "surveyor-survey"]
+NAMES = [
+    "surveyor-check-author",
+    "surveyor-interpret",
+    "surveyor-investigate",
+    "surveyor-survey",
+]
 SECRET = "dapi-MARKER-TOKEN-123"
 
 
@@ -130,10 +135,10 @@ def test_list_and_path() -> None:
     assert [s.name for s in found] == NAMES
     assert all(s.version == surveyor.__version__ for s in found)
     assert all("SKILL.md" in s.files and "scripts/digest.py" in s.files for s in found)
-    assert found[2].description.startswith("Check whether a table, DataFrame or file is ready")
+    assert found[3].description.startswith("Check whether a table, DataFrame or file is ready")
     assert (skills.path() / "surveyor-survey" / "SKILL.md").is_file()
     printed = cli.invoke(app, ["skills", "list"]).stdout
-    assert printed.count(surveyor.__version__) == 3
+    assert printed.count(surveyor.__version__) == len(NAMES)
     assert cli.invoke(app, ["skills", "path"]).stdout.strip() == str(skills.path())
 
 
@@ -254,6 +259,7 @@ def test_install_repairs_a_changed_copy(tmp_path: Path) -> None:
     script.write_text("# edited by hand\n")
     found = skills.install(dest="d")
     assert {s.name: s.action for s in found.skills} == {
+        "surveyor-check-author": "unchanged",
         "surveyor-interpret": "unchanged",
         "surveyor-investigate": "unchanged",
         "surveyor-survey": "replaced",
@@ -340,7 +346,7 @@ def test_upload_refuses_and_replaces(client: FakeClient) -> None:
 @pytest.mark.req("R-09.29")
 def test_upload_dry_run_sends_nothing(client: FakeClient) -> None:
     found = skills.install(host="genie-code", dry_run=True)
-    assert found.dry_run and len(found.skills) == 3 and found.skills[0].files
+    assert found.dry_run and len(found.skills) == len(NAMES) and found.skills[0].files
     assert client.workspace.files == {} and client.workspace.calls == []
 
 

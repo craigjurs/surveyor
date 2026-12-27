@@ -13,12 +13,15 @@ Every step has a shell form and a Python form. Use the one that works where you 
 
 Some steps name files such as `scripts/digest.py` or `references/playbooks/leakage-forensics.md`.
 They are inside the folder of the skill that the section describes. This prints the folder that
-holds the three skill folders:
+holds the skill folders:
 
 ```
 Shell:   surveyor skills path
 Python:  surveyor.skills.path()
 ```
+
+When someone wants to add a check of their own to Surveyor, read
+`surveyor-check-author/SKILL.md` in that folder and follow it.
 
 <!-- from surveyor-survey/SKILL.md -->
 
