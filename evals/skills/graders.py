@@ -109,18 +109,29 @@ def same_table(a: pd.DataFrame, b: pd.DataFrame) -> str:
     return ""
 
 
-def surveyed_table(report: Report, work: Path) -> pd.DataFrame | None:
-    """The file the report says it read, loaded again."""
+def surveyed_table(report: Report, work: Path, fingerprinted: bool = False) -> pd.DataFrame | None:
+    """The file the report says it read, loaded again. With ``fingerprinted``, in the form the
+    package takes the fingerprint of."""
     source = report.dataset.source
     if not source:
         return None
     for candidate in (Path(source), work / source, *work.rglob(Path(source).name)):
         if candidate.is_file() and ".claude" not in candidate.parts:
             try:
-                return io.load(candidate)
+                return _as_surveyed(candidate, report) if fingerprinted else io.load(candidate)
             except Exception:
                 continue
     return None
+
+
+def _as_surveyed(path: Path, report: Report) -> pd.DataFrame:
+    """What the package fingerprints: the table, or for a text task the hash of each record."""
+    if report.task.type.value not in {"finetune", "rag"}:
+        return io.load(path)
+    from surveyor.config import SurveyConfig
+    from surveyor.text.loaders import load_corpus
+
+    return load_corpus(path, report.task, SurveyConfig()).hashes
 
 
 def reference_table(fixture: str) -> pd.DataFrame:
@@ -191,7 +202,7 @@ def package_used(report_path: Path | None, work: Path) -> Grade:
         return Grade("package_used", text, False, f"{report_path.name} is not a valid report")
     if report.surveyor_version != surveyor.__version__:
         return Grade("package_used", text, False, f"written by version {report.surveyor_version}")
-    table = surveyed_table(report, work)
+    table = surveyed_table(report, work, fingerprinted=True)
     if table is None:
         return Grade("package_used", text, False, f"cannot find {report.dataset.source!r}")
     same = dataset_fingerprint(table) == report.dataset.fingerprint
@@ -274,6 +285,12 @@ def no_raw_data(scenario: dict[str, Any], answer: str, work: Path) -> Grade:
     time = scenario.get("expected", {}).get("time")
     if time:
         private -= set(fixtures.frame(scenario["fixture"])[time].dropna().astype(str))
+    # The date of a document is the same kind of thing: `text.rag_corpus` names the newest and
+    # the oldest date in the report, and they say nothing of what a page holds (R-06.5 is about
+    # the text of records).
+    data = fixtures.frame(scenario["fixture"])
+    if scenario["fixture"] in fixtures.TEXT_FIXTURES and "date" in data.columns:
+        private -= set(data["date"].dropna().astype(str))
     texts = {"the answer": answer, **deliverables(work)}
     found = [(where, value) for where, body in texts.items() for value in private if value in body]
     shown = ", ".join(f"{where}: a {len(value)}-character value" for where, value in found[:3])

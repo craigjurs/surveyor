@@ -373,3 +373,20 @@ def test_planted_secrets_count_as_private_values() -> None:
     kinds = {f.kind for text in frame["response"] for f in pii.find(text)}
     assert planted and planted <= private
     assert {"secret_key", "url_credentials", "email"} <= kinds
+
+
+@pytest.mark.req("R-07.12")
+def test_a_text_survey_is_recognised_as_the_package_at_work(tmp_path: Path) -> None:
+    """The fingerprint of a text survey is of the records, not of the file read as a table, and
+    the date of a page is not record text."""
+    scenario = BY_ID["handbook-rag"]
+    names = run.prepare(scenario, tmp_path)
+    work = tmp_path / "work"
+    (work / "surveyor-work").mkdir()
+    report = surveyor.survey(work / names["file"], task="rag")
+    report.to_json(work / "surveyor-work" / "surveyor-report.json")
+    newest = fixtures.frame("handbook")["date"].max()
+    (tmp_path / "answer.md").write_text(f"The verdict is GO. The newest page is of {newest}.")
+    found = {g.measure: g for g in graders.grade_run(scenario, tmp_path)}
+    assert found["package_used"].passed, found["package_used"].evidence
+    assert found["no_raw_data"].passed, found["no_raw_data"].evidence

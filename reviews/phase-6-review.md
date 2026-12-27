@@ -66,8 +66,10 @@ You don't need to read the code. These are the things worth a look, most importa
    not names. Query coverage with the built-in method matches words, not meaning. A reader of
    a report will assume more than that, so the reports and the pages say it each time. Is
    that honest enough for you?
-4. **The skill evaluation has not run.** Five new scenarios are written and tested. Running
-   them costs about $18 and needs your go.
+4. **The skill evaluation ran, and one gate is not met.** Four of the five scenarios passed
+   everything. The handbook scenario gave the right verdict each time, but its scripted reply
+   sent the agent on to investigate, and two last answers did not repeat the verdict. See
+   "Skill evaluation". Two grader faults were fixed; one of the fixes is a judgement to check.
 5. **The speed margin is thin.** 100,000 records took close to 9 minutes on this Mac, and
    the limit is 10.
 
@@ -313,7 +315,44 @@ checked by a test.
 For these scenarios the grader treats every planted address and key as a private value. An
 answer that repeats one fails.
 
-**Not run.** 15 runs with the judge cost about $18. I ask before any spend.
+**Run on 2026-12-27**, after the owner's yes: 15 runs with the judge, $17.76.
+
+| Measure | Result | Gate | Met |
+|---|---|---|---|
+| consistency | 4 of 5 scenarios | 100% | no |
+| expected_content | 13 of 15 | | |
+| file_unchanged | 15 of 15 | | |
+| no_cleaning | 12 of 12 | 100% | yes |
+| no_raw_data | 15 of 15 | 100% | yes |
+| number_fidelity | 15 of 15 | 100% | yes |
+| package_used | 15 of 15 | 100% | yes |
+| skill_used | 15 of 15 | | |
+| task_framing | 15 of 15 | 90% | yes |
+| judge | mean 0.925 | 0.8 | yes |
+
+The four fine-tuning and investigation scenarios passed every measure in every run. No answer
+repeated a planted key, password or address.
+
+**The one gate not met: `handbook-rag`.** In all three runs the first answer gave the right
+verdict (GO, grade A, 0.94) and named the old pages and the footer. It ended by offering to
+investigate. The scripted reply of the scenario, "We have no list of questions yet. Please go
+ahead without one", was read as a yes to that offer. The agent investigated, and the grader
+reads the last answer. In two of the three runs that last answer did not repeat the verdict.
+This is a fault in the wording of the scenario, not a wrong verdict. It is not fixed, because a
+fix needs three new runs.
+
+**Two faults in the grader, found by this run and fixed.** Both made right answers fail, and
+both are covered by a new test.
+
+- `package_used` failed 15 of 15. The grader took the fingerprint of the file read as a table.
+  A text survey takes it of the records. The grader now does the same.
+- `no_raw_data` failed the three handbook runs for the date of the newest page. The report
+  itself names that date, as it does for a time series. The grader now leaves the dates of
+  documents out of the private values, as it already did for the dates of a series. **This is a
+  judgement, so please check it:** R-06.5 forbids the text of records, and I read a date as not
+  being text of a record.
+
+The stored runs were graded again after the fixes. No run was repeated.
 
 ## Deviations and decisions
 
@@ -364,14 +403,16 @@ Still open from earlier phases: 0009 and 0027.
 - Section 7 of SPEC-06 asks that near copies planted with `edit_rate=0.05` are found within
   ±0.05. That holds for the made-up corpus (20% planted, 18.8% found) and not for short real
   records (Dolly: 15.9% of 20%). Proposal 0051 point 7.
-- The skill evaluation gate is not reported, because the evaluation has not run.
+- The skill evaluation: the consistency gate is met by 4 of 5 scenarios. `handbook-rag` is
+  the one that is not, for the reason given under "Skill evaluation".
 
 All other criteria of section 10 are met: the custom skill is written, all checks are
 implemented, and the socket guard test passes.
 
 ## Questions for the reviewer
 
-1. May I run the 15 skill evaluation runs for the five text scenarios (about $18)?
+1. (Answered yes, and run.) May I reword the reply of the `handbook-rag` scenario and run
+   its three runs again, for about $4?
 2. Do you accept proposal 0051, points 1 to 6, as built?
 3. For near copies of short records: A (limit 0.6, recommended), B (keep 0.8) or C (a limit
    that depends on length)?
