@@ -41,7 +41,7 @@ def tree(folder: Path) -> dict[str, bytes]:
 SOURCE = {
     name: content
     for name, content in tree(ROOT / "skills").items()
-    if not name.startswith("_shared/")
+    if not name.startswith(("_shared/", ".claude-plugin/"))  # neither is a skill
 }
 
 
@@ -477,3 +477,53 @@ def test_the_instruction_file_holds_the_rules(tmp_path: Path) -> None:
     done = cli.invoke(app, ["skills", "instructions", "--out", "docs/AGENTS.md"])
     assert done.stdout.strip() == "Wrote docs/AGENTS.md"
     assert (tmp_path / "docs" / "AGENTS.md").read_text(encoding="utf-8") == text
+
+
+def _load_script(name: str) -> Any:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.req("R-07.13")
+def test_one_archive_for_each_skill(tmp_path: Path) -> None:
+    """The skill folder zipped, with the folder as the one top-level entry, the same every time."""
+    import zipfile
+
+    build = _load_script("build_skill_archives")
+    folders = build.skill_folders(ROOT / "skills")
+    assert [f.name for f in folders] == NAMES
+    for folder in folders:
+        archive = build.build(folder, tmp_path / "a")
+        assert archive.name == f"{folder.name}.skill"
+        with zipfile.ZipFile(archive) as held:
+            names = held.namelist()
+            assert f"{folder.name}/SKILL.md" in names
+            assert {n.split("/")[0] for n in names} == {folder.name}
+            assert not [n for n in names if "__pycache__" in n]
+            assert held.read(f"{folder.name}/SKILL.md") == (folder / "SKILL.md").read_bytes()
+        assert archive.read_bytes() == build.build(folder, tmp_path / "b").read_bytes()
+
+
+@pytest.mark.req("R-07.13")
+def test_the_plugin_manifest_bundles_the_skills() -> None:
+    plugin = json.loads((ROOT / "skills" / ".claude-plugin" / "plugin.json").read_text())
+    assert plugin["name"] == "surveyor" and plugin["version"] == surveyor.__version__
+    assert plugin["skills"] == "."  # every folder with a SKILL.md beside the manifest
+    assert plugin["license"] == "Apache-2.0"
+    market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
+    assert market["owner"]["name"] and [p["name"] for p in market["plugins"]] == ["surveyor"]
+    assert (ROOT / market["plugins"][0]["source"] / ".claude-plugin" / "plugin.json").is_file()
+
+
+@pytest.mark.req("R-07.13")
+def test_the_release_attaches_the_archives() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    job = workflow.split("github-release:")[1]
+    assert "needs: pypi" in job  # only after the owner approved the upload
+    assert "python scripts/build_skill_archives.py" in job
+    assert "gh release create" in job and "dist/skills/*.skill" in job

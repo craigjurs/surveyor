@@ -1,0 +1,12 @@
+{
+  "name": "surveyor",
+  "description": "The Surveyor skills, as a plugin for Claude Code.",
+  "owner": { "name": "Craig Jurs" },
+  "plugins": [
+    {
+      "name": "surveyor",
+      "source": "./skills",
+      "description": "Survey a dataset before modelling, explain the report, investigate a finding, and write a check of your own. Needs the data-surveyor Python package."
+    }
+  ]
+}

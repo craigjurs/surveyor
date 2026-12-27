@@ -1,4 +1,5 @@
-# Publishes a version tag such as v0.1.0: to TestPyPI, then a trial install, then to PyPI.
+# Publishes a version tag such as v0.1.0: to TestPyPI, then a trial install, then to PyPI. After
+# that it makes the GitHub release, with one .skill archive for each skill (SPEC-07 R-07.13).
 #
 # Nothing is published until the owner has done two things, described in docs/releasing.md: named this
 # workflow as a trusted publisher on both sites, and made the "pypi" environment wait for approval.
@@ -80,3 +81,26 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # to create the release and attach the archives
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python scripts/sync_skills.py --check
+      - run: python scripts/build_skill_archives.py --out dist/skills
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - name: Create the release with the skill archives and the package files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" dist/skills/*.skill dist/*.whl dist/*.tar.gz
+          --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md for what changed."
