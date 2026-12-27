@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-02
 title: Task declaration, scoring rubric and supervised checks
-version: 2.3.0
+version: 2.4.0
 status: Approved
 depends_on: [SPEC-00@^3, SPEC-01@^4]
-last_updated: 2026-12-23
+last_updated: 2026-12-26
 ---
 
 # SPEC-02 Tasks and scoring (first release, v0.1.0)
@@ -84,7 +84,8 @@ phase use category `target`.
 `src/surveyor/scoring/rubrics.toml`:
 
 ```toml
-rubric_version = "1.2.0"
+rubric_version.
+rubric_version = "1.4.0"
 
 [tasks.any.categories]
 quality = 0.50
@@ -129,29 +130,58 @@ coverage = 0.30
 
 # Check weights default to 1.0. Override per task:
 [tasks.classification.checks]
+"quality.balance" = 0.0
 "target.leakage" = 2.0
 "target.signal" = 2.0
 "target.balance" = 1.5
 "coverage.discrepancy" = 0.0
+"info.conditioning" = 0.5
+"info.spectrum" = 0.5
+"info.redundancy" = 0.5
 
 [tasks.regression.checks]
+"quality.balance" = 0.0
 "target.leakage" = 2.0
 "target.signal" = 2.0
 "coverage.discrepancy" = 0.0
+"info.conditioning" = 1.0
+"info.spectrum" = 0.5
+"info.redundancy" = 0.5
 
-# coverage.discrepancy is shown and not scored (proposal 0022).
+# coverage.discrepancy is shown and not scored: observed data is never as even as a designed
+# set of points (proposal 0022).
 [tasks.any.checks]
+"quality.balance" = 0.0
 "coverage.discrepancy" = 0.0
 
+# SPEC-04 gives info.spectrum a low weight in the supervised tasks and info.redundancy a low
+# weight everywhere, without a number: 0.5 here (proposal 0032).
+
+# Groups leave empty space between them, so for clustering the checks that measure empty
+# space inform and don't judge (proposal 0038).
 [tasks.clustering.checks]
+"quality.balance" = 0.0
 "coverage.discrepancy" = 0.0
+"coverage.holes" = 0.0
+"coverage.density" = 0.0
+"coverage.pairwise" = 0.0
+"info.redundancy" = 0.5
 
 [tasks.representation.checks]
+"quality.balance" = 0.0
 "coverage.discrepancy" = 0.0
+"info.redundancy" = 0.5
 
-# quality.balance informs and doesn't judge (proposal 0028). The checks table of every task,
-# these five and forecasting, finetune and rag, also holds:
-#   "quality.balance" = 0.0
+# quality.balance informs and doesn't judge (proposal 0028). The tasks below have no other
+# check weight yet.
+[tasks.forecasting.checks]
+"quality.balance" = 0.0
+
+[tasks.finetune.checks]
+"quality.balance" = 0.0
+
+[tasks.rag.checks]
+"quality.balance" = 0.0
 ```
 
 Changing any number in this file bumps `rubric_version` (MAJOR if a default weight changes).
@@ -393,3 +423,6 @@ Expectations in SPEC-CAL.
   version 1.1.0 (proposal 0022).
 - 2.3.0 (2026-12-23): `quality.balance` has weight 0 in the built-in rubric, which is version
   1.2.0 (proposal 0028).
+- 2.4.0 (2026-12-26): the rubric printed in 4.3 is the built one, version 1.4.0: the weights of
+  the information checks (1.3.0, proposal 0032) and weight 0 for `coverage.holes`,
+  `coverage.density` and `coverage.pairwise` in the task `clustering` (1.4.0, proposal 0038).

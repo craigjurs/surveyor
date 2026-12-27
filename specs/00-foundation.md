@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-00
 title: Foundation - package, check contract, runner, report, test kit
-version: 3.3.0
+version: 3.4.0
 status: Approved
 depends_on: []
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 ---
 
 # SPEC-00 Foundation
@@ -39,8 +39,10 @@ kit skeleton, calibration harness skeleton, traceability script.
   not, raise a proposal (fallback: `surveyor-ds`).
 - **R-00.3** Python 3.10, 3.11 and 3.12 are supported. Build backend: `hatchling`.
 - **R-00.4** Core runtime dependencies are limited to: `numpy>=1.23`, `pandas>=1.5`,
-  `scipy>=1.11`, `scikit-learn>=1.3`, `pydantic>=2.5`, `typer>=0.20`, `jinja2>=3.1`,
-  `tomli>=2.0; python_version<"3.11"`. Anything else is an optional extra (section 5.3).
+  `scipy>=1.11`, `scikit-learn>=1.3`, `statsmodels>=0.14`, `pydantic>=2.5`, `typer>=0.20`,
+  `jinja2>=3.1`, `tomli>=2.0; python_version<"3.11"`. Anything else is an optional extra
+  (section 5.3). `import surveyor` does not import statsmodels: it is loaded when a time
+  series check runs.
 - **R-00.5** The package ships a `py.typed` marker and passes `mypy --strict` on `src/`.
 - **R-00.6** `ruff check` and `ruff format --check` pass with the configuration in 4.12.
 - **R-00.7** GitHub Actions CI runs lint, type check, and tests on Ubuntu and macOS for Python
@@ -101,7 +103,9 @@ kit skeleton, calibration harness skeleton, traceability script.
 - **R-00.23** Reports never contain raw data rows or raw cell values from text or identifier
   columns. Evidence holds aggregates only (counts, rates, quantiles, column names, category
   labels with counts). Category labels with fewer than `privacy.min_label_count` (default 5)
-  rows are replaced by `"<rare>"` in evidence.
+  rows are replaced by `"<rare>"` in evidence. One exception: the figures of a single time
+  series show its values (SPEC-05 4.3). `privacy.show_series_values` (default `true`) turns
+  them off, and they are never drawn for a table of many series.
 - **R-00.24** The HTML report is one self-contained file (inline CSS, no external requests) that
   opens in a browser with no network.
 
@@ -438,6 +442,11 @@ draws them as inline SVG (matplotlib `svg` backend). The JSON keeps the spec, no
 Without matplotlib the renderer shows the figure data as a table. Phase 0 implements the
 mechanism; later phases add figures.
 
+Three optional keys of a figure: `data["markers"] = false` draws lines without a dot on every
+point. A scatter series may carry `"size"`, one marker area for each point.
+`data["annotations"]` is a list of `{"x", "y", "text"}` written into the plot. A figure may
+have up to 10 series.
+
 ### 4.10 Synthetic test kit (`surveyor.testing.synth`)
 
 All functions take `seed: int` and return a new DataFrame (they never modify inputs).
@@ -557,6 +566,7 @@ warn_at = 0.50
 [privacy]
 min_label_count = 5
 redact_errors = true          # false only while you debug a check on data you may share
+show_series_values = true     # false: no figure draws the values of a series (R-00.23)
 
 [report]
 formats = ["json", "html"]
@@ -573,7 +583,7 @@ Unknown keys raise a `ConfigError` that names the key and the closest valid key 
 |---|---|---|
 | `io` | `pyarrow>=14`, `openpyxl>=3.1` | 1 |
 | `viz` | `matplotlib>=3.7` | 0 |
-| `ts` | `statsmodels>=0.14` | 5 |
+| `ts` | none: statsmodels is a core dependency. The name stays so that `data-surveyor[ts]` in an existing command still installs | 5 |
 | `genai` | `sentence-transformers>=2.2`, `pypdf>=4` | 6 |
 | `pii` | `presidio-analyzer>=2.2` | 6 |
 | `databricks` | `databricks-sql-connector`, `databricks-sdk` (pins chosen under R-09.1) | C1 |
@@ -650,3 +660,7 @@ non-error report. No score expectations yet.
   (proposal 0029).
 - 3.3.0 (2026-12-24): a check that its spec caps at WARN does not keep a verdict from GO
   (proposal 0035).
+- 3.4.0 (2026-12-26): three optional keys of a figure and up to 10 series,
+  `privacy.show_series_values`, and one exception to R-00.23 for the figures of a single
+  series (proposal 0047); `statsmodels>=0.14` is a core dependency and the extra `ts` is an
+  empty name (proposal 0049).

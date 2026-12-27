@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-01
 title: Loading, schema inference and basic quality checks
-version: 4.1.0
+version: 4.2.0
 status: Approved
 depends_on: [SPEC-00@^3]
-last_updated: 2026-12-23
+last_updated: 2026-12-26
 ---
 
 # SPEC-01 Profile and basic quality (tabular)
@@ -156,7 +156,7 @@ value}]`.
 Config keys: `good_cell_rate=0.02`, `bad_cell_rate=0.30`, `col_drop_threshold=0.50`,
 `informative_threshold=0.30`.
 
-#### quality.duplicates (v1.0.0)
+#### quality.duplicates (v1.1.0)
 
 Raw metrics:
 - `exact_rate` = share of rows that duplicate an earlier row (`df.duplicated(keep="first")`),
@@ -165,6 +165,10 @@ Raw metrics:
   later); catches rows that differ only by an ID.
 
 Score: `ramp(max(exact_rate, hidden_rate), good=0.01, bad=0.20)`.
+
+Task `forecasting`: the time column and the group columns stay in the comparison for hidden
+duplicates. Two rows are duplicates only if they are the same series at the same time with the
+same values. (Rows that share a time and differ are counted by `ts.index_integrity`.)
 
 Evidence: both rates, counts, `n_duplicate_groups`, size of the largest duplicate group.
 Config: `good_rate=0.01`, `bad_rate=0.20`.
@@ -233,7 +237,7 @@ Flags, per column:
 Score: `ramp(frac_flagged, 0.0, 0.30)`. Evidence: per flagged column, flag names and example
 collision groups (labels, counts; masked if rare).
 
-#### quality.size (v1.0.0)
+#### quality.size (v1.2.0)
 
 Raw metrics: `n_rows`, `n_features` (feature columns), `rows_per_feature = n_rows /
 max(n_features, 1)`.
@@ -244,6 +248,9 @@ bad=5), 0.5)])`.
 Blocking: `blocking = True`, but the check only returns FAIL from the blocking condition when
 `n_rows < 30`; for any other low score it caps severity at WARN. (Implement: if
 `n_rows < 30`, severity FAIL; else severity is `PASS` or `WARN` by score.)
+
+Task `forecasting`: the hard limit on rows stays. Above it the check returns INFO with the row
+count and points to `ts.history`, which judges the length of a series against its horizon.
 
 Task-specific sample size rules arrive in Phase 2 (`sample.sufficiency`).
 
@@ -362,3 +369,6 @@ quality ≥ 0.8.
 - 4.0.0 (2026-12-17): `quality.outliers` 3.0.0 decides on the log scale by the tails of a column
   (proposal 0016).
 - 4.1.0 (2026-12-23): `quality.balance` and R-01.13 (proposal 0028).
+- 4.2.0 (2026-12-26): for a forecasting task `quality.duplicates` 1.1.0 keeps time and group
+  columns in its comparison, and `quality.size` returns INFO above its hard limit (proposal
+  0042).

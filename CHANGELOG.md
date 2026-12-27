@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+### Changed
+
+- Proposals 0036 to 0045 and 0047 to 0049 are accepted and written into SPEC-05 1.2.0,
+  SPEC-00 3.4.0, SPEC-01 4.2.0 and SPEC-02 2.4.0. No behaviour changes: the specs now say what
+  0.4.0 does.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added
