@@ -388,6 +388,8 @@ def test_gower_points_keep_the_distances_of_gower() -> None:
 
 
 def test_gower_looks_at_a_sample_of_a_large_table() -> None:
+    if not blas_is_sound():
+        pytest.skip("this machine decomposes matrices wrongly (ADR-0021); gower refuses there")
     frame = synth.make_mixed_frame(900, 4, "both", seed=3).drop(columns="group")
     built = cluster_matrix.build(
         context(frame, clustering={"mixed_distance": "gower", "gower_max_rows": 300})
