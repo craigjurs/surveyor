@@ -150,13 +150,14 @@ run against a real workspace yet.
 
 ## Use it with an AI assistant
 
-Surveyor measures. Three skills teach an assistant how to use those measurements:
+Surveyor measures. Four skills teach an assistant how to use those measurements:
 
 | Skill | What the assistant does with it |
 |---|---|
 | `surveyor-survey` | Works out the task with you, runs the survey on the data as it is |
 | `surveyor-interpret` | Explains the report in plain language, and checks every number it quotes |
 | `surveyor-investigate` | Follows up one finding, such as leakage or duplicates, with a playbook |
+| `surveyor-check-author` | Writes a check for a rule of your own, as a small plugin with tests |
 
 The skills come with the package, so they always match its version.
 
@@ -173,9 +174,13 @@ If your assistant doesn't load skills, `surveyor skills instructions` prints the
 one file for its instruction file, for example `AGENTS.md`.
 
 Then ask in your own words: "Is customers.csv good enough to predict churn?"
+[Using Surveyor with an AI assistant](docs/using-with-agents.md) is the full guide, with example
+sessions. For Claude Code the skills also come as a plugin, and each release has one `.skill`
+archive for each skill.
 
 Each assistant has a short checklist that shows it works: [Claude Code](docs/hosts/claude-code.md)
-(passed), [Codex](docs/hosts/codex.md) and [Genie Code](docs/hosts/genie-code.md) (not run yet).
+(passed), [Genie Code](docs/hosts/genie-code.md) (run in part, in a real workspace) and
+[Codex](docs/hosts/codex.md) (not run yet).
 
 ## Privacy
 

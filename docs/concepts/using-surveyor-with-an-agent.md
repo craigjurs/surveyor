@@ -19,7 +19,7 @@ instruction files. Nothing else is assumed. There are three layers:
 | Layer | What it is | The same for every agent? |
 |---|---|---|
 | Instrument | The `data-surveyor` package: commands and Python functions | Yes |
-| Manual | Three skills, with the concept pages and playbooks | Yes |
+| Manual | Four skills, with the concept pages and playbooks | Yes |
 | Shelf | The folder where the agent looks for skills | No, one entry for each host |
 
 The skills name no agent product, and each step shows a shell form and a Python form. An agent in
@@ -91,6 +91,8 @@ measurements.
 
 ## Further reading
 
+- [Using Surveyor with an AI assistant](../using-with-agents.md): the full guide, with example
+  sessions.
 - [Reading a report](reading-a-report.md)
 - [Surveyor in Databricks](../databricks.md)
 - [Host checklists](../hosts/claude-code.md)

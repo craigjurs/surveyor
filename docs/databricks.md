@@ -50,7 +50,7 @@ import surveyor
 surveyor.skills.install(host="genie-code")
 ```
 
-This copies three skills to `/Workspace/Users/<you>/.assistant/skills`. Genie Code finds them
+This copies four skills to `/Workspace/Users/<you>/.assistant/skills`. Genie Code finds them
 there. To install them for everyone, a workspace admin can pass
 `scope="workspace"`, which writes to `/Workspace/.assistant/skills`.
 
