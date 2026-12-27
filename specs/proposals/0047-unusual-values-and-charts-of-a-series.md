@@ -2,7 +2,7 @@
 proposal: 0047
 title: A check for unusual values in a series, and charts of the series and of the groups
 affects: [SPEC-05@1.1.0, sections 4.1 and 4.3; SPEC-00@3.3.0, sections 4.9 and 6 (privacy)]
-status: Proposed
+status: Accepted
 date: 2026-12-26
 ---
 ## Problem
@@ -132,8 +132,22 @@ section 13.9. Chen and Liu (1993), *JASA* 88.
 
 ## Alternatives considered
 
-- **STL remainder with the quartile rule, as `tsoutliers` does.** Needs statsmodels, and gives
-  no answer for a series without a season. The running median works for both.
+- **STL remainder with the quartile rule, as `tsoutliers` does.** Gives no answer for a series
+  without a season, and marks too many ordinary values. Measured on 2026-12-26 with statsmodels
+  (now a requirement, so that is no longer a reason), averages of 12 series of 730 days:
+
+  | | Built | Robust STL, periodic season | Robust STL, season window 11 (as R `mstl`) | Robust STL, default window 7 | Plain STL |
+  |---|---|---|---|---|---|
+  | Clean weekly season: false marks | 0.1 | 0.3 | 3.2 | 12.8 | 0.0 |
+  | Heavy tails (t, 5 df): false marks | 2.2 | 6.9 | 17.5 | 35.2 | 0.8 |
+  | Clean with a jump of level: false marks | 0.1 | 3.9 | 7.1 | 17.3 | 2.9 |
+  | Random walk with a season: false marks | 0.0 | 1.5 | 8.3 | 23.8 | 0.0 |
+  | 60 spikes of 10 sd: found | 98% | 100% | 100% | 99% | 50% |
+  | 15 spikes of 6 sd: found | 83% | 98% | 99% | 97% | 51% |
+  | Walmart total (1,941 days, 5 closed): marked | 7 | 80 | 134 | 169 | 18 |
+  | Walmart, 30 series: marked / of 150 closed days found | 314 / 115 | 1,217 / 144 | 2,003 / 148 | 3,242 / 150 | 316 / 110 |
+
+  The built rule misses more small spikes and marks far fewer ordinary days of real data.
 - **Fold unusual values into `ts.structural_breaks`.** They are different faults with different
   fixes: a break changes which history to train on, a spike does not.
 - **Draw every row on the map of the groups.** Clearer for small tables, and against R-00.23.

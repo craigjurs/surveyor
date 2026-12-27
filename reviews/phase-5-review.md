@@ -571,8 +571,8 @@ Each of these is a proposal, listed above. Three smaller decisions are not:
 | 0043 | Clustering: where points are drawn, rows for each method, cap on stability | Accepted 2026-12-26 | yes |
 | 0044 | A series too short for one backtest should not get GO | Accepted 2026-12-26 | yes, built after acceptance |
 | 0045 | A random walk is rated as an orderly series | Accepted 2026-12-26 | yes, built after acceptance |
-| 0047 | A check for unusual values in a series, and charts of the series and of the groups | Proposed | yes |
-| 0048 | Counting groups in tables that hold categories | Proposed | the calibration entry yes, a fix **no** |
+| 0047 | A check for unusual values in a series, and charts of the series and of the groups | Accepted 2026-12-26 | yes |
+| 0048 | Counting groups in tables that hold categories | Accepted 2026-12-26 | the calibration entry yes, a fix **no** |
 | 0049 | statsmodels is a requirement, not an extra | Accepted 2026-12-26 (the owner asked for it) | yes |
 
 Still open from earlier phases: 0009 and 0027.
@@ -620,6 +620,9 @@ Still open from earlier phases: 0009 and 0027.
    them, stored in the repository (option B). Built: `walmart` and `tourism`. For neither did
    I find written permission to publish copies; `data/reference/README.md` says so.**
 7. Tables with categories (proposal 0048): decided on 2026-12-26. `famd` stays the default,
-   `kprototypes` and `gower` are a setting. Do you accept proposal 0048 as built?
+   `kprototypes` and `gower` are a setting. Do you accept proposal 0048 as built? **Answered 2026-12-26: yes.**
 8. Proposal 0047: do you accept the outlier check with its limits (0.5% and 5%), the charts,
-   and the setting that lets a report show the values of a single series?
+   and the setting that lets a report show the values of a single series? **Answered 2026-12-26:
+   yes. The owner asked for a step-by-step page on the method and why the statsmodels
+   decomposition alone is not used: `docs/concepts/time-series-outliers.md`, with a comparison
+   in the proposal.**

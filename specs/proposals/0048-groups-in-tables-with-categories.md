@@ -2,7 +2,7 @@
 proposal: 0048
 title: Counting groups in tables that hold categories
 affects: [SPEC-05@1.1.0, section 4.1]
-status: Proposed
+status: Accepted
 date: 2026-12-26
 ---
 ## Problem

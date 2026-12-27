@@ -14,23 +14,97 @@ reading in the average.
 
 ## How Surveyor uses it
 
-`ts.outliers` looks at each series in four steps.
+### What the check is for
 
-1. It takes the season out (see [STL](stl-decomposition.md)), so that a busy Saturday is not
-   called unusual for being a Saturday.
-2. It follows the level of the series with a running median over one season, at least 7 steps.
-   A median is the middle value of its window, so one spike can't pull it.
-3. It measures the usual noise of the series from its changes from one step to the next, with
-   a measure that a few spikes hardly disturb (the median absolute deviation).
-4. A value further from the level than 4.7 times that noise counts as unusual. The 4.7 is the
-   rule of 3 interquartile ranges beyond the quartiles that Hyndman's `tsoutliers` uses,
-   written as standard deviations.
+`ts.outliers` answers one question: **how many points of this series are exceptional, and when
+did they happen?** You want to know that before you forecast, for three reasons.
 
-It reports how many values are unusual, their share, how many lie above and below, the dates of
-the largest, and how many fall into the most recent stretch (one horizon or one season,
-whichever is longer). For a single series the report draws the series with those values marked.
+- A model that is trained on a spike tries to explain it, and bends its season or its trend to
+  do so.
+- An error measure that includes a spike is dominated by it. One day that is off by 30,000
+  units outweighs a month of days that are off by 500.
+- A naive forecast repeats a spike that lies in the last week.
 
-The score is 1 when 0.5% of the points or fewer are unusual and 0 when 5% or more are.
+### What it is not: a measure of noise
+
+It is easy to take this check for a measure of how noisy a series is. It is not.
+
+- **Noise** is the wobble that every point has. A series can be very noisy and hold no unusual
+  value at all, because each point is as wild as its neighbours. `ts.forecastability` measures
+  how much of a series is noise.
+- **An unusual value** is a single point that is far outside the wobble of the points around
+  it.
+
+The check does measure the noise, and uses it only as a yardstick: "unusual" means "many times
+further from the expected value than the noise explains". A noisy series has a long yardstick
+and a quiet series a short one, so the same jump of 500 units can be unusual in one series and
+ordinary in another.
+
+### The four steps, with the daily sales of ten Walmart shops as the example
+
+The example is the total of `data/reference/walmart/sales.csv`: 1,941 days, about 34,000 units
+on a median day.
+
+**Step 1. Take the season out.** Saturdays sell 1.2 times the average day and Tuesdays 0.87
+times. Without this step every Saturday would look high. Surveyor uses the STL decomposition
+of the statsmodels library (see [STL](stl-decomposition.md)) and subtracts the seasonal part.
+What is left is the series as it would be if every weekday were alike.
+
+**Step 2. Draw the expected level.** For each day, take the days around it (one season, at
+least 7) and take their median, the middle value when they are sorted. This gives a line that
+follows the slow rise of sales from 26,000 to 42,000 units. A median is used and not an
+average because one extreme day can't move it: the middle of seven values stays the middle
+when one of them drops to 13.
+
+**Step 3. Measure the yardstick.** How far is a normal day from the day before? Surveyor takes
+all day-to-day changes, finds their typical size with the median absolute deviation (the
+middle of the sizes, which a few spikes hardly change), and writes it as a standard deviation.
+This is the usual noise of the series, called `sigma`.
+
+**Step 4. Mark what is too far out.** A day is unusual when its distance from the level is
+more than 4.72 times `sigma`. In noise that follows the bell curve, that happens to about 1
+point in 400,000, so a marked point is almost never chance.
+
+**The result.** 7 of the 1,941 days are marked, 0.36%. Five of them are 25 December of 2011 to
+2015, when the shops are shut and the total is between 11 and 20 units. Nobody told the check
+about Christmas.
+
+### From the count to the score
+
+`outlier_share` is the number of marked points divided by the number of points. The score is 1
+when 0.5% of the points or fewer are unusual (about 1 day in 200, so a few holidays cost
+nothing) and 0 when 5% or more are (1 day in 20). In between it falls in a straight line. The
+Walmart total, at 0.36%, scores 1. The two limits are a judgment of the authors, not a law.
+
+The report also gives how many values lie above and below, the dates of the largest, and how
+many fall into the most recent stretch (one horizon or one season, whichever is longer). For a
+single series it draws the series with those values marked.
+
+### Why not the remainder of the decomposition alone?
+
+A decomposition splits a series into trend, season and remainder. It does not say which values
+of the remainder are unusual, so a rule is needed on top in any case. The common rule (the
+function `tsoutliers` of the R package forecast) marks a remainder beyond 3 interquartile
+ranges from the quartiles. Surveyor uses STL for the season and its own steps 2 to 4 for the
+rest, because the common rule marked too many ordinary days when we tried it with statsmodels:
+
+| | Surveyor | STL remainder, robust fit, fixed season | STL remainder, plain fit |
+|---|---|---|---|
+| Clean series of 730 days with a weekly season: false marks | 0.1 | 0.3 | 0.0 |
+| The same with heavy-tailed noise: false marks | 2.2 | 6.9 | 0.8 |
+| 60 planted spikes: found | 98% | 100% | 50% |
+| 15 small spikes (6 times the noise): found | 83% | 98% | 51% |
+| Walmart total: days marked (5 are Christmas) | 7 | 80 | 18 |
+
+(Averages of 12 series for each row but the last. With the season window that statsmodels
+uses by default, the robust fit marked 12.8 days of a clean series and 169 Walmart days.)
+
+The reasons are in how STL works. A robust fit ignores odd points when it draws trend and
+season, which is right, and leaves a remainder that is tight around zero with long tails, so
+quartiles read the noise as too small. A plain fit lets spikes leak into the trend and the
+season, so they vanish from the remainder. The price of Surveyor's rule is in the fourth row:
+it misses more of the small spikes. It prefers to miss a small one than to call 4% of the
+Walmart days unusual.
 
 ## How to read the number
 
