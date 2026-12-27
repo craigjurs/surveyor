@@ -77,6 +77,16 @@ def churn(n: int = 2000, seed: int = 11) -> pd.DataFrame:
     return _with_ids(frame, "cust", seed)
 
 
+def churn_bad_ages() -> pd.DataFrame:
+    """Customers with an age. 3% of the ages break a rule a team could have: 18 to 110."""
+    frame = churn(seed=21)
+    rng = _rng(21)
+    frame.insert(1, "age", rng.integers(18, 91, len(frame)))
+    wrong = rng.choice(len(frame), size=round(0.03 * len(frame)), replace=False)
+    frame.loc[frame.index[wrong], "age"] = rng.choice([-1, 0, 999], size=len(wrong))
+    return frame
+
+
 def churn_leak() -> pd.DataFrame:
     frame = churn(seed=12)
     # Filled in only when the customer has left: recorded after the outcome.
@@ -264,6 +274,7 @@ FIXTURES: dict[
 ] = {
     "churn": ("customers.csv", churn, _csv),
     "churn_leak": ("customers.csv", churn_leak, _csv),
+    "churn_bad_ages": ("customers.csv", churn_bad_ages, _csv),
     "churn_rare": ("customers.csv", churn_rare, _csv),
     "churn_duplicates": ("customers.csv", churn_duplicates, _csv),
     "churn_two_targets": ("customers.csv", churn_two_targets, _csv),

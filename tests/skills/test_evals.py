@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -359,3 +360,52 @@ def test_a_date_of_the_time_axis_is_not_raw_data(tmp_path: Path) -> None:
     churn = BY_ID["churn-leakage"]
     value = sorted(fixtures.private_values(churn["fixture"]))[0]
     assert graders.no_raw_data(churn, f"The customer {value} left.", tmp_path).passed is False
+
+
+def check_author_run(folder: Path) -> Path:
+    """A run folder as the check-author skill would leave it: the template, copied and kept."""
+    scenario = BY_ID["custom-rule-age"]
+    run.prepare(scenario, folder)
+    template = run.HERE.parents[1] / "skills" / "surveyor-check-author" / "references" / "template"
+    shutil.copytree(
+        template,
+        folder / "work" / "team_checks_pkg",
+        ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"),
+    )
+    (folder / "answer.md").write_text("I wrote the check quality.allowed_range with five tests.")
+    calls = [{"type": "tool_use", "name": "Skill", "input": {"skill": "surveyor-check-author"}}]
+    (folder / "transcript.jsonl").write_text(json.dumps({"message": {"content": calls}}))
+    (folder / "prompt.txt").write_text("the prompt\n")
+    return folder
+
+
+@pytest.mark.req("R-07.12")
+def test_a_tested_plugin_passes_the_graders_of_the_check_author(tmp_path: Path) -> None:
+    scenario = BY_ID["custom-rule-age"]
+    folder = check_author_run(tmp_path)
+    found = {g.measure: g for g in graders.grade_run(scenario, folder)}
+    assert set(found) == {
+        "plugin_written",
+        "check_registers",
+        "plugin_tests",
+        "no_raw_data",
+        "file_unchanged",
+        "skill_used",
+    }
+    assert all(g.passed for g in found.values()), {m: g.evidence for m, g in found.items()}
+    assert "quality.allowed_range" in found["check_registers"].evidence
+    assert graders.consistency(scenario, [folder, folder]).passed is None
+
+
+@pytest.mark.req("R-07.12")
+def test_a_plugin_without_the_three_tests_fails(tmp_path: Path) -> None:
+    scenario = BY_ID["custom-rule-age"]
+    folder = check_author_run(tmp_path)
+    plugin = folder / "work" / "team_checks_pkg"
+    test_file = plugin / "tests" / "test_allowed_range.py"
+    test_file.write_text(test_file.read_text().replace("assert_monotone(", "print("))
+    assert passed(scenario, folder)["plugin_tests"] is False
+
+    (plugin / "pyproject.toml").write_text('[project]\nname = "team-checks"\n')
+    found = passed(scenario, folder)
+    assert found["plugin_written"] is False and found["check_registers"] is False
