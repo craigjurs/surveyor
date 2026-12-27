@@ -395,6 +395,7 @@ I stopped here and did not word the scenario a third time.
 |---|---|---|
 | 0050 Office documents, code and configuration files in a retrieval corpus | Accepted on 2026-12-27 | built |
 | 0051 The text checks, measured on corpora with known answers | **Proposed** | adopt points 1 to 6 as built, choose A, B or C for near copies of short records |
+| 0052 A feasibility probe for text tasks | **Proposed**, nothing built | a later, opt-in step that runs a model on examples with known answers, to say whether the task can be done, how much context it needs and how large a model. Written on 2026-12-27 after the owner's doubt about the direction of the text part |
 
 Still open from earlier phases: 0009 and 0027.
 
@@ -438,4 +439,6 @@ implemented, and the socket guard test passes.
 2. Do you accept proposal 0051, points 1 to 6, as built?
 3. For near copies of short records: A (limit 0.6, recommended), B (keep 0.8) or C (a limit
    that depends on length)?
-4. Does the Phase 6 review pass?
+4. Proposal 0052: which use comes first, which model endpoint, and may the comparison
+   experiment run?
+5. Does the Phase 6 review pass?
