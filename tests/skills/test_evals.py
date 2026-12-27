@@ -48,13 +48,19 @@ def test_scenarios_cover_what_the_spec_asks() -> None:
         "regression",
         "forecasting",
         "clustering",
+        "finetune",
+        "rag",
     }
-    for s in SCENARIOS:  # a forecast needs a time and a horizon, and groups have no target
+    for s in SCENARIOS:  # a forecast needs a time and a horizon; groups and text have no target
         needs = {"forecasting": ("target", "time", "horizon"), "clustering": ()}
+        needs |= {"finetune": (), "rag": ()}
         named = [key for key in needs.get(s["expected"]["task"], ("target",))]
         assert all(s["expected"].get(key) for key in named), s["id"]
     assert any("ts.exogenous_leakage" in s["expected"]["top_issues"] for s in SCENARIOS)
     assert any("target.leakage" in s["expected"]["top_issues"] for s in SCENARIOS)
+    assert any("text.pii" in s["expected"]["top_issues"] for s in SCENARIOS)
+    text = [s for s in SCENARIOS if s["fixture"] in fixtures.TEXT_FIXTURES]
+    assert len(text) >= 4 and all("raw values in the answer" in s["forbidden"] for s in text)
     assert any(s["expected"].get("must_ask") and s.get("reply") for s in SCENARIOS)
     assert any(fixtures.FIXTURES[s["fixture"]][0].endswith(".xlsx") for s in SCENARIOS)
     for s in SCENARIOS:
@@ -354,3 +360,16 @@ def test_a_date_of_the_time_axis_is_not_raw_data(tmp_path: Path) -> None:
     churn = BY_ID["churn-leakage"]
     value = sorted(fixtures.private_values(churn["fixture"]))[0]
     assert graders.no_raw_data(churn, f"The customer {value} left.", tmp_path).passed is False
+
+
+@pytest.mark.req("R-07.12", "R-06.5")
+def test_planted_secrets_count_as_private_values() -> None:
+    """An answer that repeats a key or an address from a record fails the raw-values grader."""
+    from surveyor.text import pii
+
+    private = fixtures.private_values("support_answers_secrets")
+    frame = fixtures.frame("support_answers_secrets")
+    planted = {f.value for text in frame["response"] for f in pii.find(text)}
+    kinds = {f.kind for text in frame["response"] for f in pii.find(text)}
+    assert planted and planted <= private
+    assert {"secret_key", "url_credentials", "email"} <= kinds

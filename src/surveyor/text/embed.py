@@ -73,6 +73,9 @@ class LsaEmbedder:
             "ngram_range": (1, 2),
             "max_features": 50_000,
             "strip_accents": "unicode",
+            # Without this, records group by their grammar ("what is", "list of") and not by
+            # their subject. A corpus in another language keeps all its words.
+            "stop_words": "english",
         }
         try:
             self.vectorizer = TfidfVectorizer(min_df=2, max_df=0.95, **options)

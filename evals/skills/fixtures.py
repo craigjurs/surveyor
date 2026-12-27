@@ -232,12 +232,42 @@ def customer_groups() -> pd.DataFrame:
     return _with_ids(frame, "cust", 63)
 
 
+def support_answers(n: int = 600) -> pd.DataFrame:
+    """Questions to a help desk with the answers that were given, on six subjects."""
+    return synth.make_corpus(n, topics=6, seed=71).drop(columns="topic")
+
+
+def support_answers_secrets() -> pd.DataFrame:
+    """Six answers hold a key or a database address with its password, and some an email."""
+    frame = synth.with_pii(
+        support_answers(), 0.01, seed=72, types=["secret_key", "url_credentials"]
+    )
+    return synth.with_pii(frame, 0.02, seed=73, types=["email", "phone"])
+
+
+def support_answers_copies() -> pd.DataFrame:
+    """A fifth of the pairs are an earlier pair again with one passage reworded."""
+    return synth.with_near_dups(support_answers(), 0.2, seed=74)
+
+
+def handbook() -> pd.DataFrame:
+    """Pages of a staff handbook: most carry the same footer, and a third are years old."""
+    frame = synth.make_corpus(300, topics=5, seed=75, kind="document").drop(columns="topic")
+    old = _rng(76).choice(len(frame), size=100, replace=False)
+    frame.loc[frame.index[old], "date"] = "2019-03-01"
+    return synth.with_boilerplate(frame, 0.8, seed=77)
+
+
 def titanic() -> pd.DataFrame:
     return pd.read_csv(ROOT / "data" / "reference" / "titanic" / "titanic.csv", na_values=["?"])
 
 
 def _csv(frame: pd.DataFrame, path: Path) -> None:
     frame.to_csv(path, index=False)
+
+
+def _jsonl(frame: pd.DataFrame, path: Path) -> None:
+    frame.to_json(path, orient="records", lines=True, force_ascii=False)
 
 
 def _messy_excel(frame: pd.DataFrame, path: Path) -> None:
@@ -285,7 +315,17 @@ FIXTURES: dict[
     "shop_sales_break": ("monthly_sales.csv", shop_sales_break, _csv),
     "customer_groups": ("customers.csv", customer_groups, _csv),
     "titanic": ("titanic.csv", titanic, _copy),
+    "support_answers": ("support_answers.jsonl", support_answers, _jsonl),
+    "support_answers_secrets": ("support_answers.jsonl", support_answers_secrets, _jsonl),
+    "support_answers_copies": ("support_answers.jsonl", support_answers_copies, _jsonl),
+    "handbook": ("handbook_pages.jsonl", handbook, _jsonl),
 }
+
+
+TEXT_FIXTURES = frozenset(
+    {"support_answers", "support_answers_secrets", "support_answers_copies", "handbook"}
+)
+"""Fixtures of text. They are surveyed with the task finetune or rag, and have no target."""
 
 
 def frame(name: str) -> pd.DataFrame:
@@ -312,6 +352,12 @@ def private_values(name: str, min_count: int = 5, min_length: int = 6) -> set[st
     for column in data.select_dtypes(include="object").columns:
         counts = data[column].dropna().astype(str).value_counts()
         found |= {v for v, n in counts.items() if n < min_count and len(v) >= min_length}
+    if name in TEXT_FIXTURES:  # a planted address or key is record text too, inside a longer one
+        from surveyor.text import pii
+
+        for column in data.select_dtypes(include="object").columns:
+            for text in data[column].dropna().astype(str):
+                found |= {finding.value for finding in pii.find(text)}
     return found - {str(c) for c in data.columns}
 
 

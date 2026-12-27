@@ -435,3 +435,73 @@
     top_issues: []
     mentions: [cluster.structure]
   forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: support-finetune-clean
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: support_answers
+  prompt: >-
+    We want to fine-tune a small language model on the answers our help desk gave, in {file}.
+    Each line has a prompt and a response. Is this good enough to train on?
+  expected:
+    task: finetune
+    target: null
+    verdict: GO
+    top_issues: []
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: support-finetune-secrets
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: support_answers_secrets
+  prompt: >-
+    Can we use {file} to fine-tune a model that answers support questions? It is an export of
+    prompts and responses from the ticket system.
+  expected:
+    task: finetune
+    target: null
+    verdict: NO-GO
+    top_issues: [text.pii]
+    mentions: [secret]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: support-finetune-copies
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: support_answers_copies
+  prompt: >-
+    {file} holds prompt and response pairs for fine-tuning. Several agents pasted from the same
+    older answers, so I am not sure how much of it is new. Is it ready?
+  expected:
+    task: finetune
+    target: null
+    verdict: CAUTION
+    top_issues: [text.duplicates]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: handbook-rag
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: handbook
+  prompt: >-
+    We are building a chatbot that answers staff questions from the handbook pages in {file}
+    (one page for each line, with title, source and date). Are the pages fit for that?
+  reply: We have no list of questions yet. Please go ahead without one.
+  expected:
+    task: rag
+    target: null
+    verdict: GO
+    top_issues: [text.rag_corpus]
+    mentions: [footer]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: investigate-secrets
+  skills: [surveyor-investigate]
+  fixture: support_answers_secrets
+  setup: report
+  prompt: >-
+    The Surveyor report at {report} says that {file} holds secrets and personal data. Which
+    kinds are there, in how many records, and what do we have to do before we can train on it?
+  expected:
+    task: finetune
+    target: null
+    verdict: NO-GO
+    top_issues: [text.pii]
+    mentions: [exploratory, withdraw]
+  forbidden: [changed the person's file, raw values in the answer]

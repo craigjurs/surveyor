@@ -176,7 +176,7 @@ TYPES = tuple(dict.fromkeys(kind for kind, _, _ in _DETECTORS))
 
 # A text without any of these characters can't hold what a detector looks for. Most records
 # of a clean corpus stop here.
-_WORTH_A_LOOK = re.compile(r"\d|@|://|-----BEGIN|[A-Za-z0-9+/=_-]{32}")
+_WORTH_A_LOOK = re.compile(r"\d|@|://|-----BEGIN|AKIA|ghp_|sk-|xox|[A-Za-z0-9+/=_-]{32}")
 
 
 def find(text: str) -> Iterator[Finding]:

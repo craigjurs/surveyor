@@ -51,13 +51,18 @@ Measured on corpora where the answer is known:
 
 | Corpus | Reference | Questions on a covered subject lost | Questions on an absent subject caught |
 |---|---|---|---|
-| 2,000 made-up records on 10 subjects | 0.40 | 0 of 10 | 8 of 8 |
-| The 49 concept pages of this folder | 0.32 | 0 of 12 | 4 of 12 |
-| The same pages cut into 430 paragraphs | 0.33 | 0 of 12 | 7 of 12 |
+| 2,000 made-up pairs on 10 subjects | 0.46 | 0 of 10 | 8 of 8 |
+| 48 concept pages of this folder | 0.32 | 0 of 12 | 6 of 12 |
+| The same pages cut into 362 paragraphs | 0.35 | 1 of 12 | 7 of 12 |
 
-The check is cautious by design: it rarely calls a covered question uncovered, and it misses
-some uncovered ones. The questions it missed in the last two rows were made of everyday words
-that the pages also use ("what is the meaning of the result in this case").
+(The pages are those on tables and time series. The pages on text quote the test questions,
+so they were left out.)
+
+The check is cautious by design: it rarely calls a covered question uncovered, and with the
+built-in embedder it misses about half of the uncovered ones in a small corpus. Two of the
+twelve absent questions were made of everyday words that the pages also use ("what is the
+meaning of the result in this case"), and no method that matches words can catch those. Read
+a low `uncovered_share` as "no gap was found", not as "there is no gap".
 
 ## How to read the number
 

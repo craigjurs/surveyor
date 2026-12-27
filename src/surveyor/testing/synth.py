@@ -1027,6 +1027,14 @@ BOILERPLATE = (
 )
 
 
+def with_copies_and_secrets(
+    df: pd.DataFrame, near_share: float = 0.2, secret_share: float = 0.01, seed: int = 0
+) -> pd.DataFrame:
+    """A corpus gone wrong in two ways at once: near copies, and keys left in the text."""
+    copied = with_near_dups(df, near_share, seed=seed)
+    return with_pii(copied, secret_share, seed=seed, types=["secret_key", "url_credentials"])
+
+
 def with_boilerplate(df: pd.DataFrame, share: float, seed: int = 0) -> pd.DataFrame:
     """Put the same three-line footer under ``share`` of the records."""
     _check_rate(share)

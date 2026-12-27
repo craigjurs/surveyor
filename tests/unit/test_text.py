@@ -20,7 +20,7 @@ from surveyor.core.task import TaskSpec, TaskType
 from surveyor.testing import documents, synth
 from surveyor.text import minhash, pii, tokens
 from surveyor.text.embed import Embedder, LsaEmbedder, make_embedder
-from surveyor.text.loaders import load_corpus, read_lines, strip_html
+from surveyor.text.loaders import load_corpus, read_lines, records_from_frame, strip_html
 from surveyor.text.office import OfficeError, read_office
 
 FINETUNE = TaskSpec(type=TaskType.FINETUNE)
@@ -456,3 +456,32 @@ def test_a_masked_finding_shows_its_shape_and_not_its_content() -> None:
     assert pii.mask("abc") == "***"
     ip = pii.mask("203.0.113.47")
     assert ip.endswith("47") and "203" not in ip and "113" not in ip
+
+
+@pytest.mark.req("R-06.4")
+def test_a_key_without_a_digit_is_found_in_text_without_digits() -> None:
+    """A fifth of a percent of all texts are skipped as holding nothing to find. A key made of
+    capitals only, in a text with no digit, must not be one of them."""
+    for key in ("AKIA" + "QWERTYUIOPASDFGH", "ghp_" + "abcdefghijklmnopqrstuvwxyzABCDEFGHIJ"):
+        found = [f.kind for f in pii.find(f"The pipeline used {key} for the nightly run.")]
+        assert found == ["secret_key"], key
+    assert list(pii.find("Ask Sandra about the taxi to the museum.")) == []
+
+
+@pytest.mark.req("R-06.2")
+def test_a_passage_next_to_the_instruction_is_part_of_the_prompt() -> None:
+    frame = pd.DataFrame(
+        {
+            "instruction": ["Summarise the passage.", "Summarise the passage.", "Name a colour."],
+            "context": ["The harbour opened in 1890.", "The mill closed in 1950.", None],
+            "response": ["It opened in 1890.", "It closed in 1950.", "Blue."],
+            "category": ["a", "a", "b"],
+        }
+    )
+    records = records_from_frame(frame, FINETUNE)
+    assert records[0].prompt == "Summarise the passage.\n\nThe harbour opened in 1890."
+    assert records[2].prompt == "Name a colour." and records[0].metadata == {"category": "a"}
+    assert records[0].prompt != records[1].prompt  # two tasks, not one prompt with two answers
+    by_name = TaskSpec(type=TaskType.FINETUNE, prompt="instruction", response="response")
+    named = records_from_frame(frame, by_name)
+    assert named[0].prompt == "Summarise the passage." and "context" in named[0].metadata

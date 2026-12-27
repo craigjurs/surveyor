@@ -518,3 +518,116 @@ drop = ["target"]
 offline = true
 phase = 5
 expect.evidence."info.noise_floor".k_signal = { min = 10 }
+
+# Phase 6 (SPEC-06 section 8). Text for fine-tuning and retrieval. The made-up corpora have a
+# known number of topics and known flaws.
+
+[[dataset]]
+name = "pairs_10_topics"
+source = "corpus:pairs-2000-10"
+task = "finetune"
+offline = true
+phase = 6
+expect.verdict = ["GO"]
+expect.categories.text.min_score = 0.9
+expect.checks."coverage.text_diversity".min_score = 0.9
+expect.evidence."coverage.text_diversity".n_topics = { min = 10, max = 10 }
+
+[[dataset]]
+name = "pairs_1_topic"
+source = "corpus:pairs-2000-1"
+task = "finetune"
+offline = true
+phase = 6
+# One topic is narrow, not broken: the text is clean, so the verdict stays GO or CAUTION.
+expect.verdict = ["GO", "CAUTION"]
+expect.checks."coverage.text_diversity".max_score = 0.1
+expect.evidence."coverage.text_diversity".n_topics = { min = 1, max = 1 }
+
+[[dataset]]
+name = "documents_6_topics"
+source = "corpus:documents-600-6"
+task = "rag"
+offline = true
+phase = 6
+expect.verdict = ["GO"]
+expect.checks."text.rag_corpus".min_score = 0.9
+expect.evidence."coverage.text_diversity".n_topics = { min = 6, max = 6 }
+
+[[variant]]
+name = "pairs+near_dups"
+base = "pairs_10_topics"
+transform = "with_near_dups"
+args = { share = 0.2 }
+phase = 6
+expect.checks."text.duplicates".max_score = 0.1
+expect.evidence."text.duplicates".near_share = { min = 0.15, max = 0.25 }
+
+[[variant]]
+name = "pairs+secrets"
+base = "pairs_10_topics"
+transform = "with_pii"
+args = { share = 0.01, types = ["secret_key"] }
+phase = 6
+expect.verdict = ["NO-GO"]
+expect.evidence."text.pii".n_secrets = { min = 20, max = 20 }
+
+[[variant]]
+name = "pairs+personal_data"
+base = "pairs_10_topics"
+transform = "with_pii"
+args = { share = 0.03, types = ["email", "phone", "iban", "credit_card"] }
+phase = 6
+# Personal data without a secret lowers the score and does not block.
+expect.verdict = ["GO", "CAUTION"]
+expect.checks."text.pii".max_score = 0.5
+expect.evidence."text.pii".record_share = { min = 0.03, max = 0.03 }
+
+[[variant]]
+name = "documents+boilerplate"
+base = "documents_6_topics"
+transform = "with_boilerplate"
+args = { share = 0.8 }
+phase = 6
+expect.evidence."text.rag_corpus".n_boilerplate_lines = { min = 3, max = 3 }
+expect.checks."text.rag_corpus".max_score = 0.9
+
+[[ladder]]
+name = "pairs_near_dups_ladder"
+base = "pairs_10_topics"
+transform = "with_near_dups"
+param = "share"
+values = [0.0, 0.02, 0.05, 0.10, 0.20]
+checks = ["text.duplicates"]
+phase = 6
+
+[[ordering]]
+name = "pairs_clean_beats_near_dups"
+better = "pairs_10_topics"
+worse = "pairs+near_dups"
+phase = 6
+
+# Network: Dolly 15k, 15,011 instruction and response pairs written by people (CC BY-SA 3.0).
+
+[[dataset]]
+name = "dolly"
+source = "hf:databricks/databricks-dolly-15k/databricks-dolly-15k.jsonl"
+sha256 = "f85195cd8bea746597eac88ecfe949ac47a8b5a937a9872d9039860e1d3c0ae5"
+task = "finetune"
+phase = 6
+expect.verdict = ["GO", "CAUTION"]
+# A set of general questions is broad: many topics, none of them large.
+expect.checks."coverage.text_diversity".min_score = 0.8
+
+[[variant]]
+name = "dolly+copies_and_secrets"
+base = "dolly"
+transform = "with_copies_and_secrets"
+args = { near_share = 0.2, secret_share = 0.01 }
+phase = 6
+expect.verdict = ["NO-GO"]
+# Of the 20% planted near copies about 12% are counted. Half of these records have fewer than
+# 45 words, and one changed passage in so short a text leaves less than 80% of its five-word
+# runs in common (proposal 0051, point 7).
+expect.evidence."text.duplicates".near_share = { min = 0.05, max = 0.25 }
+expect.checks."text.pii".max_score = 0.9

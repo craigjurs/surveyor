@@ -33,6 +33,8 @@ from surveyor.text.records import (
 PROMPT_NAMES = ("prompt", "instruction", "input", "question")
 RESPONSE_NAMES = ("response", "output", "completion", "answer")
 TEXT_NAMES = ("text", "content", "body", "document")
+CONTEXT_NAMES = ("context", "input")
+"""A passage that belongs to the prompt, as in "instruction" with "context" or "input"."""
 MESSAGES = "messages"
 
 TABLES = (".jsonl", ".json", ".csv", ".tsv", ".parquet")
@@ -265,11 +267,13 @@ def records_from_frame(frame: pd.DataFrame, task: TaskSpec) -> list[TextRecord]:
     response = _named(frame, task.response, "response") if task.response else None
     for name in text_columns:
         _named(frame, name, "text")
-    chat = None
+    chat = context = None
     if not text_columns and not prompt and not response:
         chat = _find(columns, (MESSAGES,))
         if chat is None:
             prompt, response = _find(columns, PROMPT_NAMES), _find(columns, RESPONSE_NAMES)
+            if prompt is not None and response is not None:
+                context = _find([c for c in columns if c != prompt], CONTEXT_NAMES)
             if prompt is None or response is None:
                 prompt = response = None
                 found = _find(columns, TEXT_NAMES)
@@ -288,7 +292,7 @@ def records_from_frame(frame: pd.DataFrame, task: TaskSpec) -> list[TextRecord]:
             code=ErrorCode.INVALID_TASK,
             hint="Name the other field too, or name a text field instead.",
         )
-    used = {*text_columns, prompt, response, chat}
+    used = {*text_columns, prompt, response, chat, context}
     rest = [c for c in columns if c not in used]
     source = "source" if "source" in rest else None
     records = []
@@ -303,6 +307,9 @@ def records_from_frame(frame: pd.DataFrame, task: TaskSpec) -> list[TextRecord]:
             )
         elif prompt is not None and response is not None:
             asked, answered = _text(row[prompt]), _text(row[response])
+            passage = _text(row[context]) if context else None
+            if asked and passage:
+                asked = f"{asked}\n\n{passage}"
             text = f"{asked or ''}\n\n{answered or ''}".strip("\n")
             records.append(
                 TextRecord(index, "pair", text, asked, answered, source=origin, metadata=metadata)

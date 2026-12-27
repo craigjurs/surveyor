@@ -260,6 +260,8 @@ MODEL_CHECKS = frozenset(
         "cluster.structure",
         "cluster.stability",
         "ts.exogenous_leakage",
+        "coverage.text_diversity",
+        "coverage.text_queries",
     }
 )
 """Checks that fit models through scikit-learn, which calls the BLAS library of the machine."""
