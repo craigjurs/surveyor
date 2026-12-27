@@ -20,6 +20,8 @@ The recipes use pandas, which comes with the package.
 - A folder of CSV files
 - A database export
 - A time series with one column for each period, or for each series
+- Text: a folder of documents
+- Text: examples for fine-tuning in another shape
 - Columns the person wants left out
 - Types that did not parse
 - What to do when the file will not load
@@ -126,6 +128,71 @@ them, melt in the same way with `id_vars=["day"]`.
 Do not fill in missing periods, add up rows that share a time, or change the step (days to
 weeks) before the scan. Those change the content, and `ts.gaps` and `ts.index_integrity` exist
 to measure exactly that.
+
+## Text: a folder of documents
+
+For the task `rag`, pass the folder. No preparation.
+
+```
+Shell:   surveyor scan docs/ --task rag
+Python:  surveyor.survey("docs/", task="rag")
+```
+
+The report says how many files were found and read, and why the others were not. Those reasons
+are findings, not errors to work around: do not convert a protected or damaged file to make the
+count look better. Tell the person, and let them decide.
+
+If the person wants only part of the folder, copy nothing. Limit the file types in the
+configuration and record the step:
+
+```
+Shell:   surveyor scan docs/ --task rag --config surveyor-work/rag.toml
+Python:  surveyor.survey("docs/", task="rag", config={"genai": {"extensions": [".pdf", ".docx"]}})
+```
+
+with `surveyor-work/rag.toml` holding
+
+```toml
+[genai]
+extensions = [".pdf", ".docx"]
+```
+
+```
+- select-files: only .pdf and .docx files of docs/, as the user asked
+```
+
+If the documents are rows of a table (a column with the text, others with title, source and
+date), pass the table and name the text column: `--text-field body`, or `text="body"`.
+
+## Text: examples for fine-tuning in another shape
+
+Surveyor reads prompt and response pairs, chats and plain texts from JSON Lines, JSON, CSV
+and Parquet. Name the fields when they have names Surveyor does not know (see `task-mapping.md`):
+
+```
+Shell:   surveyor scan examples.csv --task finetune --prompt-field request --response-field reply
+Python:  surveyor.survey("examples.csv", task="finetune", prompt="request", response="reply")
+```
+
+A chat export with other field names is a change of form. Map the names and nothing else:
+
+```python
+import json, pathlib
+out = pathlib.Path(WORK) / "chats.jsonl"
+with open(SOURCE) as source, out.open("w") as target:
+    for line in source:
+        turns = json.loads(line)["conversations"]          # the field of this export
+        messages = [{"role": t["from"], "content": t["value"]} for t in turns]
+        target.write(json.dumps({"messages": messages}) + "\n")
+```
+
+```
+- convert-format: export.jsonl, field "conversations" written as "messages" in surveyor-work/chats.jsonl
+```
+
+Keep the role names as they are. If the export says `human` and `gpt`, the format check will
+report unknown roles, and that is a true finding about the file. Do not drop empty records,
+remove copies or strip signatures before the scan: the checks count exactly those.
 
 ## Columns the person wants left out
 

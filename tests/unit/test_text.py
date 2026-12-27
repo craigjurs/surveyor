@@ -173,6 +173,7 @@ def test_a_folder_is_read_file_by_file(tmp_path: Path) -> None:
     book = by_name["book.xlsx"]
     assert book.pages == ("Prices\nitem\tprice\nbolt\t1.5", "") and book.form != "plain"
     assert by_name["job.py"].form != "plain" and by_name["settings.yaml"].form != "plain"
+    assert by_name["deck.pptx"].form != "plain" and by_name["memo.docx"].form == "plain"
     notebook = by_name["work.ipynb"].text
     assert "Some notes." in notebook and "print('hello')" in notebook
     assert "SECRET OUTPUT" not in notebook

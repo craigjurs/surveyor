@@ -5,7 +5,7 @@ description: Check whether a table, DataFrame or file is ready for a model, usin
 
 # Survey a dataset
 
-Skill version 0.4.0. Requires data-surveyor ==0.4.0.
+Skill version 0.5.0. Requires data-surveyor ==0.5.0.
 
 Surveyor has two layers. The **package** is the instrument: it measures the data and produces every
 score, grade and verdict. **You** are the technician: you find out what the person wants to build,
@@ -73,6 +73,8 @@ Map the goal to a task with `references/task-mapping.md`. The short version:
 | predict a number, such as price or demand | `regression` | the target column |
 | forecast the next values of a series, such as sales for each day | `forecasting` | the target, the time column and the horizon (how many steps ahead) |
 | find natural groups, such as customer segments | `clustering` | nothing |
+| fine-tune a language model on examples | `finetune` | the file of examples, and the test set if there is one |
+| let a language model answer from documents (RAG) | `rag` | the folder of documents, and example questions |
 | look at data quality with no model in mind | `any` | nothing |
 
 If something is still missing after that, ask **once**, and only for what is missing. Offer the
@@ -86,6 +88,10 @@ season as a suggestion: "How far ahead do you need the forecast? 7 days would be
 cycle." Don't pick a horizon yourself and scan: the verdict would answer a question the person
 did not ask.
 
+For `finetune` and `rag` the data is text, not a table: skip the profile for a folder, and ask
+for the example questions (`rag`) or the test set (`finetune`) as `references/task-mapping.md`
+describes. A folder of documents goes in as it is.
+
 Ask whether rows belong together (several rows for one customer or patient). If they do, pass that
 column as `groups`. Without it, the leakage and signal checks look better than they should.
 
@@ -96,6 +102,11 @@ checks data quality only.
 
 Many files need no preparation: a CSV, TSV, Parquet, Excel sheet, JSON or JSON Lines file with one
 row for each example. Use it as it is.
+
+A folder of documents for the task `rag` needs none either: PDF, Word, PowerPoint, Excel, HTML,
+Markdown, text, code and configuration files are read as they are, and the report counts the files
+that could not be read. Do not convert, clean or cut the documents first. Write
+`- none: the folder was read as it is` in the log.
 
 A table in a data catalog needs none either. Pass its name as `uc://CATALOG.SCHEMA.TABLE` in place
 of `DATA`. In the Python form `DATA` can also be a Spark DataFrame. Do not convert, filter or sample

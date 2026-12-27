@@ -379,6 +379,70 @@ leakage](time-leakage.md).
 **Cold start.** A series too short to test a forecast on, such as a product launched last
 month.
 
+## Is the text fit for a language model?
+
+**Corpus, record.** A corpus is a collection of texts. A record is one of them: a document, a
+prompt with its response, or a chat.
+
+**Fine-tuning.** Training an existing language model further on your own examples, so that it
+answers in your way. Here: [the format of fine-tuning data](finetune-format.md).
+
+**RAG, retrieval.** Retrieval-augmented generation: a system that looks up passages in your
+documents and gives them to a language model to answer from. Here:
+[chunks and documents fit for retrieval](rag-chunking.md).
+
+**Token.** The piece of text a language model reads, about three quarters of an English word.
+Limits and prices of models are counted in tokens. Here: [chunking](rag-chunking.md).
+
+**Chunk, overlap.** A passage of a few hundred tokens that a document is cut into for
+retrieval. The overlap is the part that two neighbouring chunks share. Here:
+[chunking](rag-chunking.md).
+
+**Embedding, cosine similarity.** A text written as a list of numbers so that similar texts
+get similar lists. Cosine similarity says how alike two such lists are, from 0 to 1. Here:
+[embeddings](embeddings.md).
+
+**TF-IDF, LSA.** A way to weigh words (rare words count more) and a way to compress the
+weights into a few hundred numbers. Together they are Surveyor's built-in embedder. Here:
+[LSA](lsa.md).
+
+**Near duplicate, shingle, Jaccard similarity, MinHash.** A near duplicate is a text that
+repeats another with small changes. Shingles are its runs of five words. Jaccard similarity is
+the share of shingles two texts have in common. MinHash estimates it fast. Here:
+[MinHash and near copies](minhash-lsh.md).
+
+**PII, secret.** Personally identifiable information: content that points to one person, such
+as an email address or a card number. A secret is a key or password. Here:
+[personal data and secrets](pii-detection.md).
+
+**Luhn check.** The sum test that tells a card number from a random row of digits. Here:
+[personal data and secrets](pii-detection.md).
+
+**Topic, topic entropy.** A topic is a group of records with similar wording. Topic entropy
+says how evenly the records spread over the topics, from 0 to 1. Here:
+[topics](topic-entropy.md).
+
+**Query coverage, reference similarity, support depth.** The share of your expected questions
+that have a record close by. The reference similarity is the bar for "close", measured on the
+corpus itself. Support depth is how many records are close. Here:
+[query coverage](query-coverage.md).
+
+**Contamination.** Test records that are also in the training data, so that the test flatters
+the model. Here: [contamination](contamination.md).
+
+**Mojibake, encoding.** An encoding is the table that maps stored numbers to characters.
+Mojibake is the nonsense, such as "cafÃ©", that appears when the wrong table is used. Here:
+[broken text](text-encoding.md).
+
+**Boilerplate.** Lines that repeat across documents, such as footers and legal notes. Here:
+[chunking](rag-chunking.md).
+
+**OCR.** Optical character recognition: turning a picture of a page into text. A scanned PDF
+has no text until this is done.
+
+**Refusal.** A response in which a model declines, such as "I'm sorry, but I can't help with
+that". Here: [the format of fine-tuning data](finetune-format.md).
+
 ## Kinds of model named in the advice
 
 **Linear model.** A model that adds up the features, each times a weight. Simple to read, and

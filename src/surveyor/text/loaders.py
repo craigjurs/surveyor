@@ -439,8 +439,8 @@ def read_documents(
                 )
                 text, pages, metadata = found.text, found.pages, found.metadata
                 cut += found.cut
-                if suffix in office.SHEETS:
-                    form = STRUCTURED
+                if suffix in (*office.SHEETS, *office.SLIDES):
+                    form = STRUCTURED  # cells and bullet points end without a full stop
             elif suffix in PDF:
                 pages, metadata = _pdf(path)
                 text = "\n\n".join(page for page in pages if page)
