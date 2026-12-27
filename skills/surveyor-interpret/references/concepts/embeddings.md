@@ -37,14 +37,15 @@ Surveyor has two librarians, set with `[genai] embedder`:
 No check ever downloads anything by itself. Naming a model in the configuration is your yes to
 a download, when that model is not on the machine yet.
 
-An example with the built-in embedder, on the 49 concept pages of this folder:
+An example with the built-in embedder, on 48 concept pages of this folder (those on tables
+and time series):
 
-| Question | Nearest page, similarity |
+| Question | Similarity to the nearest page |
 |---|---|
-| "how many clusters does the gap statistic find" | 0.85 |
-| "what is mutual information between a feature and the target" | 0.76 |
-| "how do I bake sourdough bread at home" | 0.05 |
-| "visa requirements for travelling to Japan" | 0.17 |
+| Twelve questions on subjects the pages cover, such as "how many clusters does the gap statistic find" | 0.56 to 0.93 |
+| "how do I bake sourdough bread at home" | 0.00 |
+| "visa requirements for travelling to Japan" | 0.00 |
+| Ten other questions on subjects the pages don't cover, such as "symptoms of the common cold" | 0.00 to 0.56: words such as "common" are in the pages, in another sense |
 
 ## How to read the number
 

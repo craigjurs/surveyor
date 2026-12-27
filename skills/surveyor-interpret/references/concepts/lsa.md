@@ -17,10 +17,12 @@ directions for text: the combinations of words that tend to show up together.
 
 LSA is the built-in [embedder](embeddings.md). It runs in three steps.
 
-**Step 1. Count words and word pairs.** "The refund was late" gives the words `the`, `refund`,
-`was`, `late` and the pairs `the refund`, `refund was`, `was late`. A word or pair has to
+**Step 1. Count words and word pairs.** "The refund was late" gives the words `refund` and
+`late` and the pair `refund late`, once the common words are set aside. A word or pair has to
 appear in at least 2 records to count, and one that appears in more than 95% of the records is
-dropped because it tells nothing apart. At most 50,000 are kept.
+dropped because it tells nothing apart. Common English words such as "the", "is" and "what"
+are dropped too. With them, records group by their grammar (all the "what is" questions
+together) and not by their subject. At most 50,000 words and pairs are kept.
 
 **Step 2. Weigh them (TF-IDF).** A word counts more when it is frequent in this record (term
 frequency, TF) and less when it is in most records (inverse document frequency, IDF). In a

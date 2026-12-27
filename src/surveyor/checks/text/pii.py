@@ -34,6 +34,23 @@ _WORDS = {
 }
 
 
+_ONE = {
+    "email": "email address",
+    "phone": "phone number",
+    "credit_card": "card number",
+    "us_ssn": "US social security number",
+    "iban": "bank account number (IBAN)",
+    "ip_address": "IP address",
+    "secret_key": "secret key",
+    "high_entropy_token": "long random token",
+    "url_credentials": "address with a password in it",
+}
+
+
+def _counted(n: int, kind: str) -> str:
+    return f"1 {_ONE[kind]}" if n == 1 else f"{n:,} {_WORDS[kind]}"
+
+
 def names_places_dates(texts: list[str]) -> dict[str, Any]:
     """Counts of names of people, places and dates, found by Presidio when it is installed
     with a language model (extra ``pii``). They are counts only and are not part of the score:
@@ -135,7 +152,7 @@ class Pii(Check):
                 "Look at the long random tokens. Some are harmless identifiers, and some are "
                 "keys of a kind this check does not know by name."
             )
-        listed = ", ".join(f"{findings[kind]:,} {_WORDS[kind]}" for kind in present)
+        listed = ", ".join(_counted(findings[kind], kind) for kind in present)
         summary = (
             f"{count(len(flagged), 'record')} of {len(records):,} ({percent(record_share)}) hold "
             f"personal data or secrets: {listed}."

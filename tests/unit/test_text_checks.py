@@ -313,10 +313,14 @@ def test_no_planted_value_reaches_the_report(seed: int) -> None:
         texts[i] += f" Please note {value} for later."
     report = surveyor.survey(texts, task="finetune", queries=["a question about the invoice"])
     page = written(report)
+    squeezed = re.sub(r"\W", "", page)
     for kind, value in values.items():
         assert value not in page, kind
         core = re.sub(r"\W", "", value)
-        assert core[2:-2] not in re.sub(r"\W", "", page), kind
+        # The middle of a value must not be there either. Of a short value the whole is looked
+        # for: five digits in a row turn up by chance among the timings of a report.
+        middle = core[2:-2]
+        assert (middle if len(middle) >= 8 else core) not in squeezed, kind
     assert check(report, "text.pii").evidence["findings_by_type"] == dict.fromkeys(
         synth.PII_TYPES, 1
     )
@@ -709,3 +713,12 @@ def test_scan_reads_a_folder(tmp_path: Path) -> None:
     assert report == json.loads(json.dumps(report))
     from_python = surveyor.survey(folder, task="rag")
     assert steady(report)["results"] == steady(from_python.model_dump(mode="json"))["results"]
+
+
+@pytest.mark.req("R-06.4")
+def test_one_finding_is_named_in_the_singular() -> None:
+    from surveyor.checks.text import pii as check
+
+    assert check._counted(1, "phone") == "1 phone number"
+    assert check._counted(1200, "url_credentials") == "1,200 addresses with a password in them"
+    assert set(check._ONE) == set(check._WORDS)

@@ -5,11 +5,60 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
+### Added
+
+- Tasks `finetune` and `rag` for text that a language model is trained on or searches in
+  (SPEC-06). `surveyor scan FOLDER_OR_FILE --task rag`, or `surveyor.survey(data, task="rag")`.
+- Loaders for text: a folder of documents, a file with one record on each line (JSON Lines),
+  a table with a text column, or a list of strings. A folder may hold text, Markdown, HTML,
+  code, configuration, PDF (extra `genai`) and Word, PowerPoint and Excel files (proposal
+  0050, read with the standard library, no macro is run). Files that could not be read are
+  counted by reason.
+- Nine checks. `text.validity`: empty records, the wrong encoding, control codes, leftover
+  markup. `text.length`: tokens for each record, too short, too long, cut off, and the number
+  of pieces a retrieval system will make. `text.duplicates`: exact and near copies, and
+  prompts whose answers disagree. `text.pii`: email, phone, card, national number, bank
+  account, IP address, and secrets (keys, passwords in addresses). A secret fails the check,
+  and blocks the verdict for fine-tuning. `text.finetune_format`: missing parts, chats with
+  roles out of order, unfilled template fields, control tokens, refusals. `text.rag_corpus`:
+  title, source and date, age, repeated headers and footers, pages without text, files not
+  read. `text.contamination`: test records that are in the training text. In the category
+  `coverage`, `coverage.text_diversity`: how many subjects the records spread over, and
+  `coverage.text_queries`: which of your expected questions have nothing close in the corpus.
+- Options `--text-field`, `--prompt-field`, `--response-field`, `--queries`, `--topics` and
+  `--eval`, each with the same argument in `surveyor.survey`. Configuration section `[genai]`.
+- `surveyor.text.read_corpus` reads records the way a survey does, for your own analysis.
+- A built-in embedder (TF-IDF and SVD, no download) and, when you name it, a neural one from
+  `sentence-transformers` that must already be on the machine.
+- Report schema 1.6: `dataset.text_stats`, and the task fields `prompt` and `response`.
+- Ten concept pages (embeddings, LSA, MinHash, detection of personal data, topic entropy,
+  query coverage, chunking, contamination, text encoding, fine-tuning format), 21 glossary
+  entries, and nine playbooks for the investigate skill. The survey skill knows the two tasks.
+- `surveyor.testing.synth`: `make_corpus`, `with_near_dups`, `with_pii`, `with_boilerplate`,
+  `with_copies_and_secrets`.
+- Twelve benchmark entries for text, one of them the public set Dolly 15k, and five skill
+  evaluation scenarios.
+
 ### Changed
 
+- In a survey of text, the checks that read rows of a table are skipped (proposal 0051).
 - Proposals 0036 to 0045 and 0047 to 0049 are accepted and written into SPEC-05 1.2.0,
   SPEC-00 3.4.0, SPEC-01 4.2.0 and SPEC-02 2.4.0. No behaviour changes: the specs now say what
   0.4.0 does.
+
+### Known limits
+
+- The detectors find patterns. Names and street addresses in running text are not found
+  unless the extra `pii` and a language model for it are installed.
+- Query coverage with the built-in embedder matches words. It misses about half of the
+  questions on absent subjects in a small corpus, and calls a question uncovered when it uses
+  other words than the corpus. The check says so in its result.
+- Near copies of records under 50 words are undercounted at the default limit (proposal 0051,
+  open).
+- Scanned PDFs, images and the old binary Office formats (`.doc`, `.xls`, `.ppt`) are counted
+  and not read.
 
 ## [0.4.0] - 2026-12-24
 

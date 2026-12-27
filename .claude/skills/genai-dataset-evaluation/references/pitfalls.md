@@ -49,8 +49,8 @@ Changing every 20th word breaks a quarter of all five-word runs: Jaccard about 0
 limit of 0.8. A near copy as people make them has one passage changed. The helper
 `with_near_dups` edits one run of neighbouring words.
 
-For short records even one passage is too much: at 20 to 50 words, the limit of 0.8 finds 29%
-of planted near copies, at 0.6 it finds 89% (proposal 0051).
+For short records even one passage is too much: at 20 to 50 words, the limit of 0.8 finds 26%
+of planted near copies, at 0.6 it finds 94% (proposal 0051).
 
 ## The table checks read the list of records as a table
 
@@ -65,9 +65,10 @@ check's own markers in it.
 
 ## Fields that belong to the prompt
 
-Dolly showed 150 "prompts with answers that disagree". They were one instruction ("Summarise
+Dolly showed 150 "prompts with answers that disagree". Some were one instruction ("Summarise
 the passage") over different passages in a field `context`. A prompt is everything the model
-is given.
+is given. The 131 that remain are open requests ("give me a list of") with many good answers:
+the measure can't tell a creative task from a contradiction, and the playbook says to look.
 
 ## Punctuation is a weak sign of truncation
 

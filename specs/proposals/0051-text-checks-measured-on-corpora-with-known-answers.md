@@ -118,9 +118,12 @@ is what an edited sentence looks like. Planted 20%, measured 19%.
   field, because a folder needs none.
 - **`--text-field`** is an alias of the existing `--text`.
 - **A passage next to the instruction.** When the prompt field is found by its name and a
-  field `context` or `input` exists, the passage is joined to the prompt. Without this, Dolly
-  showed 150 "prompts with answers that disagree" that were one instruction ("Summarise the
-  passage") over different passages.
+  field `context` or `input` exists, the passage is joined to the prompt, because the prompt
+  is everything the model is given. One instruction ("Summarise the passage") over different
+  passages is then no longer counted as a prompt with answers that disagree (150 before, 131
+  after, and the rest are open requests such as "give me a list of" with many good answers).
+  A side effect: two questions about one passage now count as near copies (14 before, 218
+  after, 1.5% of Dolly).
 - **Conflicting prompts** are found by MinHash agreement below 0.5 between the responses of
   records with the same prompt.
 - **Tokens.** `tiktoken` is used only when its vocabulary is on the machine, so that no check
@@ -148,26 +151,31 @@ is what an edited sentence looks like. Planted 20%, measured 19%.
 
 Section 4.4 sets five-word runs and a Jaccard limit of 0.8. In a text of 30 words, one changed
 passage of 2 words breaks 6 of 26 runs, and the similarity is 0.62. I planted 20% near copies
-(one changed passage, 5% of the words) in Dolly, where half of the records have fewer than 45
-words:
+(one changed passage, 5% of the words) in Dolly, where a third of the records have fewer than
+50 words. Clean Dolly has copies of its own, mostly records that ask different questions
+about one passage, so a perfect count on the planted set would be near 21.6%.
 
-| Limit | Counted as copies | Planted copies found, 20 to 50 words | 50 to 100 words | over 100 words | Counted in clean Dolly |
+| Limit | Counted in clean Dolly | Counted with 20% planted | Planted copies found, 20 to 50 words | 50 to 100 words | over 100 words |
 |---|---|---|---|---|---|
-| 0.8 (spec) | 12.3% | 29% | 62% | 97% | 0.2% |
-| 0.7 | 17.1% | 66% | 99% | 100% | 0.2% |
-| 0.6 | 19.1% | 89% | 100% | 100% | 0.5% |
-| 0.5 | 20.1% | 99% | 100% | 100% | 0.7% |
+| 0.8 (spec) | 1.6% | 16.0% | 26% | 65% | 99% |
+| 0.7 | 2.2% | 19.7% | 66% | 100% | 100% |
+| 0.6 | 2.8% | 21.4% | 94% | 100% | 100% |
+| 0.5 | 3.2% | 22.0% | 99% | 100% | 100% |
 
-For documents of some hundred words the spec's limit works. For short fine-tuning pairs it
-finds a third of the copies.
+(Records under 20 words are found at 91% to 95% at every limit, because a copy of so short a
+record often comes out word for word the same.)
+
+For documents of some hundred words the spec's limit works. For fine-tuning pairs of 20 to 50
+words it finds a quarter of the copies. A lower limit also counts more pairs that only share
+a passage: 2.8% of clean Dolly at 0.6, against 1.6%.
 
 ## Proposed change
 
 1. Adopt points 1 to 6 as built, and write them into sections 4.1 to 4.6 of SPEC-06.
 2. For point 7, choose one:
-   - **A. Lower the default `near_dup_jaccard` to 0.6.** Finds 19.1% of 20% planted, at the
-     price of 0.5% instead of 0.2% counted in a clean set. One number, easy to explain.
-     Recommended.
+   - **A. Lower the default `near_dup_jaccard` to 0.6.** Counts 21.4% where 21.6% is right,
+     at the price of 2.8% instead of 1.6% counted in the clean set. One number, easy to
+     explain. Recommended.
    - **B. Keep 0.8.** The check stays as the spec has it and says in its page that it
      undercounts copies of short records.
    - **C. Make the limit depend on length:** 0.6 below 100 words and 0.8 above. Best numbers,
