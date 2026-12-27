@@ -19,12 +19,13 @@ from surveyor._version import __version__
 from surveyor.config import SurveyConfig, check_against_registry, load_config
 from surveyor.core.check import CheckResult
 from surveyor.core.context import SurveyContext
+from surveyor.core.errors import ErrorCode, InputError
 from surveyor.core.linalg import blas_is_sound
 from surveyor.core.registry import get_registry
 from surveyor.core.rng import make_rng_for
 from surveyor.core.runner import Runner
 from surveyor.core.scoring import aggregate
-from surveyor.core.task import TaskSpec
+from surveyor.core.task import TEXT_TASKS, TaskSpec
 from surveyor.profile import infer_schema, named_frame
 from surveyor.report.models import (
     SCHEMA_VERSION,
@@ -32,6 +33,7 @@ from surveyor.report.models import (
     DatasetInfo,
     Report,
     ReportRubric,
+    TextStats,
     make_run_id,
 )
 from surveyor.scoring import load_rubric
@@ -54,6 +56,11 @@ def survey(
     rubric: str | Path | None = None,
     checked_columns: str | Sequence[str] | None = None,
     table_version: int | None = None,
+    prompt: str | None = None,
+    response: str | None = None,
+    queries: str | Path | Sequence[str] | None = None,
+    topics: str | Path | Sequence[str] | None = None,
+    eval_data: Any = None,
 ) -> Report:
     """Survey a dataset and return a report.
 
@@ -68,6 +75,12 @@ def survey(
     have checked for leakage, so that they stop counting as suspects. ``reference`` is a second
     dataset that shows where the model will be used, in any form that ``data`` can have. With it,
     ``coverage.reference`` tells you how much of it the data covers.
+
+    For the tasks ``"finetune"`` and ``"rag"`` the data is text: a folder of documents, a file or
+    table of records, or a list of texts or of records. ``text`` names the field with the text,
+    or ``prompt`` and ``response`` the two fields of a pair. ``queries`` and ``topics`` are what
+    you expect users to ask: a list, or a file with one on each line. ``eval_data`` is the set
+    you will test the model on, in any form that ``data`` can have.
     """
     overrides: dict[str, Any] = {}
     if schema:
@@ -79,12 +92,24 @@ def survey(
         overrides["target"] = {"checked_columns": names}
     return run_survey(
         data,
-        task=build_task(task, target=target, time=time, groups=groups, horizon=horizon, text=text),
+        task=build_task(
+            task,
+            target=target,
+            time=time,
+            groups=groups,
+            horizon=horizon,
+            text=text,
+            prompt=prompt,
+            response=response,
+        ),
         config=load_config(config, overrides),
         reference=reference,
         on_check_start=on_check_start,
         on_check_end=on_check_end,
         table_version=table_version,
+        queries=queries,
+        topics=topics,
+        eval_data=eval_data,
     )
 
 
@@ -97,21 +122,41 @@ def run_survey(
     on_check_start: Callable[[str], None] | None = None,
     on_check_end: Callable[[CheckResult], None] | None = None,
     table_version: int | None = None,
+    queries: Any = None,
+    topics: Any = None,
+    eval_data: Any = None,
 ) -> Report:
     """``survey()`` after the task and configuration are settled. The CLI calls this too."""
     registry = get_registry()
     check_against_registry(config, registry)
     rubric = load_rubric(config.rubric, (c.id for c in registry)).for_task(task.type)
 
-    loaded, info = io.resolve(data, task=task, config=config, version=table_version)
-    frame, renamed = named_frame(loaded)
-    check_columns(task, frame)
-    check_checked_columns(config.target.checked_columns, frame)
-    schema = infer_schema(frame, config=config)
-    spec, task_notes = check_task(task, frame, schema, config)
+    corpus = None
     reference_frame = None
-    if reference is not None:
-        reference_frame, _ = named_frame(io.resolve(reference, config=config)[0])
+    if task.type in TEXT_TASKS:
+        from surveyor.text.embed import make_embedder
+        from surveyor.text.loaders import load_corpus
+
+        if table_version is not None or reference is not None:
+            raise _text_only("A table version and a reference", "are for tasks on tables")
+        make_embedder(config.genai.embedder, config.seed)  # a misspelt name stops here
+        text = load_corpus(data, task, config, queries=queries, topics=topics, eval_data=eval_data)
+        corpus, loaded, info = text.corpus, text.hashes, text.info
+        frame, renamed = named_frame(text.frame)
+        schema = infer_schema(frame, config=config)
+        spec = task
+        task_notes: list[str] = []
+    else:
+        if queries is not None or topics is not None or eval_data is not None:
+            raise _text_only("Queries, topics and an evaluation set", "are for text tasks")
+        loaded, info = io.resolve(data, task=task, config=config, version=table_version)
+        frame, renamed = named_frame(loaded)
+        check_columns(task, frame)
+        check_checked_columns(config.target.checked_columns, frame)
+        schema = infer_schema(frame, config=config)
+        spec, task_notes = check_task(task, frame, schema, config)
+        if reference is not None:
+            reference_frame, _ = named_frame(io.resolve(reference, config=config)[0])
 
     ctx = SurveyContext(
         data=frame,
@@ -122,6 +167,7 @@ def run_survey(
         reference=reference_frame,
         total_rows=info.total_rows,
         sample_fraction=info.sample_fraction,
+        text_corpus=corpus,
     )
     outcome = Runner(registry, on_check_start, on_check_end).run(ctx)
     results, machine_notes = outcome.results, []
@@ -151,6 +197,7 @@ def run_survey(
             loaded_rows=info.loaded_rows,
             sample_fraction=info.sample_fraction,
             sampling_method=info.sampling_method,
+            text_stats=None if corpus is None else _text_stats(corpus, config),
         ),
         results=results,
         category_scores=categories,
@@ -162,6 +209,31 @@ def run_survey(
         ),
     )
     return report.model_copy(update={"run_id": make_run_id(report)})
+
+
+def _text_only(what: str, where: str) -> InputError:
+    return InputError(
+        f"{what} {where}.",
+        code=ErrorCode.INVALID_TASK,
+        hint="Leave them out, or change the task.",
+    )
+
+
+def _text_stats(corpus: Any, config: SurveyConfig) -> TextStats:
+    tokens = corpus.tokens()
+    points = (1, 5, 25, 50, 75, 95, 99)
+    quantiles = np.percentile(tokens, points) if len(tokens) else np.zeros(len(points))
+    counts = corpus.files
+    return TextStats(
+        n_records=len(corpus),
+        kinds=corpus.kind_counts(),
+        token_method=corpus.token_method,
+        token_quantiles={f"p{p}": float(q) for p, q in zip(points, quantiles, strict=True)},
+        embedder=config.genai.embedder,
+        files_found=None if counts is None else counts.found,
+        files_read=None if counts is None else counts.read,
+        files_not_read={} if counts is None else dict(counts.not_read),
+    )
 
 
 def dataset_fingerprint(df: pd.DataFrame) -> str:
@@ -188,6 +260,8 @@ MODEL_CHECKS = frozenset(
         "cluster.structure",
         "cluster.stability",
         "ts.exogenous_leakage",
+        "coverage.text_diversity",
+        "coverage.text_queries",
     }
 )
 """Checks that fit models through scikit-learn, which calls the BLAS library of the machine."""

@@ -26,6 +26,8 @@
 | [`coverage.pairwise`](coverage.pairwise.md) | Empty regions in pairs of features | coverage |
 | [`coverage.reference`](coverage.reference.md) | Coverage of the data the model will meet | coverage |
 | [`coverage.stratified`](coverage.stratified.md) | Empty regions within groups | coverage |
+| [`coverage.text_diversity`](coverage.text_diversity.md) | Spread of the text over topics | coverage |
+| [`coverage.text_queries`](coverage.text_queries.md) | Coverage of the questions you expect | coverage |
 | [`cluster.stability`](cluster.stability.md) | Stability of the groups | information |
 | [`cluster.structure`](cluster.structure.md) | Number and separation of groups | information |
 | [`cluster.tendency`](cluster.tendency.md) | Tendency to form groups | information |
@@ -45,3 +47,10 @@
 | [`ts.outliers`](ts.outliers.md) | Unusual values in the series | temporal |
 | [`ts.seasonality_trend`](ts.seasonality_trend.md) | Season, trend and steadiness | temporal |
 | [`ts.structural_breaks`](ts.structural_breaks.md) | Changes of level | temporal |
+| [`text.contamination`](text.contamination.md) | Test records found in the training data | text |
+| [`text.duplicates`](text.duplicates.md) | Copies and near copies | text |
+| [`text.finetune_format`](text.finetune_format.md) | Form of the training examples | text |
+| [`text.length`](text.length.md) | Length of the records | text |
+| [`text.pii`](text.pii.md) | Personal data and secrets | text |
+| [`text.rag_corpus`](text.rag_corpus.md) | Shape of the documents for retrieval | text |
+| [`text.validity`](text.validity.md) | Empty and broken text | text |

@@ -17,7 +17,7 @@ The checks are ordinary code, so the numbers are measured, not guessed by the AI
 [install the skills for your assistant](#use-it-with-an-ai-assistant). You can also run every check
 yourself, from the command line or Python.
 
-**Status: 0.4.0, not published yet.** This version checks data quality, such as missing values and
+**Status: 0.5.0, not published yet.** This version checks data quality, such as missing values and
 duplicates. If you say what you want to predict, it also checks the target: whether there is a pattern
 to learn, whether a column gives the answer away, whether the classes are balanced, and whether more
 rows would help. It checks coverage too: empty regions inside the data, crowded regions, and
@@ -25,7 +25,9 @@ combinations of categories that are missing. And it checks information: how many
 directions the columns have, which features repeat each other, and how much each one says about
 the target. For a series over time it checks whether the history can be forecast: gaps,
 length, season, noise, and columns that give the future away. For a table without a target it
-checks whether the rows form natural groups.
+checks whether the rows form natural groups. For text that a language model will be
+trained on or will search in, it checks whether the text is whole, how much of it repeats,
+whether it holds secrets or personal data, and which subjects it covers.
 
 ## Try it
 
@@ -90,6 +92,32 @@ in one table, name the column that tells them apart with `--groups store`.
 To look for groups in a table with no target, use `--task clustering`. The report says whether
 the rows bunch at all, how many groups there are by three methods, and whether the same groups
 come back from a different part of the data, and draws a numbered map of them.
+
+### Text for a language model
+
+Surveyor also reads text: a folder of documents, or a file with one record on each line. Say
+what the text is for. `finetune` is for prompt and response pairs that a model will be trained
+on. `rag` is for documents that a model will search in to answer questions (retrieval).
+
+```bash
+surveyor scan answers.jsonl --task finetune
+surveyor scan handbook/ --task rag --queries questions.txt
+```
+
+In a folder it reads text, Markdown, HTML, code, PDF (with the extra `genai`), and Word,
+PowerPoint and Excel files, and it counts the files it could not read, by reason. The report
+says how many records are empty or broken, how long they are in tokens, how many are copies
+or near copies, how many hold an email address, a card number or another kind of personal
+data, and how evenly they spread over subjects. A key or a password in the text makes the
+verdict NO-GO for fine-tuning, because a trained model can't forget it. With `--queries` you
+give the questions you expect, one on each line, and the report lists those that nothing in
+the corpus comes close to. With `--eval` you give the set you will test the model with, and
+the report says how much of it is already in the training text.
+
+Everything runs on your machine. No check sends text anywhere or downloads a model, and the
+report holds counts and record numbers, never the text of a record. The method behind each
+check is explained in `docs/concepts/`, starting with
+[embeddings](docs/concepts/embeddings.md) and the [glossary](docs/concepts/glossary.md).
 
 To compare with the data the model will meet later, give a sample of it with `reference=` or
 `--reference`: the report then says which part of that data your rows don't cover. If several
@@ -180,7 +208,9 @@ Each assistant has a short checklist that shows it works: [Claude Code](docs/hos
 ## Privacy
 
 Reports hold totals, rates and column names, never rows. Category labels seen in fewer than 5 rows
-are masked, and cell values are removed from error messages.
+are masked, and cell values are removed from error messages. A report on text shows no text of a record.
+A found email address or key appears masked: its first and last character stay, and stars
+stand for the rest.
 
 ## Develop
 

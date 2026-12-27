@@ -93,7 +93,7 @@ strict = true
 files = ["src"]
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "scipy.*", "matplotlib.*", "threadpoolctl.*", "databricks.*", "statsmodels.*"]
+module = ["sklearn.*", "scipy.*", "matplotlib.*", "threadpoolctl.*", "databricks.*", "statsmodels.*", "tiktoken.*", "sentence_transformers.*", "pypdf.*", "presidio_analyzer.*", "spacy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

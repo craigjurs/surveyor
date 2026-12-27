@@ -76,7 +76,7 @@ def context(df: pd.DataFrame, **coverage: Any) -> SurveyContext:
 
 @pytest.mark.req("R-03.4")
 def test_registered_checks() -> None:
-    found = [c for c in get_registry() if c.category == "coverage"]
+    found = [c for c in get_registry() if c.category == "coverage" and "text" not in c.requires]
     assert [c.id for c in found] == CHECKS
     assert not any(c.blocking for c in found)
     tasks = {"classification", "regression", "clustering", "representation", "any"}

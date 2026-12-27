@@ -1,13 +1,12 @@
 """Seeded synthetic data and planted flaws (SPEC-00 4.10).
 
-Every function returns a new DataFrame and never changes its input. Functions that belong to a
-later phase have their signature here and raise ``NotImplementedError``.
+Every function returns a new DataFrame and never changes its input.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from typing import Any, Literal, NoReturn
+from typing import Any, Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -294,10 +293,6 @@ def _as_numbers(column: pd.Series[Any]) -> Floats:
     return np.where(codes < 0, np.nan, codes)
 
 
-def _later(phase: int) -> NoReturn:
-    raise NotImplementedError(f"planned for Phase {phase} (SPEC-00 4.10)")
-
-
 # Phase 3
 
 
@@ -548,28 +543,508 @@ def make_mixed_frame(
     return frame.iloc[rng.permutation(n)].reset_index(drop=True)
 
 
-# Phase 6. SPEC-00 gives these as "(...)", so their parameters are provisional.
+# Phase 6 (SPEC-06 section 7)
+
+TOPIC_WORDS: dict[str, Sequence[str]] = {
+    "billing": [
+        "invoice",
+        "payment",
+        "refund",
+        "charge",
+        "receipt",
+        "balance",
+        "statement",
+        "fee",
+        "credit",
+        "discount",
+        "subscription",
+        "renewal",
+        "tax",
+        "currency",
+        "instalment",
+        "overdraft",
+        "voucher",
+        "ledger",
+    ],
+    "shipping": [
+        "parcel",
+        "delivery",
+        "courier",
+        "tracking",
+        "warehouse",
+        "customs",
+        "pallet",
+        "freight",
+        "depot",
+        "route",
+        "driver",
+        "package",
+        "dispatch",
+        "container",
+        "harbour",
+        "signature",
+        "postcode",
+        "shipment",
+    ],
+    "login": [
+        "password",
+        "username",
+        "lockout",
+        "session",
+        "browser",
+        "cookie",
+        "verification",
+        "passkey",
+        "captcha",
+        "profile",
+        "avatar",
+        "recovery",
+        "device",
+        "fingerprint",
+        "authenticator",
+        "logout",
+        "redirect",
+        "timeout",
+    ],
+    "cooking": [
+        "oven",
+        "recipe",
+        "flour",
+        "butter",
+        "simmer",
+        "garlic",
+        "onion",
+        "skillet",
+        "dough",
+        "yeast",
+        "marinade",
+        "roast",
+        "saucepan",
+        "whisk",
+        "seasoning",
+        "broth",
+        "casserole",
+        "dessert",
+    ],
+    "gardening": [
+        "soil",
+        "compost",
+        "seedling",
+        "pruning",
+        "mulch",
+        "greenhouse",
+        "trellis",
+        "perennial",
+        "fertiliser",
+        "watering",
+        "shrub",
+        "blossom",
+        "weeding",
+        "rootstock",
+        "hedge",
+        "lawn",
+        "orchard",
+        "pollinator",
+    ],
+    "astronomy": [
+        "telescope",
+        "galaxy",
+        "orbit",
+        "nebula",
+        "comet",
+        "eclipse",
+        "planet",
+        "asteroid",
+        "supernova",
+        "quasar",
+        "constellation",
+        "meteor",
+        "redshift",
+        "pulsar",
+        "observatory",
+        "spectrum",
+        "satellite",
+        "horizon",
+    ],
+    "medicine": [
+        "diagnosis",
+        "symptom",
+        "dosage",
+        "vaccine",
+        "antibiotic",
+        "surgery",
+        "therapy",
+        "allergy",
+        "infection",
+        "prescription",
+        "clinic",
+        "recovery",
+        "tablet",
+        "injection",
+        "pulse",
+        "fever",
+        "bandage",
+        "specialist",
+    ],
+    "football": [
+        "striker",
+        "goalkeeper",
+        "penalty",
+        "offside",
+        "midfield",
+        "referee",
+        "corner",
+        "tackle",
+        "league",
+        "transfer",
+        "stadium",
+        "dribble",
+        "header",
+        "substitute",
+        "captain",
+        "trophy",
+        "fixture",
+        "kickoff",
+    ],
+    "music": [
+        "melody",
+        "chord",
+        "rhythm",
+        "tempo",
+        "violin",
+        "orchestra",
+        "harmony",
+        "lyric",
+        "chorus",
+        "octave",
+        "metronome",
+        "conductor",
+        "rehearsal",
+        "soprano",
+        "ballad",
+        "guitar",
+        "percussion",
+        "encore",
+    ],
+    "law": [
+        "contract",
+        "clause",
+        "tribunal",
+        "verdict",
+        "plaintiff",
+        "statute",
+        "appeal",
+        "testimony",
+        "liability",
+        "injunction",
+        "barrister",
+        "evidence",
+        "jurisdiction",
+        "settlement",
+        "hearing",
+        "affidavit",
+        "lease",
+        "damages",
+    ],
+    "geology": [
+        "granite",
+        "sediment",
+        "erosion",
+        "volcano",
+        "mineral",
+        "fault",
+        "glacier",
+        "basalt",
+        "limestone",
+        "fossil",
+        "magma",
+        "canyon",
+        "quartz",
+        "earthquake",
+        "stratum",
+        "plateau",
+        "aquifer",
+        "crater",
+    ],
+    "sailing": [
+        "rudder",
+        "keel",
+        "mainsail",
+        "anchor",
+        "harbourmaster",
+        "tide",
+        "rigging",
+        "starboard",
+        "compass",
+        "mooring",
+        "halyard",
+        "spinnaker",
+        "buoy",
+        "regatta",
+        "helm",
+        "bowline",
+        "squall",
+        "jib",
+    ],
+}
+"""Built-in vocabularies for :func:`make_corpus`."""
+
+_OPENERS = (
+    "In most cases", "As a rule", "Before anything else", "When that happens", "After that",
+    "For this reason", "In practice", "From then on", "Every so often", "At the same time",
+    "Sooner or later", "On a busy day", "Without much effort", "Once that is done",
+)  # fmt: skip
+_VERBS = (
+    "depends on", "comes before", "replaces", "explains", "follows", "slows down", "improves",
+    "belongs with", "points to", "changes", "protects", "limits", "starts with", "ends with",
+    "relies on", "makes room for", "keeps track of", "sets the pace for",
+)  # fmt: skip
+_QUALITIES = (
+    "careful", "ordinary", "second", "late", "simple", "heavy", "quiet", "regular", "missing",
+    "early", "final", "spare", "steady", "sudden", "plain", "local", "shared", "seasonal",
+)  # fmt: skip
+_QUESTIONS = (
+    "How does the {a} relate to the {b}?",
+    "What should I know about the {a} and the {b}?",
+    "Why does the {a} matter for the {b}?",
+    "Can you explain the {a} when the {b} is involved?",
+    "When is the {a} more useful than the {b}?",
+    "What goes wrong with the {a} if the {b} is ignored?",
+)
+
+
+def _sentence(words: Sequence[str], rng: np.random.Generator) -> str:
+    a, b, c = rng.choice(len(words), size=3, replace=False)
+    shape = int(rng.integers(4))
+    opener, verb = _OPENERS[rng.integers(len(_OPENERS))], _VERBS[rng.integers(len(_VERBS))]
+    first, second = _QUALITIES[rng.integers(len(_QUALITIES))], _VERBS[rng.integers(len(_VERBS))]
+    if shape == 0:
+        return f"{opener} the {words[a]} {verb} the {first} {words[b]}."
+    if shape == 1:
+        return f"The {first} {words[a]} {verb} the {words[b]} and {second} the {words[c]}."
+    if shape == 2:
+        return f"{opener} a {words[a]} {verb} every {words[b]} near the {words[c]}."
+    return f"A {words[a]} without a {words[b]} {verb} the {first} {words[c]}."
+
+
+def _vocabularies(topics: Mapping[str, Sequence[str]] | int) -> dict[str, Sequence[str]]:
+    if isinstance(topics, int):
+        if not 1 <= topics <= len(TOPIC_WORDS):
+            raise ValueError(f"topics must be between 1 and {len(TOPIC_WORDS)}, got {topics}")
+        return dict(list(TOPIC_WORDS.items())[:topics])
+    if not topics or any(len(words) < 3 for words in topics.values()):
+        raise ValueError("every topic needs at least 3 words")
+    return dict(topics)
 
 
 def make_corpus(
-    n: int, topics: Mapping[str, Sequence[str]] | int = 5, seed: int = 0
+    n: int,
+    topics: Mapping[str, Sequence[str]] | int = 5,
+    seed: int = 0,
+    kind: Literal["pair", "document"] = "pair",
+    sentences: int = 12,
 ) -> pd.DataFrame:
-    """Text records."""
-    _later(6)
+    """Text records made of sentences about topics, the same for the same seed.
+
+    ``topics`` is a number of built-in topics (at most 12) or your own ``{name: words}``.
+    ``kind="pair"`` gives the columns ``prompt``, ``response`` and ``topic``, for a fine-tuning
+    survey. ``kind="document"`` gives ``text``, ``title``, ``source``, ``date`` and ``topic``,
+    for a retrieval survey. Every record has ``sentences`` sentences, give or take a third.
+    """
+    rng = child_generator(seed, "synth.make_corpus")
+    vocabularies = _vocabularies(topics)
+    names = list(vocabularies)
+    rows: list[dict[str, Any]] = []
+    for i in range(n):
+        topic = names[i % len(names)]
+        words = vocabularies[topic]
+        low = max(1, sentences - sentences // 3)
+        count = int(rng.integers(low, sentences + sentences // 3 + 1))
+        body = " ".join(_sentence(words, rng) for _ in range(count))
+        a, b = rng.choice(len(words), size=2, replace=False)
+        if kind == "pair":
+            question = _QUESTIONS[rng.integers(len(_QUESTIONS))].format(a=words[a], b=words[b])
+            rows.append({"prompt": question, "response": body, "topic": topic})
+        else:
+            day = pd.Timestamp("2025-01-01") + pd.Timedelta(days=int(rng.integers(0, 365)))
+            rows.append(
+                {
+                    "text": body,
+                    "title": f"Notes on the {words[a]} and the {words[b]}",
+                    "source": f"{topic}/note-{i:05d}.txt",
+                    "date": day.date().isoformat(),
+                    "topic": topic,
+                }
+            )
+    frame = pd.DataFrame(rows)
+    return frame.iloc[rng.permutation(n)].reset_index(drop=True)
+
+
+def _text_column(df: pd.DataFrame) -> str:
+    for name in ("response", "text"):
+        if name in df.columns:
+            return name
+    raise ValueError("the frame needs a column named response or text")
 
 
 def with_near_dups(
     df: pd.DataFrame, share: float, edit_rate: float = 0.05, seed: int = 0
 ) -> pd.DataFrame:
-    """Records copied with small edits."""
-    _later(6)
+    """Replace ``share`` of the records by copies of other records with one passage rewritten.
+
+    ``edit_rate`` is the share of a copy's words that change, as one run of neighbouring
+    words: what an edited sentence looks like. ``edit_rate=0`` gives exact copies. Changes
+    scattered word by word would be a different thing: at 5% they break a quarter of all
+    five-word runs, and the copy is no longer a near copy by the measure of SPEC-06 4.4.
+    """
+    _check_rate(share)
+    _check_rate(edit_rate)
+    rng = child_generator(seed, "synth.with_near_dups")
+    out = df.copy()
+    n = len(out)
+    n_copies = round(share * n)
+    if n_copies >= n and n_copies:
+        raise ValueError(f"share={share} leaves no original record")
+    column = _text_column(out)
+    copies = np.sort(rng.choice(n, size=n_copies, replace=False))
+    originals = np.setdiff1d(np.arange(n), copies)
+    filler = [word for words in TOPIC_WORDS.values() for word in words]
+    for row in copies:
+        source = int(rng.choice(originals))
+        record = out.iloc[source].copy()
+        words = str(record[column]).split()
+        changed = round(edit_rate * len(words))
+        if changed:
+            start = int(rng.integers(0, len(words) - changed + 1))
+            words[start : start + changed] = [
+                filler[int(j)] for j in rng.integers(0, len(filler), size=changed)
+            ]
+            record[column] = " ".join(words)
+        out.iloc[row] = record
+    return out
 
 
-def with_pii(df: pd.DataFrame, share: float, seed: int = 0) -> pd.DataFrame:
-    """Planted fake personal data."""
-    _later(6)
+PII_TYPES = (
+    "email",
+    "phone",
+    "credit_card",
+    "us_ssn",
+    "iban",
+    "ip_address",
+    "secret_key",
+    "high_entropy_token",
+    "url_credentials",
+)
+_ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+
+
+def _digits(rng: np.random.Generator, n: int) -> str:
+    return "".join(str(int(d)) for d in rng.integers(0, 10, size=n))
+
+
+def _letters(rng: np.random.Generator, n: int, alphabet: str = _ALNUM) -> str:
+    return "".join(alphabet[int(j)] for j in rng.integers(0, len(alphabet), size=n))
+
+
+def fake_pii(kind: str, rng: np.random.Generator) -> str:
+    """One made-up value of a kind of personal data or secret. It passes the test that the real
+    thing passes (the check digit of a card, the check digits of an account number), and it
+    belongs to nobody: the names, hosts and number ranges are ones reserved for examples."""
+    if kind == "email":
+        return f"{_letters(rng, 7, _ALNUM[26:52])}.{_letters(rng, 5, _ALNUM[26:52])}@example.com"
+    if kind == "phone":
+        return f"({int(rng.integers(200, 1000))}) 555-01{_digits(rng, 2)}"
+    if kind == "credit_card":
+        while True:
+            body = "4" + _digits(rng, 14)
+            total = 0
+            for position, char in enumerate(reversed(body)):
+                digit = int(char)
+                if position % 2 == 0:
+                    digit = digit * 2 - 9 if digit > 4 else digit * 2
+                total += digit
+            number = body + str(-total % 10)
+            if len(set(number)) >= 3:
+                return " ".join(number[i : i + 4] for i in range(0, 16, 4))
+    if kind == "us_ssn":
+        return f"{int(rng.integers(100, 666))}-{int(rng.integers(10, 100))}-{_digits(rng, 3)}7"
+    if kind == "iban":
+        account = _digits(rng, 18)
+        check = 98 - int(account + "131400") % 97  # D=13, E=14, then 00
+        return f"DE{check:02d}{account}"
+    if kind == "ip_address":
+        return f"203.0.113.{int(rng.integers(1, 255))}"
+    if kind == "secret_key":
+        return "AKIA" + _letters(rng, 16, _ALNUM[:26] + "234567")
+    if kind == "high_entropy_token":
+        while True:
+            token = _letters(rng, 40)
+            if any(c.isdigit() for c in token) and token.lower() != token != token.upper():
+                return token
+    if kind == "url_credentials":
+        return f"postgres://{_letters(rng, 6, _ALNUM[26:52])}:{_letters(rng, 12)}@db.example.com"
+    raise ValueError(f"unknown kind {kind!r}; choose from {', '.join(PII_TYPES)}")
+
+
+_PII_SENTENCES = {
+    "email": "Write to {} for the details.",
+    "phone": "Call {} during office hours.",
+    "credit_card": "The card {} was used for the order.",
+    "us_ssn": "The form lists the number {} for the applicant.",
+    "iban": "Send the transfer to {} before Friday.",
+    "ip_address": "The request came from {} last night.",
+    "secret_key": "The script still holds the key {} in plain sight.",
+    "high_entropy_token": "Use the token {} to sign the request.",
+    "url_credentials": "The old settings point to {} for the data.",
+}
+
+
+def with_pii(
+    df: pd.DataFrame, share: float, seed: int = 0, types: Sequence[str] = PII_TYPES
+) -> pd.DataFrame:
+    """Add a sentence with made-up personal data or a made-up secret to ``share`` of the
+    records. The kinds in ``types`` take turns. See :func:`fake_pii` for what is planted."""
+    _check_rate(share)
+    unknown = sorted(set(types) - set(PII_TYPES))
+    if unknown or not types:
+        raise ValueError(f"types must be chosen from {', '.join(PII_TYPES)}")
+    rng = child_generator(seed, "synth.with_pii")
+    out = df.copy()
+    column = _text_column(out)
+    rows = np.sort(rng.choice(len(out), size=round(share * len(out)), replace=False))
+    texts = out[column].astype(object).to_numpy(copy=True)
+    for turn, row in enumerate(rows):
+        kind = types[turn % len(types)]
+        texts[row] = f"{texts[row]} {_PII_SENTENCES[kind].format(fake_pii(kind, rng))}"
+    out[column] = texts
+    return out
+
+
+BOILERPLATE = (
+    "This document is the property of the Example Corporation and is for internal use only.",
+    "Do not copy or pass it on without the written consent of the records office.",
+    "Printed copies are not controlled and may be out of date.",
+)
+
+
+def with_copies_and_secrets(
+    df: pd.DataFrame, near_share: float = 0.2, secret_share: float = 0.01, seed: int = 0
+) -> pd.DataFrame:
+    """A corpus gone wrong in two ways at once: near copies, and keys left in the text."""
+    copied = with_near_dups(df, near_share, seed=seed)
+    return with_pii(copied, secret_share, seed=seed, types=["secret_key", "url_credentials"])
 
 
 def with_boilerplate(df: pd.DataFrame, share: float, seed: int = 0) -> pd.DataFrame:
-    """The same header or footer on many records."""
-    _later(6)
+    """Put the same three-line footer under ``share`` of the records."""
+    _check_rate(share)
+    rng = child_generator(seed, "synth.with_boilerplate")
+    out = df.copy()
+    column = _text_column(out)
+    rows = rng.choice(len(out), size=round(share * len(out)), replace=False)
+    texts = out[column].astype(object).to_numpy(copy=True)
+    footer = "\n".join(BOILERPLATE)
+    for row in rows:
+        texts[row] = f"{texts[row]}\n\n{footer}"
+    out[column] = texts
+    return out

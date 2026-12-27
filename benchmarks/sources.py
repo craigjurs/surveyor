@@ -21,8 +21,10 @@ def load_source(
     source: str, *, sha256: str | None = None, cache_dir: Path = CACHE_DIR
 ) -> pd.DataFrame:
     """``kind:name``, where kind is ``sklearn``, ``synth``, ``gaussian``, ``reference``,
-    ``statsmodels``, ``series`` or ``openml``. ``gaussian:4x20000`` is 20,000 rows of 4
-    independent standard normal columns."""
+    ``statsmodels``, ``series``, ``corpus``, ``hf`` or ``openml``. ``gaussian:4x20000`` is
+    20,000 rows of 4 independent standard normal columns. ``corpus:pairs-2000-10`` is 2,000
+    made-up prompt and response pairs on 10 topics. ``hf:owner/name/file.jsonl`` is one JSON
+    Lines file of a dataset on the Hugging Face Hub."""
     kind, _, name = source.partition(":")
     if kind == "sklearn":
         from sklearn import datasets
@@ -54,8 +56,37 @@ def load_source(
             return fetch_openml(data_id=int(name), as_frame=True, parser="liac-arff").frame
 
         return cached(f"openml-{name}", fetch, sha256=sha256, cache_dir=cache_dir)
-    kinds = "sklearn:, synth:, gaussian:, reference:, statsmodels:, series: or openml:"
+    if kind == "corpus":
+        return _corpus(name)
+    if kind == "hf":
+        return cached(
+            "hf-" + name.replace("/", "--"),
+            lambda: _hugging_face(name),
+            sha256=sha256,
+            cache_dir=cache_dir,
+        )
+    kinds = (
+        "sklearn:, synth:, gaussian:, reference:, statsmodels:, series:, corpus:, hf: or openml:"
+    )
     raise ValueError(f"unknown source {source!r}; use {kinds}")
+
+
+def _corpus(name: str) -> pd.DataFrame:
+    """``pairs-N-TOPICS`` or ``documents-N-TOPICS``, with seed 1."""
+    kind, n, topics = name.split("-")
+    return synth.make_corpus(int(n), topics=int(topics), seed=1, kind=kind.rstrip("s"))
+
+
+def _hugging_face(name: str) -> pd.DataFrame:
+    """One JSON Lines file, fetched as a file. Nothing of the dataset is run."""
+    import io
+    import urllib.request
+
+    owner, dataset, file = name.split("/", 2)
+    address = f"https://huggingface.co/datasets/{owner}/{dataset}/resolve/main/{file}"
+    with urllib.request.urlopen(address, timeout=120) as response:
+        data = response.read()
+    return pd.read_json(io.BytesIO(data), lines=True)
 
 
 def _statsmodels(name: str) -> pd.DataFrame:

@@ -26,5 +26,8 @@ benchmarks/results/*
 /evals/skills/fixtures/
 /evals/skills/results/
 # Skills installed for this project with `surveyor skills install --scope project`
-/.claude/
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/genai-dataset-evaluation/
 /.agents/

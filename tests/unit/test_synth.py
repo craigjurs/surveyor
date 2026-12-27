@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import inspect
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -85,24 +83,6 @@ def test_with_duplicates(seed: int) -> None:
     assert hidden.drop(columns="id").duplicated().mean() == 0.25
     with pytest.raises(ValueError, match="no original"):
         synth.with_duplicates(df, 1.0)
-
-
-LATER = [
-    "make_corpus",
-    "with_near_dups",
-    "with_pii",
-    "with_boilerplate",
-]
-
-
-@pytest.mark.req("R-00.29")
-@pytest.mark.parametrize("name", LATER)
-def test_later_functions_say_when_they_arrive(name: str) -> None:
-    function = getattr(synth, name)
-    required = [p for p in inspect.signature(function).parameters.values() if p.default is p.empty]
-    assert "seed" in inspect.signature(function).parameters
-    with pytest.raises(NotImplementedError, match=r"Phase \d"):
-        function(*[None] * len(required))
 
 
 @pytest.mark.req("R-00.29")

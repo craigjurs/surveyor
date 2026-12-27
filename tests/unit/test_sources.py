@@ -570,7 +570,7 @@ def test_the_report_says_where_the_data_came_from(
     assert surveyor.survey(IRIS).dataset.source_ref == "iris.csv"
 
     report = surveyor.survey(orders)
-    assert report.schema_version == "1.5" and len(report.run_id or "") == 16
+    assert report.schema_version == "1.6" and len(report.run_id or "") == 16
     assert report.run_id != surveyor.survey(orders).run_id
     # A report written before these fields existed still loads.
     body = report.model_dump(mode="json")

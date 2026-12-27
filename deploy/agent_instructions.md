@@ -88,6 +88,8 @@ Map the goal to a task with `references/task-mapping.md`. The short version:
 | predict a number, such as price or demand | `regression` | the target column |
 | forecast the next values of a series, such as sales for each day | `forecasting` | the target, the time column and the horizon (how many steps ahead) |
 | find natural groups, such as customer segments | `clustering` | nothing |
+| fine-tune a language model on examples | `finetune` | the file of examples, and the test set if there is one |
+| let a language model answer from documents (RAG) | `rag` | the folder of documents, and example questions |
 | look at data quality with no model in mind | `any` | nothing |
 
 If something is still missing after that, ask **once**, and only for what is missing. Offer the
@@ -101,6 +103,10 @@ season as a suggestion: "How far ahead do you need the forecast? 7 days would be
 cycle." Don't pick a horizon yourself and scan: the verdict would answer a question the person
 did not ask.
 
+For `finetune` and `rag` the data is text, not a table: skip the profile for a folder, and ask
+for the example questions (`rag`) or the test set (`finetune`) as `references/task-mapping.md`
+describes. A folder of documents goes in as it is.
+
 Ask whether rows belong together (several rows for one customer or patient). If they do, pass that
 column as `groups`. Without it, the leakage and signal checks look better than they should.
 
@@ -111,6 +117,11 @@ checks data quality only.
 
 Many files need no preparation: a CSV, TSV, Parquet, Excel sheet, JSON or JSON Lines file with one
 row for each example. Use it as it is.
+
+A folder of documents for the task `rag` needs none either: PDF, Word, PowerPoint, Excel, HTML,
+Markdown, text, code and configuration files are read as they are, and the report counts the files
+that could not be read. Do not convert, clean or cut the documents first. Write
+`- none: the folder was read as it is` in the log.
 
 A table in a data catalog needs none either. Pass its name as `uc://CATALOG.SCHEMA.TABLE` in place
 of `DATA`. In the Python form `DATA` can also be a Spark DataFrame. Do not convert, filter or sample
@@ -410,6 +421,15 @@ The `investigate` field holds the slugs. The playbook is `references/playbooks/<
 | `break-review` | `ts.structural_breaks` |
 | `series-outlier-review` | `ts.outliers` |
 | `time-leakage-forensics` | `ts.exogenous_leakage` |
+| `text-validity` | `text.validity` |
+| `text-length` | `text.length` |
+| `text-duplicates` | `text.duplicates` |
+| `text-pii` | `text.pii` |
+| `text-topics` | `coverage.text_diversity` |
+| `text-queries` | `coverage.text_queries` |
+| `text-format` | `text.finetune_format` |
+| `text-rag-corpus` | `text.rag_corpus` |
+| `text-contamination` | `text.contamination` |
 
 If the person did not name a finding, take the first entry of the digest's priority list:
 
@@ -506,8 +526,8 @@ quality check in the meantime.
 | "forecast weekly sales", "next month's demand", values over time | `forecasting` | the target, the time column, how many steps ahead, and the series ID if there are several series |
 | "segment our customers", "find groups", no target | `clustering` | nothing, though ask which columns the groups should be about |
 | "compress these columns", "make an embedding", "reduce dimensions" | `representation` | nothing |
-| "fine-tune a model on our tickets", "train on these conversations" | `finetune` | the text fields |
-| "chatbot over our docs", "search our knowledge base", "question answering on these files" | `rag` | the documents, example questions |
+| "fine-tune a model on our tickets", "train on these conversations", "teach a model our style" | `finetune` | the file of examples, the names of the prompt and response fields if they are unusual, and the test set if there is one |
+| "chatbot over our docs", "search our knowledge base", "question answering on these files", "RAG" | `rag` | the folder or file of documents, and example questions |
 | "is this data clean?", "check the quality", no model in mind | `any` | nothing |
 
 ### Telling classification from regression
@@ -563,6 +583,55 @@ what the groups are about. Ask the person what the groups should describe (behav
 region) and leave out the columns that don't belong, as in "Columns the person wants left out"
 of `preparation.md`.
 
+### Text: fine-tuning and retrieval
+
+These two tasks read text, not rows of a table. The data is a folder of documents, a file with
+one record for each line (JSON Lines), a table with a text column, or a list.
+
+- **`finetune`:** examples that a language model will learn from. Each record is a prompt with
+  its response, a chat (a list of messages with roles), or one text. Surveyor finds fields
+  named `prompt`, `instruction`, `input` or `question`, with `response`, `output`,
+  `completion` or `answer`; a field `messages`; or `text`, `content`, `body` or `document`.
+  For other names, pass them.
+- **`rag`:** documents that a system will search to answer questions. Pass the folder as it
+  is. Surveyor reads text, Markdown, HTML, PDF, Word, PowerPoint, Excel, notebooks, code and
+  configuration files, and counts what it could not read.
+
+```
+Shell:   surveyor scan tickets.jsonl --task finetune --prompt-field request --response-field reply --eval test.jsonl
+Python:  surveyor.survey("tickets.jsonl", task="finetune", prompt="request", response="reply",
+                         eval_data="test.jsonl")
+```
+
+```
+Shell:   surveyor scan docs/ --task rag --queries questions.txt
+Python:  surveyor.survey("docs/", task="rag", queries="questions.txt")
+```
+
+Three inputs make the survey say more, and each is worth one question to the person:
+
+| Input | What it is | What it turns on |
+|---|---|---|
+| `queries` | questions people will ask, one for each line of a text file | `coverage.text_queries`: which questions have nothing close in the corpus |
+| `topics` | subjects the corpus should cover, one for each line | the same check |
+| `eval_data` | the set the model will be tested with | `text.contamination`: test records that are also in the training data |
+
+Ask for example questions before a `rag` survey: "Do you have a list of questions people ask,
+such as a search log or the help desk's frequent questions? Ten to a few hundred is enough."
+Without them the survey still runs and that check is skipped. Do not write the questions
+yourself: questions you invent test your guess, not their users.
+
+Telling the two apart: if the model's weights will change, it is `finetune`. If the model stays
+as it is and looks things up, it is `rag`. A person who wants both has two datasets, or one
+dataset read two ways. Run two surveys.
+
+`surveyor profile` reads tables. Skip it for a folder. For a JSON Lines file it shows the
+field names, which is what you need to find the prompt and response fields.
+
+The PDF reader and the exact token counter are in the extra `genai`
+(`pip install 'data-surveyor[genai]'`). Without it, PDFs are counted as not read with the
+reason `missing_extra`, and tokens are estimated.
+
 ### When to ask
 
 Ask one question, with your best candidates, when:
@@ -595,6 +664,7 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `class-imbalance.md`: Classes are imbalanced when one of them has far fewer rows than another.
 - `cluster-stability.md`: A grouping is stable when you get the same groups again from a different part of the same data.
 - `condition-number-and-vif.md`: The condition number says how close a set of numeric features is to repeating itself exactly, and the variance inflation factor (VIF) says which features are to blame.
+- `contamination.md`: A test set is contaminated when some of its records, or near copies of them, are also in the data the model learns from, so that a good test result shows memory and not ability.
 - `coverage-holes.md`: A coverage hole is a region inside the range of the data where there are no rows, so a model has nothing to learn from there.
 - `cross-entropy-bound.md`: The gap between how uncertain the target is on its own and how uncertain it is after a model's prediction is a floor for the information that the features hold about the target.
 - `cross-validation.md`: Cross-validation trains a model several times, each time hiding a different part of the rows, and tests it on the part it didn't see.
@@ -602,8 +672,10 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `discrepancy.md`: Discrepancy is one number for how unevenly a set of points fills a box: 0 for a perfectly even spread, larger for clumps and gaps.
 - `duplicates.md`: A copied row adds weight without adding information.
 - `effective-rank.md`: The effective rank is the number of directions a dataset behaves as if it had, counting a strong direction fully and a weak one only in part.
+- `embeddings.md`: An embedding turns a text into a list of numbers, a point in space, so that two texts about the same thing land close together and a computer can measure how alike they are.
 - `events-per-variable.md`: Events per variable is the number of rows in the smallest class divided by the number of features.
 - `famd.md`: Factor analysis of mixed data (FAMD) turns numeric and category columns into one matrix in which every original column counts about the same, so that PCA can look at all of them together.
+- `finetune-format.md`: Fine-tuning shows a language model thousands of examples of "given this, answer that", and the model copies everything about them, including a missing answer, a leftover template field or a habit of saying "I can't help with that".
 - `forecasting-good-practice.md`: A forecast can be trusted only as far as the test behind it, so decide how you will test before you choose a model, and keep the simplest forecast in every comparison.
 - `frequency-and-seasonality.md`: The frequency is the step between two observations of a series, such as a day or a month, and the season length is the number of steps after which its pattern repeats.
 - `gap-statistic.md`: The gap statistic picks the number of groups by asking how much tighter the groups in your data are than the "groups" a method finds in data that has none.
@@ -612,15 +684,20 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `intermittent-demand.md`: Demand is intermittent when most periods are zero and a sale comes only now and then, which breaks the forecasting methods and error measures made for series that always have a value.
 - `leakage.md`: Leakage is when the training data holds information that you won't have at the moment you need a prediction.
 - `learning-curves.md`: A learning curve shows how a model's score changes as it gets more rows to learn from.
+- `lsa.md`: LSA places each text by the words it uses, weighs rare words more than common ones, and then squeezes thousands of word counts into a few hundred numbers that keep what distinguishes one text from another.
 - `marchenko-pastur.md`: For a table of independent noise, the Marchenko-Pastur law says how large the largest eigenvalue can get, so any eigenvalue above that edge points to real structure.
 - `mase-and-baselines.md`: A baseline is the simplest forecast anyone could make, and MASE is an error measure that says how a forecast compares with such a simple one, so that 1 always means "no better than naive".
+- `minhash-lsh.md`: MinHash gives every text a short fingerprint of 128 numbers such that two texts that share most of their wording share most of their fingerprint, which makes it possible to find near copies among a million records without comparing every pair.
 - `missing-data.md`: How much is missing matters, and why it's missing matters more.
 - `mixed-data-distances.md`: To look for groups, Surveyor has to say how far apart two rows are, and for a table that mixes numbers with categories there are three common ways to say it, each with its own blind spot.
 - `mrmr.md`: Minimum redundancy, maximum relevance (mRMR) orders features so that each next one tells much about the target and little that the features before it already told.
 - `mutual-information.md`: Mutual information measures how much knowing one column reduces the uncertainty about another, whatever the shape of their relation.
 - `parallel-analysis.md`: Parallel analysis counts the directions in a dataset that are stronger than the strongest directions of the same columns after all relations between them have been destroyed.
 - `pca-and-svd.md`: Principal component analysis (PCA) finds the directions along which a table of numbers varies most, and says how much of the total variation each direction holds.
+- `pii-detection.md`: Personal data (often called PII, personally identifiable information) is anything in a text that points to a particular person, a secret is anything that opens a door, such as a key or a password, and both can come back out of a product that was built on the text.
+- `query-coverage.md`: Query coverage takes the questions and topics you expect, looks for the nearest record in the corpus for each one, and reports the share that has nothing close enough.
 - `r-squared.md`: R² is the share of the variation in a number that a model explains.
+- `rag-chunking.md`: A retrieval system (RAG, retrieval-augmented generation) cuts every document into chunks of a few hundred tokens, finds the chunks nearest to a question and hands them to a language model, so what counts is the quality of the chunks and not of the documents as you see them.
 - `reading-a-report.md`: A report gives the verdict first, then the category scores, then the evidence behind every check.
 - `robust-outliers.md`: Measure "far from normal" with the median, because an extreme value can't move it much.
 - `roc-auc.md`: AUC is the chance that a model gives a random row of one class a higher score than a random row of the other.
@@ -634,8 +711,10 @@ Plain-language explanations of the methods, in `surveyor-interpret/references/co
 - `stationarity-adf-kpss.md`: A series is stationary when it keeps returning to the same level with the same spread, and two tests, ADF and KPSS, ask from opposite sides whether yours does.
 - `stl-decomposition.md`: STL splits a series into three parts that add up to it again: a slow trend, a pattern that repeats every season, and what is left over.
 - `structural-breaks.md`: A structural break is a moment after which a series runs at a different level, so that what came before no longer describes what comes next.
+- `text-encoding.md`: Text is stored as numbers, an encoding is the table that says which number is which character, and when a file is written with one table and read with another, the letters outside plain English turn into nonsense that a model will learn or retrieve as if it were language.
 - `time-leakage.md`: Time leakage is a column that holds information from the moment you are forecasting, or from after it, so that a model looks excellent in testing and has nothing to work with in use.
 - `time-series-outliers.md`: An unusual value (an outlier) in a time series is one that stands far apart from its neighbours in time, after the season and the level of the series are accounted for.
+- `topic-entropy.md`: Topic entropy is a number from 0 to 1 that says how evenly the records of a corpus spread over its topics: 1 when every topic has the same share, and near 0 when one topic holds almost everything.
 
 ## Playbooks
 
@@ -663,6 +742,15 @@ One for each kind of finding, in `surveyor-investigate/references/playbooks/`. T
 - `signal-diagnosis.md`
 - `size-options.md`
 - `structure-check.md`
+- `text-contamination.md`
+- `text-duplicates.md`
+- `text-format.md`
+- `text-length.md`
+- `text-pii.md`
+- `text-queries.md`
+- `text-rag-corpus.md`
+- `text-topics.md`
+- `text-validity.md`
 - `time-index-repair.md`
 - `time-leakage-forensics.md`
 - `type-cleanup.md`

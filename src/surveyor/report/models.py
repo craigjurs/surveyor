@@ -20,7 +20,7 @@ from surveyor.core.check import CheckResult
 from surveyor.core.scoring import CategoryScore, OverallScore
 from surveyor.core.task import TaskSpec
 
-SCHEMA_VERSION = "1.5"
+SCHEMA_VERSION = "1.6"
 REPORT_STEM = "surveyor-report"
 WORK_DIR_VARIABLE = "SURVEYOR_WORK_DIR"
 SCHEMA_DIR = Path(__file__).parent / "schema"
@@ -37,6 +37,24 @@ class ColumnInfo(BaseModel):
     unique_ratio: float | None = Field(default=None, ge=0.0, le=1.0)
     overridden: bool = False
     notes: list[str] = []
+
+
+class TextStats(BaseModel):
+    """What a corpus of text holds (SPEC-06 section 6, proposal 0050)."""
+
+    n_records: int = Field(ge=0)
+    kinds: dict[str, int]
+    """Records by kind: ``text``, ``pair``, ``chat`` or ``document``."""
+    token_method: str
+    """``tiktoken:cl100k_base``, or ``estimate`` (words and characters)."""
+    token_quantiles: dict[str, float]
+    """Tokens of a record at the 1st, 5th, 25th, 50th, 75th, 95th and 99th percentile."""
+    embedder: str
+    files_found: int | None = Field(default=None, ge=0)
+    """A folder: the files in it. None for a file or a table of records."""
+    files_read: int | None = Field(default=None, ge=0)
+    files_not_read: dict[str, int] = {}
+    """Reason -> files that were found and not read."""
 
 
 class DatasetInfo(BaseModel):
@@ -57,6 +75,8 @@ class DatasetInfo(BaseModel):
     sample_fraction: float | None = Field(default=None, ge=0.0, le=1.0)
     sampling_method: str | None = None
     """``none``, ``hash_rows`` or ``hash_groups``."""
+    # Added in 1.6 (SPEC-06). Only a text task fills it.
+    text_stats: TextStats | None = None
 
 
 class ReportRubric(BaseModel):

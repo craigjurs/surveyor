@@ -43,6 +43,13 @@ class TaskSpec(BaseModel):
     season_length_from: Literal["task", "config", "frequency", "detected"] | None = None
     """Where the season length came from. Surveyor fills it in."""
     text: str | list[str] | None = None
+    """Text tasks: the field that holds the text. More than one are joined."""
+    prompt: str | None = None
+    """Fine-tuning: the field with the prompt of a pair. Surveyor tries ``prompt``,
+    ``instruction``, ``input`` and ``question`` when it is not given."""
+    response: str | None = None
+    """Fine-tuning: the field with the response of a pair. Surveyor tries ``response``,
+    ``output``, ``completion`` and ``answer`` when it is not given."""
     positive_label: str | None = None
     notes: str | None = None
 
@@ -102,13 +109,11 @@ TASKS: dict[TaskType, TaskInfo] = {
     ),
     TaskType.FINETUNE: TaskInfo(
         "Fine-tune a language model on text examples.",
-        required=("text",),
-        optional=("groups", "time", "notes"),
+        optional=("text", "prompt", "response", "notes"),
     ),
     TaskType.RAG: TaskInfo(
         "Search a set of documents to ground a language model's answers.",
-        required=("text",),
-        optional=("groups", "time", "notes"),
+        optional=("text", "notes"),
     ),
 }
 
@@ -120,6 +125,11 @@ SUPPORTED_TASKS: frozenset[TaskType] = frozenset(
         TaskType.CLUSTERING,
         TaskType.REPRESENTATION,
         TaskType.FORECASTING,
+        TaskType.FINETUNE,
+        TaskType.RAG,
     }
 )
-"""Task types that `survey()` accepts in this version. SPEC-06 adds the rest."""
+"""Task types that `survey()` accepts in this version."""
+
+TEXT_TASKS: frozenset[TaskType] = frozenset({TaskType.FINETUNE, TaskType.RAG})
+"""Tasks whose data is a corpus of text and not a table."""

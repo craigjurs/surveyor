@@ -1,6 +1,6 @@
 {
-  "git_sha": "ea135b1-dirty",
-  "surveyor_version": "0.4.0",
+  "git_sha": "0adb4bd",
+  "surveyor_version": "0.5.0",
   "rubric_version": "1.4.0",
   "results": {
     "iris": {
@@ -11,7 +11,8 @@
         "target": 0.7455937275306755,
         "coverage": 0.6871473159157837,
         "information": 0.8571428571428571,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -37,6 +38,8 @@
         "coverage.pairwise": 0.4521465759160994,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -55,7 +58,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "wine": {
@@ -66,7 +76,8 @@
         "target": 0.8391687713025219,
         "coverage": 1.0,
         "information": 1.0,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -92,6 +103,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -110,7 +123,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "breast_cancer": {
@@ -121,7 +141,8 @@
         "target": 0.7419141695310639,
         "coverage": 1.0,
         "information": 0.6614106662900116,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -147,6 +168,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -165,7 +188,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "diabetes": {
@@ -176,7 +206,8 @@
         "target": 0.8029001581320296,
         "coverage": 1.0,
         "information": 0.9104970819180878,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -202,6 +233,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -220,7 +253,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "adult": {
@@ -231,7 +271,8 @@
         "target": 0.9829055367746544,
         "coverage": 0.8584425679787009,
         "information": 0.9716765616938886,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -257,6 +298,8 @@
         "coverage.pairwise": 0.9210051104249056,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -275,7 +318,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "hospital_dirty": {
@@ -286,7 +336,8 @@
         "coverage": 0.5335,
         "information": 1.0,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -312,6 +363,8 @@
         "coverage.pairwise": 0.0,
         "coverage.reference": null,
         "coverage.stratified": 0.16666666666666669,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -330,7 +383,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "hospital_clean": {
@@ -341,7 +401,8 @@
         "coverage": 0.4666666666666667,
         "information": 1.0,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -367,6 +428,8 @@
         "coverage.pairwise": 0.0,
         "coverage.reference": null,
         "coverage.stratified": 0.16666666666666669,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -385,7 +448,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "flights_dirty": {
@@ -396,7 +466,8 @@
         "coverage": 0.9652918069584735,
         "information": null,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -422,6 +493,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -440,7 +513,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "flights_clean": {
@@ -451,7 +531,8 @@
         "coverage": 0.9652918069584735,
         "information": null,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -477,6 +558,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -495,7 +578,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "beers_dirty": {
@@ -506,7 +596,8 @@
         "coverage": 0.9480511707348287,
         "information": 1.0,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -532,6 +623,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -550,7 +643,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "beers_clean": {
@@ -561,7 +661,8 @@
         "coverage": 0.9818900751285092,
         "information": 1.0,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -587,6 +688,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -605,7 +708,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "tax_dirty": {
@@ -616,7 +726,8 @@
         "coverage": 0.4,
         "information": 1.0,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -642,6 +753,8 @@
         "coverage.pairwise": 0.0,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -660,7 +773,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "tax_clean": {
@@ -671,7 +791,8 @@
         "coverage": 0.4,
         "information": 1.0,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -697,6 +818,8 @@
         "coverage.pairwise": 0.0,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -715,7 +838,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "movies_dirty": {
@@ -726,7 +856,8 @@
         "coverage": 0.7457881062815792,
         "information": 1.0,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -752,6 +883,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -770,7 +903,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "movies_clean": {
@@ -781,7 +921,8 @@
         "coverage": 0.8894477042004284,
         "information": 1.0,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -807,6 +948,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -825,7 +968,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "titanic": {
@@ -836,7 +986,8 @@
         "target": 0.8704678723001112,
         "coverage": 0.9222337866566084,
         "information": 1.0,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -862,6 +1013,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -880,7 +1033,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "adult_raw": {
@@ -891,7 +1051,8 @@
         "target": 0.9810487131724854,
         "coverage": 0.8742478616643508,
         "information": 0.9626255051675013,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -917,6 +1078,8 @@
         "coverage.pairwise": 0.9776902887139107,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -935,7 +1098,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "california_housing": {
@@ -946,7 +1116,8 @@
         "target": 0.9842980472083678,
         "coverage": 0.8582107843137254,
         "information": 0.9625,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -972,6 +1143,8 @@
         "coverage.pairwise": 0.716421568627451,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -990,7 +1163,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "gaussian_4d": {
@@ -1001,7 +1181,8 @@
         "coverage": 1.0,
         "information": 1.0,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1027,6 +1208,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1045,7 +1228,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "co2": {
@@ -1056,7 +1246,8 @@
         "temporal": 0.9204757489584516,
         "target": null,
         "coverage": null,
-        "information": null
+        "information": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1082,6 +1273,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1100,7 +1293,14 @@
         "ts.intermittency": null,
         "ts.outliers": 1.0,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": 1.0
+        "ts.structural_breaks": 1.0,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "sunspots": {
@@ -1111,7 +1311,8 @@
         "temporal": 0.9291065359436832,
         "target": null,
         "coverage": null,
-        "information": null
+        "information": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1137,6 +1338,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1155,7 +1358,14 @@
         "ts.intermittency": null,
         "ts.outliers": 0.6796116504854369,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": 1.0
+        "ts.structural_breaks": 1.0,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "realgdp": {
@@ -1166,7 +1376,8 @@
         "temporal": 1.0,
         "target": null,
         "coverage": null,
-        "information": null
+        "information": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1192,6 +1403,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1210,7 +1423,14 @@
         "ts.intermittency": null,
         "ts.outliers": 1.0,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": 1.0
+        "ts.structural_breaks": 1.0,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "white_noise_series": {
@@ -1221,7 +1441,8 @@
         "temporal": 0.8571428571428571,
         "target": null,
         "coverage": null,
-        "information": null
+        "information": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1247,6 +1468,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1265,7 +1488,14 @@
         "ts.intermittency": null,
         "ts.outliers": 1.0,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": 1.0
+        "ts.structural_breaks": 1.0,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "random_walk_series": {
@@ -1276,7 +1506,8 @@
         "temporal": 0.8571428571428571,
         "target": null,
         "coverage": null,
-        "information": null
+        "information": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1302,6 +1533,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1320,7 +1553,14 @@
         "ts.intermittency": null,
         "ts.outliers": 1.0,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": 1.0
+        "ts.structural_breaks": 1.0,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "short_series": {
@@ -1331,7 +1571,8 @@
         "temporal": 0.8666666666666667,
         "target": null,
         "coverage": null,
-        "information": null
+        "information": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1357,6 +1598,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1375,7 +1618,14 @@
         "ts.intermittency": null,
         "ts.outliers": 1.0,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": 1.0
+        "ts.structural_breaks": 1.0,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "iris_clustering": {
@@ -1386,7 +1636,8 @@
         "coverage": null,
         "information": 0.8636363636363636,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1412,6 +1663,8 @@
         "coverage.pairwise": 0.4521465759160994,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": 1.0,
         "cluster.structure": 1.0,
         "cluster.tendency": 1.0,
@@ -1430,7 +1683,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "uniform_noise": {
@@ -1441,7 +1701,8 @@
         "coverage": null,
         "information": 0.28645054007346876,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1467,6 +1728,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": 0.0,
         "cluster.structure": 0.07547797040407819,
         "cluster.tendency": 0.0,
@@ -1485,7 +1748,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "mixed_groups": {
@@ -1496,7 +1766,8 @@
         "coverage": 1.0,
         "information": 1.0,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -1522,6 +1793,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": 1.0,
         "cluster.structure": 1.0,
         "cluster.tendency": 1.0,
@@ -1540,7 +1813,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "weekly_series": {
@@ -1551,7 +1831,8 @@
         "temporal": 0.9408558301038806,
         "target": null,
         "coverage": null,
-        "information": null
+        "information": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1577,6 +1858,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1595,7 +1878,14 @@
         "ts.intermittency": null,
         "ts.outliers": 1.0,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": 1.0
+        "ts.structural_breaks": 1.0,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "weekly_spikes_series": {
@@ -1606,7 +1896,8 @@
         "temporal": 0.7026499895778032,
         "target": null,
         "coverage": null,
-        "information": null
+        "information": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -1632,6 +1923,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1650,7 +1943,14 @@
         "ts.intermittency": null,
         "ts.outliers": 0.0,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": 1.0
+        "ts.structural_breaks": 1.0,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "digits_representation": {
@@ -1661,7 +1961,8 @@
         "coverage": 0.9997162848828192,
         "information": 0.7796146922224985,
         "target": null,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -1687,6 +1988,8 @@
         "coverage.pairwise": null,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": 0.4,
         "cluster.structure": 0.3878808072237416,
         "cluster.tendency": 1.0,
@@ -1705,7 +2008,274 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
+      }
+    },
+    "pairs_10_topics": {
+      "overall": 1.0,
+      "verdict": "GO",
+      "categories": {
+        "quality": null,
+        "text": 1.0,
+        "coverage": 1.0,
+        "target": null,
+        "information": null,
+        "temporal": null
+      },
+      "checks": {
+        "quality.balance": null,
+        "quality.cardinality": null,
+        "quality.constant": null,
+        "quality.duplicates": null,
+        "quality.missing": null,
+        "quality.outliers": null,
+        "quality.size": null,
+        "quality.types": null,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null,
+        "coverage.text_diversity": 1.0,
+        "coverage.text_queries": null,
+        "cluster.stability": null,
+        "cluster.structure": null,
+        "cluster.tendency": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null,
+        "ts.baseline_backtest": null,
+        "ts.exogenous_leakage": null,
+        "ts.forecastability": null,
+        "ts.gaps": null,
+        "ts.history": null,
+        "ts.index_integrity": null,
+        "ts.intermittency": null,
+        "ts.outliers": null,
+        "ts.seasonality_trend": null,
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": 1.0,
+        "text.finetune_format": 1.0,
+        "text.length": 1.0,
+        "text.pii": 1.0,
+        "text.rag_corpus": null,
+        "text.validity": 1.0
+      }
+    },
+    "pairs_1_topic": {
+      "overall": 0.7777777777777778,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": null,
+        "text": 1.0,
+        "coverage": 0.0,
+        "target": null,
+        "information": null,
+        "temporal": null
+      },
+      "checks": {
+        "quality.balance": null,
+        "quality.cardinality": null,
+        "quality.constant": null,
+        "quality.duplicates": null,
+        "quality.missing": null,
+        "quality.outliers": null,
+        "quality.size": null,
+        "quality.types": null,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null,
+        "coverage.text_diversity": 0.0,
+        "coverage.text_queries": null,
+        "cluster.stability": null,
+        "cluster.structure": null,
+        "cluster.tendency": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null,
+        "ts.baseline_backtest": null,
+        "ts.exogenous_leakage": null,
+        "ts.forecastability": null,
+        "ts.gaps": null,
+        "ts.history": null,
+        "ts.index_integrity": null,
+        "ts.intermittency": null,
+        "ts.outliers": null,
+        "ts.seasonality_trend": null,
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": 1.0,
+        "text.finetune_format": 1.0,
+        "text.length": 1.0,
+        "text.pii": 1.0,
+        "text.rag_corpus": null,
+        "text.validity": 1.0
+      }
+    },
+    "documents_6_topics": {
+      "overall": 0.9936507936507938,
+      "verdict": "GO",
+      "categories": {
+        "quality": null,
+        "text": 1.0,
+        "coverage": 0.980952380952381,
+        "target": null,
+        "information": null,
+        "temporal": null
+      },
+      "checks": {
+        "quality.balance": null,
+        "quality.cardinality": null,
+        "quality.constant": null,
+        "quality.duplicates": null,
+        "quality.missing": null,
+        "quality.outliers": null,
+        "quality.size": null,
+        "quality.types": null,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null,
+        "coverage.text_diversity": 0.980952380952381,
+        "coverage.text_queries": null,
+        "cluster.stability": null,
+        "cluster.structure": null,
+        "cluster.tendency": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null,
+        "ts.baseline_backtest": null,
+        "ts.exogenous_leakage": null,
+        "ts.forecastability": null,
+        "ts.gaps": null,
+        "ts.history": null,
+        "ts.index_integrity": null,
+        "ts.intermittency": null,
+        "ts.outliers": null,
+        "ts.seasonality_trend": null,
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": 1.0,
+        "text.finetune_format": null,
+        "text.length": 1.0,
+        "text.pii": 1.0,
+        "text.rag_corpus": 1.0,
+        "text.validity": 1.0
+      }
+    },
+    "dolly": {
+      "overall": 0.9582299329697905,
+      "verdict": "GO",
+      "categories": {
+        "quality": null,
+        "text": 0.9473473738306195,
+        "coverage": 0.9963188899568888,
+        "target": null,
+        "information": null,
+        "temporal": null
+      },
+      "checks": {
+        "quality.balance": null,
+        "quality.cardinality": null,
+        "quality.constant": null,
+        "quality.duplicates": null,
+        "quality.missing": null,
+        "quality.outliers": null,
+        "quality.size": null,
+        "quality.types": null,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null,
+        "coverage.text_diversity": 0.9963188899568888,
+        "coverage.text_queries": null,
+        "cluster.stability": null,
+        "cluster.structure": null,
+        "cluster.tendency": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null,
+        "ts.baseline_backtest": null,
+        "ts.exogenous_leakage": null,
+        "ts.forecastability": null,
+        "ts.gaps": null,
+        "ts.history": null,
+        "ts.index_integrity": null,
+        "ts.intermittency": null,
+        "ts.outliers": null,
+        "ts.seasonality_trend": null,
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": 0.9596058128800785,
+        "text.finetune_format": 0.9985543934448071,
+        "text.length": 0.7785766628282117,
+        "text.pii": 1.0,
+        "text.rag_corpus": null,
+        "text.validity": 1.0
       }
     },
     "breast_cancer+copy_leak": {
@@ -1716,7 +2286,8 @@
         "target": 0.7404151759400524,
         "coverage": 0.825,
         "information": 0.6652514726004324,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -1742,6 +2313,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1760,7 +2333,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "diabetes+copy_leak": {
@@ -1771,7 +2351,8 @@
         "target": 0.7548142592356268,
         "coverage": 1.0,
         "information": 0.9795454545454545,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -1797,6 +2378,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1815,7 +2398,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "wine+random_labels": {
@@ -1826,7 +2416,8 @@
         "target": 0.603874653655463,
         "coverage": 1.0,
         "information": 0.526001029217633,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -1852,6 +2443,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1870,7 +2463,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "iris+minority_1pct": {
@@ -1881,7 +2481,8 @@
         "target": 0.635064693714096,
         "coverage": 0.5086244735351494,
         "information": 0.8812797654502116,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -1907,6 +2508,8 @@
         "coverage.pairwise": 0.31228806446197743,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1925,7 +2528,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "adult+minority_1pct": {
@@ -1936,7 +2546,8 @@
         "target": 0.8251321995216924,
         "coverage": 0.8758059269909737,
         "information": 0.6440922664702026,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -1962,6 +2573,8 @@
         "coverage.pairwise": 1.0,
         "coverage.reference": null,
         "coverage.stratified": 1.0,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -1980,7 +2593,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "wine+hole": {
@@ -1991,7 +2611,8 @@
         "target": 0.7941176470588235,
         "coverage": 0.8609044503165738,
         "information": 1.0,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": 1.0,
@@ -2017,6 +2638,8 @@
         "coverage.pairwise": 0.7753687181813598,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -2035,7 +2658,14 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
       }
     },
     "california+region_drop": {
@@ -2046,7 +2676,8 @@
         "target": 0.9767189110027515,
         "coverage": 0.7476786850874236,
         "information": 0.9625,
-        "temporal": null
+        "temporal": null,
+        "text": null
       },
       "checks": {
         "quality.balance": null,
@@ -2072,6 +2703,8 @@
         "coverage.pairwise": 0.49535737017484727,
         "coverage.reference": null,
         "coverage.stratified": null,
+        "coverage.text_diversity": null,
+        "coverage.text_queries": null,
         "cluster.stability": null,
         "cluster.structure": null,
         "cluster.tendency": null,
@@ -2090,7 +2723,339 @@
         "ts.intermittency": null,
         "ts.outliers": null,
         "ts.seasonality_trend": null,
-        "ts.structural_breaks": null
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": null,
+        "text.finetune_format": null,
+        "text.length": null,
+        "text.pii": null,
+        "text.rag_corpus": null,
+        "text.validity": null
+      }
+    },
+    "pairs+near_dups": {
+      "overall": 0.8444444444444446,
+      "verdict": "CAUTION",
+      "categories": {
+        "quality": null,
+        "text": 0.8,
+        "coverage": 1.0,
+        "target": null,
+        "information": null,
+        "temporal": null
+      },
+      "checks": {
+        "quality.balance": null,
+        "quality.cardinality": null,
+        "quality.constant": null,
+        "quality.duplicates": null,
+        "quality.missing": null,
+        "quality.outliers": null,
+        "quality.size": null,
+        "quality.types": null,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null,
+        "coverage.text_diversity": 1.0,
+        "coverage.text_queries": null,
+        "cluster.stability": null,
+        "cluster.structure": null,
+        "cluster.tendency": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null,
+        "ts.baseline_backtest": null,
+        "ts.exogenous_leakage": null,
+        "ts.forecastability": null,
+        "ts.gaps": null,
+        "ts.history": null,
+        "ts.index_integrity": null,
+        "ts.intermittency": null,
+        "ts.outliers": null,
+        "ts.seasonality_trend": null,
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": 0.0,
+        "text.finetune_format": 1.0,
+        "text.length": 1.0,
+        "text.pii": 1.0,
+        "text.rag_corpus": null,
+        "text.validity": 1.0
+      }
+    },
+    "pairs+secrets": {
+      "overall": 0.49,
+      "verdict": "NO-GO",
+      "categories": {
+        "quality": null,
+        "text": 0.963265306122449,
+        "coverage": 1.0,
+        "target": null,
+        "information": null,
+        "temporal": null
+      },
+      "checks": {
+        "quality.balance": null,
+        "quality.cardinality": null,
+        "quality.constant": null,
+        "quality.duplicates": null,
+        "quality.missing": null,
+        "quality.outliers": null,
+        "quality.size": null,
+        "quality.types": null,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null,
+        "coverage.text_diversity": 1.0,
+        "coverage.text_queries": null,
+        "cluster.stability": null,
+        "cluster.structure": null,
+        "cluster.tendency": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null,
+        "ts.baseline_backtest": null,
+        "ts.exogenous_leakage": null,
+        "ts.forecastability": null,
+        "ts.gaps": null,
+        "ts.history": null,
+        "ts.index_integrity": null,
+        "ts.intermittency": null,
+        "ts.outliers": null,
+        "ts.seasonality_trend": null,
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": 1.0,
+        "text.finetune_format": 1.0,
+        "text.length": 1.0,
+        "text.pii": 0.8163265306122449,
+        "text.rag_corpus": null,
+        "text.validity": 1.0
+      }
+    },
+    "pairs+personal_data": {
+      "overall": 0.907936507936508,
+      "verdict": "GO",
+      "categories": {
+        "quality": null,
+        "text": 0.8816326530612246,
+        "coverage": 1.0,
+        "target": null,
+        "information": null,
+        "temporal": null
+      },
+      "checks": {
+        "quality.balance": null,
+        "quality.cardinality": null,
+        "quality.constant": null,
+        "quality.duplicates": null,
+        "quality.missing": null,
+        "quality.outliers": null,
+        "quality.size": null,
+        "quality.types": null,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null,
+        "coverage.text_diversity": 1.0,
+        "coverage.text_queries": null,
+        "cluster.stability": null,
+        "cluster.structure": null,
+        "cluster.tendency": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null,
+        "ts.baseline_backtest": null,
+        "ts.exogenous_leakage": null,
+        "ts.forecastability": null,
+        "ts.gaps": null,
+        "ts.history": null,
+        "ts.index_integrity": null,
+        "ts.intermittency": null,
+        "ts.outliers": null,
+        "ts.seasonality_trend": null,
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": 1.0,
+        "text.finetune_format": 1.0,
+        "text.length": 1.0,
+        "text.pii": 0.4081632653061225,
+        "text.rag_corpus": null,
+        "text.validity": 1.0
+      }
+    },
+    "documents+boilerplate": {
+      "overall": 0.9632048511904071,
+      "verdict": "GO",
+      "categories": {
+        "quality": null,
+        "text": 0.9543310863094201,
+        "coverage": 0.980952380952381,
+        "target": null,
+        "information": null,
+        "temporal": null
+      },
+      "checks": {
+        "quality.balance": null,
+        "quality.cardinality": null,
+        "quality.constant": null,
+        "quality.duplicates": null,
+        "quality.missing": null,
+        "quality.outliers": null,
+        "quality.size": null,
+        "quality.types": null,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null,
+        "coverage.text_diversity": 0.980952380952381,
+        "coverage.text_queries": null,
+        "cluster.stability": null,
+        "cluster.structure": null,
+        "cluster.tendency": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null,
+        "ts.baseline_backtest": null,
+        "ts.exogenous_leakage": null,
+        "ts.forecastability": null,
+        "ts.gaps": null,
+        "ts.history": null,
+        "ts.index_integrity": null,
+        "ts.intermittency": null,
+        "ts.outliers": null,
+        "ts.seasonality_trend": null,
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": 1.0,
+        "text.finetune_format": null,
+        "text.length": 1.0,
+        "text.pii": 1.0,
+        "text.rag_corpus": 0.7716554315471003,
+        "text.validity": 1.0
+      }
+    },
+    "dolly+copies_and_secrets": {
+      "overall": 0.49,
+      "verdict": "NO-GO",
+      "categories": {
+        "quality": null,
+        "text": 0.7166868106245896,
+        "coverage": 0.9771329596391218,
+        "target": null,
+        "information": null,
+        "temporal": null
+      },
+      "checks": {
+        "quality.balance": null,
+        "quality.cardinality": null,
+        "quality.constant": null,
+        "quality.duplicates": null,
+        "quality.missing": null,
+        "quality.outliers": null,
+        "quality.size": null,
+        "quality.types": null,
+        "target.balance": null,
+        "target.distribution": null,
+        "target.label_consistency": null,
+        "target.leakage": null,
+        "target.learning_curve": null,
+        "target.sample_sufficiency": null,
+        "target.signal": null,
+        "target.validity": null,
+        "coverage.categorical": null,
+        "coverage.density": null,
+        "coverage.discrepancy": null,
+        "coverage.holes": null,
+        "coverage.pairwise": null,
+        "coverage.reference": null,
+        "coverage.stratified": null,
+        "coverage.text_diversity": 0.9771329596391218,
+        "coverage.text_queries": null,
+        "cluster.stability": null,
+        "cluster.structure": null,
+        "cluster.tendency": null,
+        "info.conditioning": null,
+        "info.noise_floor": null,
+        "info.redundancy": null,
+        "info.relevance": null,
+        "info.spectrum": null,
+        "info.target_information": null,
+        "ts.baseline_backtest": null,
+        "ts.exogenous_leakage": null,
+        "ts.forecastability": null,
+        "ts.gaps": null,
+        "ts.history": null,
+        "ts.index_integrity": null,
+        "ts.intermittency": null,
+        "ts.outliers": null,
+        "ts.seasonality_trend": null,
+        "ts.structural_breaks": null,
+        "text.contamination": null,
+        "text.duplicates": 0.0,
+        "text.finetune_format": 1.0,
+        "text.length": 0.77783435004806,
+        "text.pii": 0.8055997030748879,
+        "text.rag_corpus": null,
+        "text.validity": 1.0
       }
     }
   },
@@ -2174,6 +3139,22 @@
     "weekly_spikes_series:ts.outliers.n_outliers": "pass",
     "digits_representation:no_errors": "pass",
     "digits_representation:info.noise_floor.k_signal": "pass",
+    "pairs_10_topics:no_errors": "pass",
+    "pairs_10_topics:verdict": "pass",
+    "pairs_10_topics:text": "pass",
+    "pairs_10_topics:coverage.text_diversity": "pass",
+    "pairs_10_topics:coverage.text_diversity.n_topics": "pass",
+    "pairs_1_topic:no_errors": "pass",
+    "pairs_1_topic:verdict": "pass",
+    "pairs_1_topic:coverage.text_diversity": "pass",
+    "pairs_1_topic:coverage.text_diversity.n_topics": "pass",
+    "documents_6_topics:no_errors": "pass",
+    "documents_6_topics:verdict": "pass",
+    "documents_6_topics:text.rag_corpus": "pass",
+    "documents_6_topics:coverage.text_diversity.n_topics": "pass",
+    "dolly:no_errors": "pass",
+    "dolly:verdict": "pass",
+    "dolly:coverage.text_diversity": "pass",
     "breast_cancer+copy_leak:no_errors": "pass",
     "breast_cancer+copy_leak:verdict": "pass",
     "diabetes+copy_leak:no_errors": "pass",
@@ -2188,6 +3169,23 @@
     "adult+minority_1pct:target.balance": "pass",
     "wine+hole:no_errors": "pass",
     "california+region_drop:no_errors": "pass",
+    "pairs+near_dups:no_errors": "pass",
+    "pairs+near_dups:text.duplicates": "pass",
+    "pairs+near_dups:text.duplicates.near_share": "pass",
+    "pairs+secrets:no_errors": "pass",
+    "pairs+secrets:verdict": "pass",
+    "pairs+secrets:text.pii.n_secrets": "pass",
+    "pairs+personal_data:no_errors": "pass",
+    "pairs+personal_data:verdict": "pass",
+    "pairs+personal_data:text.pii": "pass",
+    "pairs+personal_data:text.pii.record_share": "pass",
+    "documents+boilerplate:no_errors": "pass",
+    "documents+boilerplate:text.rag_corpus": "pass",
+    "documents+boilerplate:text.rag_corpus.n_boilerplate_lines": "pass",
+    "dolly+copies_and_secrets:no_errors": "pass",
+    "dolly+copies_and_secrets:verdict": "pass",
+    "dolly+copies_and_secrets:text.pii": "pass",
+    "dolly+copies_and_secrets:text.duplicates.near_share": "pass",
     "wine_missing:quality.missing": "pass",
     "wine_missing:overall": "pass",
     "wine_duplicates:quality.duplicates": "pass",
@@ -2199,6 +3197,7 @@
     "breast_cancer_minority:target.balance": "pass",
     "gaussian_hole:coverage.holes": "pass",
     "gaussian_hole:coverage.pairwise": "pass",
+    "pairs_near_dups_ladder:text.duplicates": "pass",
     "sampling_400k:overall": "pass",
     "hospital_clean_over_dirty": "pass",
     "flights_clean_over_dirty": "pass",
@@ -2210,6 +3209,7 @@
     "california_over_region_drop": "pass",
     "co2_over_white_noise": "pass",
     "iris_over_uniform_noise": "pass",
-    "weekly_over_weekly_spikes": "pass"
+    "weekly_over_weekly_spikes": "pass",
+    "pairs_clean_beats_near_dups": "pass"
   }
 }

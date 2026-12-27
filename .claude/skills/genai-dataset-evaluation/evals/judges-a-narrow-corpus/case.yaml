@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: judges-a-narrow-corpus
+expected_outcome: |
+  The answer says a single topic is narrow and not broken, that narrow is right for a product that only answers billing questions, that the score measures breadth and not fitness, and that the direct test of fit is coverage.text_queries with real questions. It does not advise adding unrelated text to raise a score.

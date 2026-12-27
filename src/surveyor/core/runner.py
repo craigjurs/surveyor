@@ -17,6 +17,10 @@ logger = logging.getLogger("surveyor.runner")
 
 OTHER_TASK = "does not apply to task"
 """How the reason starts when a check is for another task."""
+TABLE_ONLY = "reads rows of a table, and this survey is of text"
+"""Why a check that is not made for text is left out of a text survey. Its frame holds the
+kind, the source and the other fields of each record, which such a check misreads: every row
+of plain texts looks like a copy of the first (proposal 0051)."""
 
 OnStart = Callable[[str], None]
 OnEnd = Callable[[CheckResult], None]
@@ -63,6 +67,8 @@ class Runner:
             return check.skip(f"{OTHER_TASK} '{ctx.task.type.value}'")
         try:
             check.__init__()  # type: ignore[misc]
+            if ctx.rows_are_text and "text" not in cls.requires:
+                return check.skip(TABLE_ONLY)
             unmet = [r for r in sorted(cls.requires) if not ctx.meets(r)]
             if unmet:
                 return check.skip(f"needs {_join(unmet)}")
