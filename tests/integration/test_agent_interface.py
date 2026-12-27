@@ -176,7 +176,7 @@ def test_tasks() -> None:
 def test_schema_and_version() -> None:
     assert call("schema") == report_schema()
     assert call("version") == {
-        "surveyor_version": "0.3.1",
-        "rubric_version": "1.3.0",
-        "report_schema_version": "1.4",
+        "surveyor_version": "0.4.0",
+        "rubric_version": "1.4.0",
+        "report_schema_version": "1.5",
     }

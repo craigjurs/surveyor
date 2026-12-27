@@ -50,3 +50,22 @@ member = "adult.data"
 header = "age,workclass,fnlwgt,education,education-num,marital-status,occupation,relationship,race,sex,capital-gain,capital-loss,hours-per-week,native-country,income"
 [adult.sha256]
 "adult.csv" = "d57ce8b6a8e774c5e3a0f4b45c797c2b61a32400fa5961032db6ddfe8845dfe6"
+
+# The two tables of series are built from their sources by `python -m benchmarks.reference_series`
+# (README.md says what is done). `source_sha256` is the hash of the published file.
+[walmart]
+url = "https://zenodo.org/records/12636070/files/m5-forecasting-accuracy.zip"
+source_sha256 = "0349ba38a2efd30d0f5acc6394c1110e140e1a990c650d7b5ca44c5b25dd12f5"
+committed = true
+built = true
+[walmart.sha256]
+"sales.csv" = "e00579f12090f524cca3eee0cba252ba050d3b0d82a49e243eef9f030efc376f"
+"calendar.csv" = "1f032693857cb5761f1bd4a5daa685807b937dd7f007d2794a0c1e2597543ea6"
+
+[tourism]
+url = "https://OTexts.com/fpp3/extrafiles/tourism.xlsx"
+source_sha256 = "91014280ec68c26fae4415aca00c584fd0d168614eaa1d8c38b6d95aafd055a8"
+committed = true
+built = true
+[tourism.sha256]
+"tourism.csv" = "a1a0653e4b1a22cd3a3a2a7bced93e8f8b80c81930429a701fc097e5307c0235"

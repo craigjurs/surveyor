@@ -88,11 +88,6 @@ def test_with_duplicates(seed: int) -> None:
 
 
 LATER = [
-    "make_blobs_frame",
-    "make_uniform_frame",
-    "make_series",
-    "with_ts_gaps",
-    "with_breaks",
     "make_corpus",
     "with_near_dups",
     "with_pii",

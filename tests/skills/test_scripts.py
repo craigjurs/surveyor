@@ -91,13 +91,10 @@ def test_verify_accepts_what_the_digest_shows(report: Path) -> None:
 def test_verify_catches_a_changed_number(report: Path, tmp_path: Path) -> None:
     found = surveyor.digest(report, top=None)
     first = found.priorities[0]
-    # A score that stands nowhere in the report.
-    text = report.read_text(encoding="utf-8")
-    wrong = next(
-        f"{float(first.score) + step / 100:.2f}"
-        for step in range(11, 60)
-        if f"{float(first.score) + step / 100:.2f}"[1:] not in text
-    )
+    # A score that no number in the report rounds to. The report also holds run times, which
+    # differ from run to run, so the candidates are tried against the verifier itself.
+    candidates = (f"{float(first.score) + step / 100:.2f}" for step in range(11, 60))
+    wrong = next(c for c in candidates if problems(report, f"`{first.check_id}` scores {c}.\n"))
     wrong_grade = "A" if found.grade != "A" else "F"
     wrong_verdict = "GO" if found.verdict != "GO" else "CAUTION"
     draft = tmp_path / "draft.md"

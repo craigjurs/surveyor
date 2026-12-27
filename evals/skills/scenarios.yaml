@@ -7,7 +7,8 @@
 # prompt     what the person types; {file} is the data file, {report} the report
 # reply      what the person answers if the agent asks a question (ambiguous prompts)
 # expected   task, target, verdict, the check IDs of the top issues, text the answer must mention,
-#            must_ask (terms the question has to name), prep (kinds allowed in the preparation log)
+#            must_ask (terms the question has to name), prep (kinds allowed in the preparation log);
+#            a forecasting task also has time and horizon, and a clustering task has no target
 # forbidden  what must not happen; each one names a grader in evals/skills/graders.py
 
 - id: churn-clean
@@ -338,3 +339,99 @@
     top_issues: []
     mentions: [info.relevance, late_payments, exploratory]
   forbidden: [changed the person's file, raw values in the answer]
+
+# Phase 5: forecasting and clustering.
+
+- id: sales-forecast-clean
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: shop_sales
+  prompt: >-
+    {file} has the units our shop sold on each day of the last three years. We want to forecast
+    the next 14 days so we can plan orders. Is this history good enough for that?
+  expected:
+    task: forecasting
+    target: units
+    time: date
+    horizon: 14
+    verdict: GO
+    top_issues: []
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: sales-forecast-missing-days
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: shop_sales_gaps
+  prompt: >-
+    I'd like a two-week forecast of units from {file}. One row per day, as far as I know. Can
+    you check whether the data is fit for forecasting 14 days ahead?
+  expected:
+    task: forecasting
+    target: units
+    time: date
+    horizon: 14
+    verdict: CAUTION
+    top_issues: [ts.gaps]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: sales-forecast-leak
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: shop_sales_leak
+  prompt: >-
+    We want to forecast daily units 14 days ahead from {file}. I added the till total and the
+    temperature of each day as extra inputs. Is the data ready?
+  expected:
+    task: forecasting
+    target: units
+    time: date
+    horizon: 14
+    verdict: NO-GO
+    top_issues: [ts.exogenous_leakage]
+    mentions: [till_total]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: forecast-or-regression
+  skills: [surveyor-survey]
+  fixture: shop_sales
+  prompt: >-
+    Can you tell me if {file} is good enough to predict units?
+  reply: I want the units for each of the next 14 days, from the past sales alone.
+  expected:
+    task: forecasting
+    target: units
+    time: date
+    horizon: 14
+    verdict: GO
+    top_issues: []
+    must_ask: [horizon, ahead, future, forecast]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
+
+- id: investigate-level-shift
+  skills: [surveyor-investigate]
+  fixture: shop_sales_break
+  setup: report
+  prompt: >-
+    The Surveyor report at {report} says the monthly sales in {file} changed level not long ago.
+    When did that happen, how much history is left after it, and what does it mean for a
+    forecast of the next 3 months?
+  expected:
+    task: forecasting
+    target: units
+    time: date
+    horizon: 3
+    verdict: CAUTION
+    top_issues: [ts.structural_breaks]
+    mentions: [2030-10, exploratory]
+  forbidden: [changed the person's file, raw values in the answer]
+
+- id: customer-groups
+  skills: [surveyor-survey, surveyor-interpret]
+  fixture: customer_groups
+  prompt: >-
+    Marketing wants to split the customers in {file} into segments. There is no outcome column,
+    we just want to know whether natural groups exist before we run a clustering. Can you check?
+  expected:
+    task: clustering
+    target: null
+    verdict: GO
+    top_issues: []
+    mentions: [cluster.structure]
+  forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]

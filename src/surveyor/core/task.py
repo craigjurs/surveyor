@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -35,6 +35,13 @@ class TaskSpec(BaseModel):
     horizon: int | None = Field(default=None, ge=1)
     """Forecasting: how many steps ahead."""
     frequency: str | None = None
+    """Forecasting: the step between two observations, such as ``D`` or ``MS``. Surveyor infers
+    it from the time column when it is not given."""
+    season_length: int | None = Field(default=None, ge=1)
+    """Forecasting: observations in one season. Surveyor sets it from the frequency, or from
+    ``[timeseries] season_length``."""
+    season_length_from: Literal["task", "config", "frequency", "detected"] | None = None
+    """Where the season length came from. Surveyor fills it in."""
     text: str | list[str] | None = None
     positive_label: str | None = None
     notes: str | None = None
@@ -106,6 +113,13 @@ TASKS: dict[TaskType, TaskInfo] = {
 }
 
 SUPPORTED_TASKS: frozenset[TaskType] = frozenset(
-    {TaskType.ANY, TaskType.CLASSIFICATION, TaskType.REGRESSION}
+    {
+        TaskType.ANY,
+        TaskType.CLASSIFICATION,
+        TaskType.REGRESSION,
+        TaskType.CLUSTERING,
+        TaskType.REPRESENTATION,
+        TaskType.FORECASTING,
+    }
 )
-"""Task types that `survey()` accepts in this version. SPEC-05 and SPEC-06 add the rest."""
+"""Task types that `survey()` accepts in this version. SPEC-06 adds the rest."""

@@ -16,6 +16,7 @@ from surveyor.core.schema import ColumnType
 from surveyor.core.task import TaskType
 from surveyor.profile import NUMERIC, hashable, numeric_values
 from surveyor.task_setup import class_codes
+from surveyor.timeseries.timing import parse_time
 
 if TYPE_CHECKING:
     Column = pd.Series[Any]
@@ -41,6 +42,9 @@ class ModelData:
     groups: Ints | None
     rows: npt.NDArray[np.intp]
     """Positions of these rows in ``ctx.data``."""
+    time: Floats | None = None
+    """When the task has a time column: the time of each row as a number that grows with time,
+    NaN where it can't be read. The folds then run forward in time (SPEC-05 R-05.20)."""
 
     @property
     def n_classes(self) -> int:
@@ -102,6 +106,7 @@ def _prepare(ctx: SurveyContext) -> ModelData:
         labels=labels,
         groups=_group_codes(ctx, frame),
         rows=frame.index.to_numpy(dtype=np.intp),
+        time=_times(ctx, frame),
     )
 
 
@@ -131,6 +136,13 @@ def _group_codes(ctx: SurveyContext, frame: pd.DataFrame) -> Ints | None:
     parts = pd.DataFrame({g: pd.factorize(hashable(frame[g]))[0] for g in ctx.task.groups})
     numbers = parts.groupby(list(parts), sort=False).ngroup()
     return np.asarray(numbers, dtype=np.int64)
+
+
+def _times(ctx: SurveyContext, frame: pd.DataFrame) -> Floats | None:
+    if ctx.task.time is None:
+        return None
+    times = parse_time(frame[ctx.task.time])
+    return np.where(times.valid, times.stamp.astype(np.float64), np.nan)
 
 
 def _thousands(ctx: SurveyContext) -> str | None:

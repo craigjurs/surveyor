@@ -19,6 +19,7 @@ The recipes use pandas, which comes with the package.
 - Nested JSON
 - A folder of CSV files
 - A database export
+- A time series with one column for each period, or for each series
 - Columns the person wants left out
 - Types that did not parse
 - What to do when the file will not load
@@ -97,6 +98,34 @@ Python:  surveyor.survey(DATA, config={"io": {"na_values": ["-999"]}})
 
 with `surveyor-work/surveyor.toml` holding `[io]` and `na_values = ["-999"]`. Log it as
 `parse-types`.
+
+## A time series with one column for each period, or for each series
+
+Surveyor reads a series in long form: one row for each time, or one row for each series and
+time, with the value in one column.
+
+A table with one column for each month (`2024-01`, `2024-02`, ...) and one row for each product
+is wide. Turn the month columns into rows.
+
+```python
+import pandas as pd
+wide = pd.read_csv("sales_by_month.csv")
+long = wide.melt(id_vars=["product"], var_name="month", value_name="units")
+long["month"] = pd.to_datetime(long["month"])
+long.to_csv("surveyor-work/sales_long.csv", index=False)
+```
+
+Log: `- flatten: one row for each product and month, from the 36 month columns`
+
+Then scan with `--time month --target units --groups product`.
+
+A table with one row for each day and one column for each shop is wide the other way. If the
+person wants one shop, name that column as the target and scan as it is. If they want all of
+them, melt in the same way with `id_vars=["day"]`.
+
+Do not fill in missing periods, add up rows that share a time, or change the step (days to
+weeks) before the scan. Those change the content, and `ts.gaps` and `ts.index_integrity` exist
+to measure exactly that.
 
 ## Columns the person wants left out
 

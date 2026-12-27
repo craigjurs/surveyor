@@ -31,3 +31,15 @@ or None when no column can be used."""
 MI_RELEVANCE = "mi_relevance"
 """Mutual information of each feature with the target: a
 ``surveyor.information.mi.Relevance``, or None without a usable target."""
+
+TS_PANEL = "ts_panel"
+"""The time column and the target as series on a regular grid: a
+``surveyor.timeseries.panel.Panel``."""
+
+CLUSTER_MATRIX = "cluster_matrix"
+"""The points that the clustering checks group: a ``surveyor.clustering.matrix.ClusterMatrix``,
+or None when no feature column can be used."""
+
+CLUSTER_STRUCTURE = "cluster_structure"
+"""The clusterings of ``cluster.structure`` for every k: a
+``surveyor.clustering.structure.Structure``."""

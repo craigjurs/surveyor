@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from functools import partial
 from typing import Any, ClassVar
 
@@ -18,7 +18,7 @@ from surveyor.core.registry import register_check
 from surveyor.core.schema import ColumnType
 from surveyor.core.scoring import ramp
 from surveyor.core.task import TaskType
-from surveyor.models.cv import MIN_ROWS, assign_folds, fit_predict, run_together, score, why_not
+from surveyor.models.cv import MIN_ROWS, fit_predict, make_splits, run_together, score, why_not
 from surveyor.models.prep import Floats, ModelData, model_data, rank_code
 
 SMALL_MODEL = {"max_depth": 3, "max_iter": 50}
@@ -30,7 +30,7 @@ SHOWN = 10
 @register_check
 class Leakage(Check):
     id = "target.leakage"
-    version = "2.1.1"
+    version = "2.2.0"
     investigate = ("leakage-forensics",)
     category = "target"
     title = "Target leakage"
@@ -67,20 +67,20 @@ class Leakage(Check):
         random_state = int(rng.integers(2**31 - 1))
         identifiers = set(ctx.columns_of(ColumnType.IDENTIFIER))
         tested = _screen(data, identifiers, int(params["max_features"]), rng, random_state)
-        fold = assign_folds(data, FOLDS, random_state)
+        splits, gap = make_splits(data, FOLDS, random_state, ctx.task.horizon or 0)
 
         kind = "r2" if data.labels is None else "auc"
         leak_at, suspect_at = float(params[f"leak_{kind}"]), float(params[f"suspect_{kind}"])
         found: list[dict[str, Any]] = []
         alone = run_together(
-            [partial(_alone, data.columns([i]), fold, random_state) for i in tested]
+            [partial(single_feature_score, data.columns([i]), splits, random_state) for i in tested]
         )
         by_rank: set[str] = set()
         checked = set(ctx.config.target.checked_columns)
         for i, value in zip(tested, alone, strict=True):
             name, flag = data.names[i], None
             if data.labels is None and not data.categorical[i]:
-                ranked = _rank_agreement(data.x[:, i], data.y)
+                ranked = rank_agreement(data.x[:, i], data.y)
                 if ranked > value:
                     value = ranked
                     by_rank.add(name)
@@ -126,6 +126,11 @@ class Leakage(Check):
                 "n_features_tested": len(tested),
                 **{f"n_{flag}": len(names) for flag, names in flagged.items()},
                 "top_features": found[:SHOWN],
+                **(
+                    {"cv_scheme": "forward_chaining", "cv_gap": gap}
+                    if data.time is not None
+                    else {}
+                ),
                 **sample_note(ctx, ctx.data.iloc[data.rows]),
             },
             recommendations=[
@@ -160,20 +165,25 @@ def _with_identifiers(ctx: SurveyContext, data: ModelData) -> ModelData:
         labels=data.labels,
         groups=data.groups,
         rows=data.rows,
+        time=data.time,
     )
 
 
-def _alone(data: ModelData, fold: Any, random_state: int) -> float:
-    """Out-of-fold AUC or R² of one feature."""
+def single_feature_score(
+    data: ModelData, splits: Sequence[tuple[Any, Any]], random_state: int
+) -> float:
+    """Out-of-fold AUC or R² of one feature, over the rows that were held out."""
     shape = (len(data.y), data.n_classes) if data.labels is not None else (len(data.y),)
     predictions: Floats = np.zeros(shape)
-    for k in range(int(fold.max()) + 1):
-        train, test = np.flatnonzero(fold != k), np.flatnonzero(fold == k)
+    held = np.zeros(len(data.y), dtype=bool)
+    for train, test in splits:
         predictions[test] = fit_predict(data, train, test, random_state, SMALL_MODEL)
-    return score(data, np.arange(len(data.y)), predictions)
+        held[test] = True
+    rows = np.flatnonzero(held)
+    return score(data, rows, predictions[rows])
 
 
-def _rank_agreement(feature: Floats, y: Floats) -> float:
+def rank_agreement(feature: Floats, y: Floats) -> float:
     """Squared Spearman correlation on the rows where the feature is present.
 
     A small model can't reproduce extreme values, so it misses a copy of a target with a long tail.

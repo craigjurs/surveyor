@@ -180,7 +180,15 @@ def dataset_fingerprint(df: pd.DataFrame) -> str:
 
 
 MODEL_CHECKS = frozenset(
-    {"target.signal", "target.leakage", "target.learning_curve", "coverage.reference"}
+    {
+        "target.signal",
+        "target.leakage",
+        "target.learning_curve",
+        "coverage.reference",
+        "cluster.structure",
+        "cluster.stability",
+        "ts.exogenous_leakage",
+    }
 )
 """Checks that fit models through scikit-learn, which calls the BLAS library of the machine."""
 FAULTY_BLAS_CONFIDENCE = 0.5

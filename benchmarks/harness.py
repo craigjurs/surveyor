@@ -36,6 +36,12 @@ class Bounds(BaseModel):
     max_score: float | None = None
 
 
+class Range(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    min: float | None = None
+    max: float | None = None
+
+
 class Expect(BaseModel):
     model_config = ConfigDict(extra="forbid")
     verdict: list[str] | None = None
@@ -43,6 +49,8 @@ class Expect(BaseModel):
     max_overall: float | None = None
     checks: dict[str, Bounds] = {}
     categories: dict[str, Bounds] = {}
+    evidence: dict[str, dict[str, Range]] = {}
+    """Limits on numbers in the evidence of a check: ``evidence."cluster.structure".k_gap``."""
 
 
 class Dataset(_Entry):
@@ -50,6 +58,9 @@ class Dataset(_Entry):
     task: str = "any"
     target: str | None = None
     time: str | None = None
+    horizon: int | None = None
+    drop: list[str] = []
+    """Columns to leave out, such as the target of a dataset that is surveyed for clustering."""
     offline: bool = False
     sha256: str | None = None
     expect: Expect = Expect()
@@ -177,7 +188,8 @@ def run(
 
     def frame(base: str) -> pd.DataFrame:
         if base not in frames:
-            frames[base] = load_fn(datasets[base].source, sha256=datasets[base].sha256)
+            loaded = load_fn(datasets[base].source, sha256=datasets[base].sha256)
+            frames[base] = loaded.drop(columns=datasets[base].drop)
         return frames[base]
 
     def flawed(base: str, transform: str, args: dict[str, Any]) -> pd.DataFrame:
@@ -186,7 +198,8 @@ def run(
 
     def scan(df: pd.DataFrame, base: str) -> Report:
         d = datasets[base]
-        return survey_fn(df, task=d.task, target=d.target, time=d.time)
+        more = {} if d.horizon is None else {"horizon": d.horizon}
+        return survey_fn(df, task=d.task, target=d.target, time=d.time, **more)
 
     for name, entry in entries.items():
         if not (chosen(entry) or (name in needed)):
@@ -259,6 +272,14 @@ def _test_expectation(outcome: Outcome, name: str, expect: Expect, report: Repor
         score = metric(report, key)
         passed = score is not None and low <= score <= high
         outcome.record(f"{name}:{key}", passed, f"{show(score)}, allowed [{low:g}, {high:g}]")
+    results = {r.check_id: r for r in report.results}
+    for check, limits in expect.evidence.items():
+        for key, limit in limits.items():
+            value = results[check].evidence.get(key) if check in results else None
+            low = -math.inf if limit.min is None else limit.min
+            high = math.inf if limit.max is None else limit.max
+            passed = isinstance(value, int | float) and low <= value <= high
+            outcome.record(f"{name}:{check}.{key}", passed, f"{value}, allowed [{low:g}, {high:g}]")
 
 
 def _test_ladder(outcome: Outcome, ladder: Ladder, reports: list[Report]) -> None:

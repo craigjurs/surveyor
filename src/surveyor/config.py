@@ -63,6 +63,12 @@ class PrivacyConfig(_Section):
     min_label_count: int = Field(default=5, ge=1)
     redact_errors: bool = True
     """Remove cell values from the messages of ERROR results (R-00.13)."""
+    show_series_ids: bool = False
+    """Name the weakest series of a panel by their own IDs. Without it a report shows a short
+    code made from the ID (SPEC-05 4.4)."""
+    show_series_values: bool = True
+    """Draw a single series, its trend, its season and its unusual values in the report. Turn
+    it off when the values of the series themselves must not leave the data."""
 
 
 class ReportConfig(_Section):
@@ -129,6 +135,41 @@ class InformationConfig(_Section):
     hide most of what it knows (proposal 0034)."""
 
 
+class ClusteringConfig(_Section):
+    """Settings of the clustering checks (SPEC-05 section 5)."""
+
+    k_max: int = Field(default=10, ge=3, le=30)
+    """The largest number of clusters that ``cluster.structure`` tries."""
+    bootstrap: int = Field(default=10, ge=2)
+    """Pairs of subsamples that ``cluster.stability`` compares, and reference sets of the gap
+    statistic."""
+    mixed_distance: Literal["famd", "kprototypes", "gower"] = "famd"
+    """How the distance between two rows is measured when the table holds categories.
+    ``famd``: every column counts about the same, and a rare value of a category weighs more.
+    ``kprototypes``: numbers on one scale, and every mismatch of a category costs ``gamma``.
+    ``gower``: a number counts as its share of the range of its column, a category as same or
+    different, over at most ``gower_max_rows`` rows. A table of numbers alone ignores this."""
+    gamma: float = Field(default=0.5, gt=0)
+    """``kprototypes``: the cost of one mismatch, in squared standard deviations of a number
+    column. 0.5 is the default of Huang's method for standardised numbers."""
+    gower_max_rows: int = Field(default=2000, ge=100, le=5000)
+    """``gower``: the most rows that are compared with each other."""
+
+
+class TimeseriesConfig(_Section):
+    """Settings of the time series checks (SPEC-05 section 5)."""
+
+    season_length: int = Field(default=0, ge=0)
+    """Observations in one season. 0 takes it from the frequency."""
+    max_series: int = Field(default=200, ge=2)
+    """The most series of a panel that the checks on single series look at."""
+    known_future: list[str] = []
+    """Feature columns whose future values are known when the forecast is made, such as holidays
+    or planned prices."""
+    backtest_folds: int = Field(default=5, ge=2)
+    """Forecast origins of ``ts.baseline_backtest``, and what ``ts.history`` counts as enough."""
+
+
 class CoverageConfig(_Section):
     """Settings that all coverage checks share (SPEC-03 section 5)."""
 
@@ -184,6 +225,8 @@ class SurveyConfig(_Section):
     connectors: ConnectorsConfig = ConnectorsConfig()
     coverage: CoverageConfig = CoverageConfig()
     information: InformationConfig = InformationConfig()
+    clustering: ClusteringConfig = ClusteringConfig()
+    timeseries: TimeseriesConfig = TimeseriesConfig()
     rubric: str = ""
     """Path to a rubric file. Empty means the built-in rubric."""
     schema_overrides: dict[str, ColumnType] = Field(default={}, alias="schema")
