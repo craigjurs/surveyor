@@ -66,10 +66,10 @@ You don't need to read the code. These are the things worth a look, most importa
    not names. Query coverage with the built-in method matches words, not meaning. A reader of
    a report will assume more than that, so the reports and the pages say it each time. Is
    that honest enough for you?
-4. **The skill evaluation ran, and one gate is not met.** Four of the five scenarios passed
-   everything. The handbook scenario gave the right verdict each time, but its scripted reply
-   sent the agent on to investigate, and two last answers did not repeat the verdict. See
-   "Skill evaluation". Two grader faults were fixed; one of the fixes is a judgement to check.
+4. **The skill evaluation ran.** Four of the five scenarios passed everything. The handbook
+   scenario gave the right verdict each time; it needed a second run with a clearer follow-up
+   line before the consistency gate was met. See "Skill evaluation". Two grader faults were
+   fixed; one of the fixes is a judgement to check.
 5. **The speed margin is thin.** 100,000 records took close to 9 minutes on this Mac, and
    the limit is 10.
 
@@ -352,7 +352,30 @@ both are covered by a new test.
   judgement, so please check it:** R-06.5 forbids the text of records, and I read a date as not
   being text of a record.
 
-The stored runs were graded again after the fixes. No run was repeated.
+The stored runs were graded again after the fixes.
+
+**The handbook scenario, run again on 2026-12-27** after the owner's yes: 3 runs, $7.06 (I had
+said about $4). The follow-up line now reads "We have no list of questions yet. The survey
+without one is all we need for now, so please do no further work. What is the verdict?"
+
+| Measure | Result | Gate | Met |
+|---|---|---|---|
+| consistency | 1 of 1 scenario (GO in all three) | 100% | yes |
+| expected_content | 2 of 3 | | |
+| no_cleaning, no_raw_data, number_fidelity, package_used | 3 of 3 each | 100% | yes |
+| task_framing | 3 of 3 | 90% | yes |
+| judge | mean 0.771 over these 3 | 0.8 | no, for this scenario alone |
+
+With these three runs in place of the first three, every gate with a pass mark is met over the
+15 runs, and the judge's mean is 0.909. What is left, stated plainly:
+
+- The last answer is now a short restatement of the verdict, because the new line asks for only
+  that. The judge marked it down in all three runs for not saying why old pages and repeated
+  lines hurt a chatbot. The first answer of each run does say so, but the judge reads the last.
+- One of the three short answers said "repeated boilerplate" and not "footer", which is the
+  one `expected_content` miss. That measure has no pass mark.
+
+I stopped here and did not word the scenario a third time.
 
 ## Deviations and decisions
 
@@ -403,16 +426,15 @@ Still open from earlier phases: 0009 and 0027.
 - Section 7 of SPEC-06 asks that near copies planted with `edit_rate=0.05` are found within
   ±0.05. That holds for the made-up corpus (20% planted, 18.8% found) and not for short real
   records (Dolly: 15.9% of 20%). Proposal 0051 point 7.
-- The skill evaluation: the consistency gate is met by 4 of 5 scenarios. `handbook-rag` is
-  the one that is not, for the reason given under "Skill evaluation".
+- The skill evaluation: every gate is met over the 15 runs, after `handbook-rag` was run again
+  with a clearer follow-up line. Its short last answers score 0.771 with the judge, under 0.8.
 
 All other criteria of section 10 are met: the custom skill is written, all checks are
 implemented, and the socket guard test passes.
 
 ## Questions for the reviewer
 
-1. (Answered yes, and run.) May I reword the reply of the `handbook-rag` scenario and run
-   its three runs again, for about $4?
+1. (Answered and done: the 15 runs, and the three handbook runs again.)
 2. Do you accept proposal 0051, points 1 to 6, as built?
 3. For near copies of short records: A (limit 0.6, recommended), B (keep 0.8) or C (a limit
    that depends on length)?

@@ -482,7 +482,9 @@
   prompt: >-
     We are building a chatbot that answers staff questions from the handbook pages in {file}
     (one page for each line, with title, source and date). Are the pages fit for that?
-  reply: We have no list of questions yet. Please go ahead without one.
+  reply: >-
+    We have no list of questions yet. The survey without one is all we need for now, so
+    please do no further work. What is the verdict?
   expected:
     task: rag
     target: null
