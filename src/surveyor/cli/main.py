@@ -100,8 +100,8 @@ skills_app = typer.Typer(
 app.add_typer(skills_app, name="skills")
 
 DATA_HELP = (
-    "The data: a file (CSV, TSV, text, Parquet, Excel, JSON or JSON Lines) or a table reference "
-    "such as uc://catalog.schema.table."
+    "The data: a file (CSV, TSV, text, Parquet, Excel, JSON or JSON Lines), a table reference "
+    "such as uc://catalog.schema.table, or for a text task a folder of documents."
 )
 TableVersionOption = Annotated[
     int | None,
@@ -132,7 +132,30 @@ def scan(
     ] = None,
     horizon: Annotated[int | None, typer.Option(help="Forecasting: steps ahead.")] = None,
     text: Annotated[
-        list[str] | None, typer.Option(help="A column with text. Repeat for more.")
+        list[str] | None,
+        typer.Option("--text", "--text-field", help="A column with text. Repeat for more."),
+    ] = None,
+    prompt_field: Annotated[
+        str | None, typer.Option(help="Fine-tuning: the field with the prompt of a pair.")
+    ] = None,
+    response_field: Annotated[
+        str | None, typer.Option(help="Fine-tuning: the field with the response of a pair.")
+    ] = None,
+    queries: Annotated[
+        Path | None,
+        typer.Option(help="Text tasks: a file with the questions you expect, one on each line."),
+    ] = None,
+    topics: Annotated[
+        Path | None,
+        typer.Option(help="Text tasks: a file with the topics you expect, one on each line."),
+    ] = None,
+    eval_data: Annotated[
+        str | None,
+        typer.Option(
+            "--eval",
+            help="Text tasks: the set you will test the model with. With it, "
+            "text.contamination runs.",
+        ),
     ] = None,
     positive_label: Annotated[
         str | None, typer.Option(help="The class you look for, when there are two.")
@@ -193,6 +216,8 @@ def scan(
         groups=groups or None,
         horizon=horizon,
         text=text or None,
+        prompt=prompt_field,
+        response=response_field,
         positive_label=positive_label,
     )
     settings = load_config(config, overrides)
@@ -211,6 +236,9 @@ def scan(
         on_check_start=None if quiet else on_start,
         on_check_end=None if quiet else on_end,
         table_version=table_version,
+        queries=queries,
+        topics=topics,
+        eval_data=eval_data,
     )
     stored = report.write_to(write_to) if write_to is not None else None
     # With --json, files are written only when asked for (R-00.33).

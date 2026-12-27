@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -16,6 +16,9 @@ from surveyor.core import cache_keys
 from surveyor.core.schema import ColumnSchema, ColumnType
 from surveyor.core.task import TaskSpec
 from surveyor.profile import hashable
+
+if TYPE_CHECKING:
+    from surveyor.text.records import TextCorpus
 
 T = TypeVar("T")
 
@@ -59,6 +62,9 @@ class SurveyContext:
     """Rows in the source. More than ``len(data)`` when a large table was sampled on loading."""
     sample_fraction: float = 1.0
     """``len(data) / total_rows`` when the source was sampled on loading, else 1."""
+    text_corpus: TextCorpus | None = None
+    """The records of a text task (SPEC-06 4.1). ``data`` then has one row for each record with
+    its kind, its source and its other fields, and none of its text."""
 
     @property
     def source_sampled(self) -> bool:
@@ -98,8 +104,17 @@ class SurveyContext:
         positions = self.cache.get_or_compute(name, draw)
         return self.data.iloc[positions]
 
+    @property
+    def rows_are_text(self) -> bool:
+        """The rows stand for records of text. The frame then holds the kind, the source and the
+        other fields of each record, and a check that reads rows as rows of a table has nothing
+        to say about it (proposal 0051)."""
+        return self.text_corpus is not None
+
     def meets(self, requirement: str) -> bool:
         """Whether the data and task satisfy one requirement string."""
+        if requirement == "text" and self.text_corpus is not None:
+            return True
         if requirement in _COLUMN_REQUIREMENTS:
             declared = getattr(self.task, requirement)
             if declared is None:

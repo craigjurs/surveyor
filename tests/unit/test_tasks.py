@@ -97,7 +97,6 @@ def test_subtype_comes_from_the_target(frame: pd.DataFrame) -> None:
         ({"type": "any", "horizon": 0}, "INVALID_TASK", "horizon"),
         ({"type": "any", "target": "word", "time": "word"}, "INVALID_TASK", "both"),
         ({"type": "any", "tarjet": "word"}, "INVALID_TASK", "tarjet"),
-        ({"type": "rag", "text": "word"}, "INVALID_TASK", "not supported"),
         ({"type": "forecasting", "target": "number"}, "INVALID_TASK", "needs a time"),
         (
             {"type": "forecasting", "target": "number", "time": "day"},

@@ -40,6 +40,17 @@ CLUSTER_MATRIX = "cluster_matrix"
 """The points that the clustering checks group: a ``surveyor.clustering.matrix.ClusterMatrix``,
 or None when no feature column can be used."""
 
+TEXT_CORPUS = "text_corpus"
+"""Reserved by SPEC-06 for the corpus. The corpus itself is ``SurveyContext.text_corpus``."""
+
+TEXT_EMBEDDINGS = "text_embeddings"
+"""The records as points, with the embedder that made them: a
+``surveyor.checks.text._shared.Embedded``."""
+
+TEXT_SIGNATURES = "text_signatures"
+"""The MinHash signatures of the records and their groups of near copies: a
+``surveyor.checks.text._shared.NearCopies``."""
+
 CLUSTER_STRUCTURE = "cluster_structure"
 """The clusterings of ``cluster.structure`` for every k: a
 ``surveyor.clustering.structure.Structure``."""

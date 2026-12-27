@@ -21,6 +21,21 @@ def product(a: NDArray[Any], b: NDArray[Any]) -> NDArray[np.float64]:
     return out
 
 
+_sound: bool | None = None
+
+
+def matmul(a: NDArray[Any], b: NDArray[Any]) -> NDArray[np.float64]:
+    """``a @ b`` through the fast library where that library is right, and through
+    :func:`product` where it is not. For products too large for the slow way."""
+    global _sound
+    if _sound is None:
+        _sound = blas_is_sound()
+    if not _sound:
+        return product(a, b)
+    out: NDArray[np.float64] = np.asarray(a, dtype=np.float64) @ np.asarray(b, dtype=np.float64)
+    return out
+
+
 def blas_is_sound() -> bool:
     """Whether ``a @ b`` of this NumPy agrees with :func:`product` on a small example."""
     rng = np.random.default_rng(0)
