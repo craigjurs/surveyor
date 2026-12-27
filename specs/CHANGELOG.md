@@ -4,6 +4,25 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposals 0036 to 0045 and 0047 to 0049 accepted (2026-12-26). Proposal 0046 was withdrawn
+by the owner before it was built.
+
+- SPEC-05 1.2.0: version steps of the checks that learn time order, and report schema 1.5
+  (0036); the flags of `ts.exogenous_leakage` (0037); `coverage.holes`, `coverage.density` and
+  `coverage.pairwise` inform and don't count for clustering (0038); `ts.structural_breaks`
+  measures noise one season apart, removes a steady slope, and has a classical season removal
+  (0039, 0040); season lengths for multiples of a unit, and a stricter test for a detected
+  season (0041); where the clustering checks draw their rows, and a cap on stability (0043);
+  `ts.history` is at most 0.20 when no test forecast fits (0044); `ts.forecastability` tests
+  for a random walk (0045); a tenth check `ts.outliers`, and figures of the groups and of a
+  series (0047); `mixed_distance` for tables with categories (0048); R-05.13 without the extra
+  (0049).
+- SPEC-00 3.4.0: optional keys of a figure, `privacy.show_series_values`, and one exception to
+  R-00.23 for the figures of a single series (0047); `statsmodels>=0.14` is a core dependency
+  and the extra `ts` an empty name (0049).
+- SPEC-01 4.2.0: `quality.duplicates` and `quality.size` for a forecasting task (0042).
+- SPEC-02 2.4.0: the rubric printed in 4.3 is the built one, version 1.4.0 (0032, 0038).
+
 Proposals 0030 to 0035 accepted (2026-12-24).
 
 - SPEC-04 1.1.0: intervals of mutual information from half samples (0030); the strength of a
