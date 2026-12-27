@@ -170,6 +170,41 @@ class TimeseriesConfig(_Section):
     """Forecast origins of ``ts.baseline_backtest``, and what ``ts.history`` counts as enough."""
 
 
+class GenaiConfig(_Section):
+    """Settings of the text checks (SPEC-06 section 5)."""
+
+    embedder: str = "lsa"
+    """``lsa`` needs nothing but scikit-learn. ``sentence-transformers:<model>`` uses a model
+    that is on this machine already, or that you let it download by naming it here."""
+    max_tokens: int = Field(default=4096, ge=1)
+    """Fine-tuning: a record with more tokens is too long."""
+    min_tokens: int = Field(default=5, ge=1)
+    """Fine-tuning: a response with fewer tokens is too short."""
+    chunk_tokens: int = Field(default=512, ge=16)
+    chunk_overlap: int = Field(default=64, ge=0)
+    near_dup_jaccard: float = Field(default=0.8, gt=0.0, le=1.0)
+    """Two records that share this much of their five-word runs are near copies."""
+    stale_days: int = Field(default=730, ge=1)
+    extensions: list[str] = []
+    """The file extensions that are read from a folder. Empty means the built-in list."""
+    extra_text_extensions: list[str] = []
+    """More extensions that are read as plain text."""
+    office_max_cells: int = Field(default=200_000, ge=1)
+    """The most cells that are read from one workbook."""
+    office_max_unpacked_mb: int = Field(default=200, ge=1)
+    """A file larger than this, or an Office file that unpacks to more, is not read."""
+
+    @model_validator(mode="after")
+    def _overlap_below_chunk(self) -> GenaiConfig:
+        if self.chunk_overlap >= self.chunk_tokens:
+            raise ConfigError(
+                f"genai.chunk_overlap ({self.chunk_overlap}) is not below genai.chunk_tokens "
+                f"({self.chunk_tokens}).",
+                hint="Set chunk_overlap to a value below chunk_tokens.",
+            )
+        return self
+
+
 class CoverageConfig(_Section):
     """Settings that all coverage checks share (SPEC-03 section 5)."""
 
@@ -227,6 +262,7 @@ class SurveyConfig(_Section):
     information: InformationConfig = InformationConfig()
     clustering: ClusteringConfig = ClusteringConfig()
     timeseries: TimeseriesConfig = TimeseriesConfig()
+    genai: GenaiConfig = GenaiConfig()
     rubric: str = ""
     """Path to a rubric file. Empty means the built-in rubric."""
     schema_overrides: dict[str, ColumnType] = Field(default={}, alias="schema")
