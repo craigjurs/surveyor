@@ -17,7 +17,7 @@ The checks are ordinary code, so the numbers are measured, not guessed by the AI
 [install the skills for your assistant](#use-it-with-an-ai-assistant). You can also run every check
 yourself, from the command line or Python.
 
-**Status: 0.4.0, not published yet.** This version checks data quality, such as missing values and
+**Status: 0.5.0, not published yet.** This version checks data quality, such as missing values and
 duplicates. If you say what you want to predict, it also checks the target: whether there is a pattern
 to learn, whether a column gives the answer away, whether the classes are balanced, and whether more
 rows would help. It checks coverage too: empty regions inside the data, crowded regions, and

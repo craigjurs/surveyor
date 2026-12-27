@@ -5,7 +5,7 @@ description: Write a custom Surveyor check for a team's own data rules, as a sma
 
 # Write your own Surveyor check
 
-Skill version 0.4.0. Requires data-surveyor ==0.4.0.
+Skill version 0.5.0. Requires data-surveyor ==0.5.0.
 
 The package measures what every dataset shares: gaps, duplicates, leakage, coverage. A team also
 has rules of its own: "an age is never negative", "every order has a known store". A **custom
