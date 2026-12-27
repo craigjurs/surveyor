@@ -2,7 +2,7 @@
 proposal: 0050
 title: Office documents, code files and configuration files as documents of a rag corpus
 affects: [SPEC-06@1.1.0, sections 2, 4.1, 4.5.1, 4.5.8, 5 and 7]
-status: Proposed
+status: Accepted
 date: 2026-12-27
 ---
 ## Problem
