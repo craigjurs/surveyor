@@ -318,5 +318,101 @@
   {
     "prompt": "What does AUC mean? I keep seeing it in papers about medical classifiers.",
     "skill": null
+  },
+  {
+    "prompt": "We want Surveyor to fail a dataset when any unit_price is negative or above 10,000. Can you write a custom check for that so it shows up in the report?",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "Is there a way to add our own rule to Surveyor? Every order row must have a store_id that exists in our list of 240 stores, and I want a score for it next to the built-in checks.",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "write me a surveyor plugin that warns when more than 2% of the rows in a table have a signup_date in the future",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "Our team has a data rule: patient age must be between 0 and 120. I'd like that as a Surveyor readiness check with tests. Where do I start?",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "How do I extend Surveyor with a check of my own? I need one that looks at whether the currency column only holds ISO codes we support.",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "I wrote a Surveyor check class for our SKU format but `surveyor checks list` doesn't show it. Can you help me package it so it registers through the entry point?",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "Can you add a custom threshold check to Surveyor for us: fewer than 500 rows per region should be a warning, fewer than 100 a failure.",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "I need to test the Surveyor check I wrote (quality.sku_format). How do I prove it finds a planted flaw and doesn't raise false alarms on clean data?",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "We'd like the Surveyor verdict to be NO-GO whenever the consent flag is missing for any row. Please build that as a blocking check in our own plugin package.",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "create a surveyor check that scores how many timestamps fall outside business hours, config should let us set the hours",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "My manager wants a company-specific readiness rule inside the Surveyor report: discount can never exceed list price. Write the check and its tests please.",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "Surveyor's built-in checks don't cover our rule that every device_id appears at least 10 times. Can you write a plugin check for it, with the ladder test?",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "How do I set the anchors for a custom Surveyor check? I have a check that measures the share of rows with an unknown product category and I don't know how to turn it into a 0 to 1 score.",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "Scaffold a plugin package for Surveyor checks called acme_checks, with one example check and a pytest file, so my team can add rules to it later.",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "I want to add a readiness check to surveyor that verifies latitude and longitude are inside the country's bounding box. what does the check contract require?",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "Please write a Surveyor check for our lab data: a result value must come with a unit, and at most 1% of rows may lack one. It should register via surveyor.checks.",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "My custom Surveyor check passes detection but assert_monotone fails with Spearman -0.4. Can you look at the check in src/team_checks/stale_rows.py and the test?",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "We run Surveyor in a notebook and can't pip install our own package there. How can I still register a check of our own for the session?",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "Can you turn this business rule into a Surveyor check: an invoice's line items must sum to its total within 1 cent. I want it in the quality category.",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "Add a team rule to Surveyor that flags tables where more than 5% of email addresses use our internal test domain, without ever printing an address in the report.",
+    "skill": "surveyor-check-author"
+  },
+  {
+    "prompt": "Write a pandera schema for orders.csv that enforces unit_price between 0 and 10,000 and store_id not null.",
+    "skill": null
+  },
+  {
+    "prompt": "Add a pytest that checks our validate_ages function raises on negative ages. The function is in src/rules/ages.py.",
+    "skill": null
+  },
+  {
+    "prompt": "Write a flake8 plugin that flags print statements in our library code, registered through an entry point.",
+    "skill": null
+  },
+  {
+    "prompt": "Create a dbt test that fails when more than 2% of the rows in fct_orders have a future order_date.",
+    "skill": null
   }
 ]

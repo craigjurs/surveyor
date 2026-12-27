@@ -7,7 +7,7 @@
     python -m evals.skills.run --triggers                # which prompts make an agent load a skill
     python -m evals.skills.run --grade-only RESULTS      # grade again without running an agent
 
-Each run gets an empty folder with the data file and the three skills installed in it, and an
+Each run gets an empty folder with the data file and the skills installed in it, and an
 agent is started there with the scenario's prompt. The agent command is the one part that belongs
 to a host; ``AGENTS`` holds it. Results go to ``evals/skills/results/<name>/``, which git ignores.
 
@@ -36,6 +36,12 @@ from evals.skills import fixtures, graders
 from surveyor import skills
 
 HERE = Path(__file__).resolve().parent
+SKILL_NAMES = (
+    "surveyor-survey",
+    "surveyor-interpret",
+    "surveyor-investigate",
+    "surveyor-check-author",
+)
 RESULTS = HERE / "results"
 TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Skill"]
 # Gates of SPEC-07 4.6: measure -> the share of runs that has to pass.
@@ -387,11 +393,7 @@ def first_skill(
             for block in event.get("message", {}).get("content", []):
                 if block.get("type") == "tool_use":
                     called = json.dumps(block.get("input", {}))
-                    named = [
-                        n
-                        for n in ("surveyor-survey", "surveyor-interpret", "surveyor-investigate")
-                        if n in called
-                    ]
+                    named = [n for n in SKILL_NAMES if n in called]
                     return named[0] if named else None
         return None
     finally:
@@ -414,7 +416,7 @@ def run_triggers(
         for p, got in zip(prompts, loaded, strict=True)
     ]
     by_skill = {}
-    for name in ("surveyor-survey", "surveyor-interpret", "surveyor-investigate"):
+    for name in SKILL_NAMES:
         should = [r for r in rows if r["skill"] == name]
         should_not = [r for r in rows if r["skill"] != name]
         right = sum(r["loaded"] == name for r in should) + sum(
