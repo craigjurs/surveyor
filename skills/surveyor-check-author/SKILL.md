@@ -174,8 +174,10 @@ A custom check joins the score. State this in plain words when you hand over:
 - **Weight.** It counts with weight 1.0 inside its category, like a built-in check. With eight
   other quality checks it is one ninth of the quality score. A team that wants it to count more or
   less sets the weight in its own rubric file.
-- **Comparing reports.** A report with the check and one without it are not on the same scale.
-  `surveyor diff` lists it under the checks that were added.
+- **Comparing reports.** A report with the check's score and one without it are not on the same
+  scale. A report made before the plugin was installed does not hold the check at all, and
+  `surveyor diff` then lists it under the checks that were added. Once the plugin is installed,
+  the check is in every report, and it is skipped where it has no settings.
 - **Version.** Raise the check's `version` whenever the same data could get another score: new
   anchors, a new measure, a fixed bug. A reader then knows why a score moved.
 - **What it is not.** It is the team's own rule. It is not calibrated against the reference
