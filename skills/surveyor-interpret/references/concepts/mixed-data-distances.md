@@ -68,6 +68,11 @@ statistic reports in the 5 tables.
   rows differs in that column, and that says nothing.
 - **Changing the distance changes the score.** Compare reports made with the same setting.
 
+- **`gower` on a machine with a faulty maths library.** Gower's distance needs one large
+  matrix decomposition. Surveyor checks the answer, and on the rare machine where the library
+  gets it wrong (the report warns about such a machine at the top) it stops with an error
+  instead of giving wrong groups. `famd` and `kprototypes` work there.
+
 ## Further reading
 
 - Huang (1998), "Extensions to the k-means algorithm for clustering large data sets with

@@ -204,6 +204,24 @@ def prototype_points(famd: Famd, gamma: float) -> Floats:
     return out
 
 
+def _check_decomposition(matrix: Floats, values: Floats, vectors: Floats) -> None:
+    """Raise when ``vectors`` and ``values`` do not give ``matrix`` back.
+
+    The decomposition goes through the maths library of the machine, and the faulty one of
+    ADR-0021 returns a wrong answer without a word. Three test vectors are multiplied both
+    ways with ``linalg.product``, which costs little next to the decomposition."""
+    probe = np.random.default_rng(0).standard_normal((len(matrix), 3))
+    direct = product(matrix, probe)
+    rebuilt = product(vectors, values[:, None] * product(vectors.T, probe))
+    size = max(float(np.abs(direct).max()), 1e-300)
+    if not np.isfinite(rebuilt).all() or float(np.abs(direct - rebuilt).max()) > 1e-6 * size:
+        raise ArithmeticError(
+            "The maths library of this machine decomposed a matrix wrongly, so the points for "
+            "`mixed_distance = gower` can't be trusted. Use `famd` or `kprototypes`, or see the "
+            "warning of the report on how to make the library sound."
+        )
+
+
 def gower_points(famd: Famd, chosen: Ints) -> Floats:
     """Rows as points whose squared distance is Gower's distance (1971): the mean over the
     columns of the difference of two rows, which for a number is its share of the range of the
@@ -226,6 +244,7 @@ def gower_points(famd: Famd, chosen: Ints) -> Floats:
     row = squared.mean(axis=0)
     centred = -0.5 * (squared - row[None, :] - row[:, None] + squared.mean())
     values, vectors = np.linalg.eigh(centred)
+    _check_decomposition(centred, values, vectors)
     keep = values > 1e-9 * max(float(values.max()), 1e-300)
     out: Floats = vectors[:, keep][:, ::-1] * np.sqrt(values[keep][::-1])
     return out

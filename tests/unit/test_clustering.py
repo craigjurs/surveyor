@@ -15,6 +15,7 @@ from surveyor.clustering import structure
 from surveyor.config import SurveyConfig
 from surveyor.core.check import CheckResult, Severity
 from surveyor.core.context import SurveyContext
+from surveyor.core.linalg import blas_is_sound
 from surveyor.core.registry import get_registry
 from surveyor.core.rng import make_rng_for
 from surveyor.core.scoring import Verdict
@@ -312,6 +313,8 @@ def test_mixed_frame_holds_what_it_promises() -> None:
 
 @pytest.mark.parametrize("method", ["kprototypes", "gower"])
 def test_the_distance_of_a_mixed_table_can_be_chosen(method: str) -> None:
+    if method == "gower" and not blas_is_sound():
+        pytest.skip("this machine decomposes matrices wrongly (ADR-0021); gower refuses there")
     frame = synth.make_mixed_frame(600, 4, "both", seed=1).drop(columns="group")
     settings = {"clustering": {"mixed_distance": method}}
     built = cluster_matrix.build(context(frame, **settings))
@@ -348,7 +351,25 @@ def test_prototype_points_are_as_far_apart_as_the_method_says() -> None:
     assert squared(0, 4) == pytest.approx(0.0)  # the same row again
 
 
+def test_gower_refuses_a_wrong_decomposition(monkeypatch: pytest.MonkeyPatch) -> None:
+    """On the machines of ADR-0021 the library answers wrongly without a word."""
+    frame = synth.make_mixed_frame(120, 3, "both", seed=2).drop(columns="group")
+    famd = build_matrix(context(frame, clustering={"mixed_distance": "gower"}))
+    assert famd is not None
+    right = np.linalg.eigh
+
+    def wrong(matrix: Any) -> Any:
+        values, vectors = right(matrix)
+        return values, vectors[::-1]
+
+    monkeypatch.setattr(np.linalg, "eigh", wrong)
+    with pytest.raises(ArithmeticError, match="decomposed a matrix wrongly"):
+        cluster_matrix.gower_points(famd, np.arange(famd.n))
+
+
 def test_gower_points_keep_the_distances_of_gower() -> None:
+    if not blas_is_sound():
+        pytest.skip("this machine decomposes matrices wrongly (ADR-0021); gower refuses there")
     frame = synth.make_mixed_frame(120, 3, "both", seed=2).drop(columns="group")
     ctx = context(frame, clustering={"mixed_distance": "gower"})
     famd = build_matrix(ctx)

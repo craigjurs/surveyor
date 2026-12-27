@@ -600,6 +600,13 @@ Still open from earlier phases: 0009 and 0027.
 - **Daylight saving time** is suspected from the pattern of steps and reported. It is not
   repaired.
 
+- **`gower` on a machine with the faulty maths library (found by CI on 2026-12-26).** The CI
+  job on the oldest allowed versions sometimes lands on a processor where NumPy 1.23 computes
+  wrongly (ADR-0021, proposal 0029). There the decomposition behind `mixed_distance = gower`
+  came back wrong and two tests failed. The setting now checks its decomposition and stops
+  with a plain error on such a machine. `famd` (the default) and `kprototypes` are not
+  affected. The two tests are skipped there, and a new test checks the refusal everywhere.
+
 ## Acceptance criteria not met
 
 - "Section 7 tests pass": all pass.
