@@ -46,10 +46,10 @@ def test_registered_checks() -> None:
     versions = {c.id: c.version for c in found if c.version != "1.0.1"}
     # quality.size uses the row count of the whole table for sampled data since 1.1.0 (R-09.9).
     # For a forecasting task it points to ts.history since 1.2.0, and quality.duplicates keeps
-    # the time column in the comparison since 1.1.0.
+    # the time column in the comparison since 1.1.0, and sets aside row keys only since 1.2.0.
     assert versions == {
         "quality.balance": "1.0.0",
-        "quality.duplicates": "1.1.0",
+        "quality.duplicates": "1.2.0",
         "quality.outliers": "3.0.1",
         "quality.size": "1.2.0",
     }
@@ -197,6 +197,21 @@ def test_a_repeating_key_stays_in_the_comparison() -> None:
     df = pd.concat([base.assign(user_key=range(500)), base.assign(user_key=range(250, 750))])
     result = run("quality.duplicates", df.reset_index(drop=True))
     assert result.evidence["n_hidden"] == 0
+
+
+@pytest.mark.req("R-01.10")
+def test_a_unique_name_stays_in_the_comparison() -> None:
+    # 500 products in two colours each: the rows of a pair differ only in the name.
+    base = clean().iloc[:500]
+    names = [f"product {i}" for i in range(1000)]
+    df = pd.concat([base, base]).reset_index(drop=True).assign(product=names)
+    assert run("quality.duplicates", df).evidence["n_hidden"] == 0
+    renamed = run("quality.duplicates", df.rename(columns={"product": "product_uuid"}))
+    assert renamed.evidence["n_hidden"] == 500
+    report = survey(
+        df, config={"enabled": ["quality.duplicates"]}, schema={"product": "identifier"}
+    )
+    assert report.results[0].evidence["n_hidden"] == 500
 
 
 def test_duplicate_groups_and_the_time_column() -> None:

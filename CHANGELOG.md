@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
   a measurement, and the coverage and outlier checks reported gaps between key values. Scores
   change for tables with such columns. A schema override still decides in both directions
   (proposal 0054, SPEC-01 4.3.0).
+- `quality.duplicates` 1.2.0 no longer leaves a unique name column out when it looks for
+  hidden copies. It leaves out row keys only: a column named like a key or a row number, or one
+  you typed `identifier` yourself. Two different products with the same measurements are no
+  longer counted as copies (proposal 0055, SPEC-01 4.4.0).
 
 ## [0.5.0] - 2026-12-27
 

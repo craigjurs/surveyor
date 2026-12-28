@@ -1,5 +1,5 @@
 {
-  "git_sha": "8f10c6d-dirty",
+  "git_sha": "fe44842-dirty",
   "surveyor_version": "0.5.0",
   "rubric_version": "1.4.0",
   "results": {
@@ -499,10 +499,10 @@
       }
     },
     "beers_dirty": {
-      "overall": 0.8510712159037923,
+      "overall": 0.8546434244334151,
       "verdict": "CAUTION",
       "categories": {
-        "quality": 0.7044937457771558,
+        "quality": 0.7116381628364016,
         "coverage": 0.9952973720608574,
         "information": 1.0,
         "target": null,
@@ -512,7 +512,7 @@
         "quality.balance": 1.0,
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
-        "quality.duplicates": 0.9499890805852808,
+        "quality.duplicates": 1.0,
         "quality.missing": 0.8905580489457194,
         "quality.outliers": 1.0,
         "quality.size": 1.0,
@@ -554,10 +554,10 @@
       }
     },
     "beers_clean": {
-      "overall": 0.8487607391896823,
+      "overall": 0.8804270418758583,
       "verdict": "CAUTION",
       "categories": {
-        "quality": 0.7344135305739078,
+        "quality": 0.7977461359462599,
         "coverage": 0.9262158956109134,
         "information": 1.0,
         "target": null,
@@ -567,7 +567,7 @@
         "quality.balance": 1.0,
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
-        "quality.duplicates": 0.5372352041930553,
+        "quality.duplicates": 0.9805634417995196,
         "quality.missing": 0.9066898128546025,
         "quality.outliers": 1.0,
         "quality.size": 1.0,
@@ -829,10 +829,10 @@
       }
     },
     "titanic": {
-      "overall": 0.8523560535047927,
+      "overall": 0.8534919145477745,
       "verdict": "CAUTION",
       "categories": {
-        "quality": 0.6529821634737285,
+        "quality": 0.6575256076456556,
         "target": 0.8704678723001112,
         "coverage": 0.9222337866566084,
         "information": 1.0,
@@ -842,7 +842,7 @@
         "quality.balance": 1.0,
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
-        "quality.duplicates": 0.96819589079651,
+        "quality.duplicates": 1.0,
         "quality.missing": 0.3169649678053039,
         "quality.outliers": 1.0,
         "quality.size": 1.0,

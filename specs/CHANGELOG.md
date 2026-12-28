@@ -4,6 +4,11 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposal 0055 (2026-12-28).
+
+- SPEC-01 4.4.0: `quality.duplicates` 1.2.0 sets aside row keys only; a unique name stays in
+  the comparison (0055).
+
 Proposal 0054 accepted (2026-12-28).
 
 - SPEC-01 4.3.0: a whole-number column whose name marks it as a key is an `identifier`, with

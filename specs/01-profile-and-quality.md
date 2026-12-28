@@ -1,7 +1,7 @@
 ---
 spec_id: SPEC-01
 title: Loading, schema inference and basic quality checks
-version: 4.3.0
+version: 4.4.0
 status: Approved
 depends_on: [SPEC-00@^3]
 last_updated: 2026-12-28
@@ -159,15 +159,18 @@ value}]`.
 Config keys: `good_cell_rate=0.02`, `bad_cell_rate=0.30`, `col_drop_threshold=0.50`,
 `informative_threshold=0.30`.
 
-#### quality.duplicates (v1.1.0)
+#### quality.duplicates (v1.2.0)
 
 Raw metrics:
 - `exact_rate` = share of rows that duplicate an earlier row (`df.duplicated(keep="first")`),
   using all columns.
-- `hidden_rate` = same, after dropping `identifier` columns and the time column (if declared
-  later); catches rows that differ only by an ID. An `identifier` with the note
-  `"key column: values repeat"` is not dropped: a key that repeats says what a row belongs to,
-  and two rows that differ in it are different rows.
+- `hidden_rate` = same, after dropping the **row keys** and the time column (if declared
+  later); catches rows that differ only by an ID. A row key is an `identifier` column that
+  does not carry the note `"key column: values repeat"` and for which one of these holds: the
+  column name matches the key pattern of section 4.1 rule 5; or it matches the row number
+  pattern `(?i)(index|^unnamed: \d+$)`; or the user set the type with a schema override. Any
+  other `identifier` stays in the comparison: a key that repeats says what a row belongs to,
+  and a unique name says what the row is.
 
 Score: `ramp(max(exact_rate, hidden_rate), good=0.01, bad=0.20)`.
 
@@ -379,3 +382,5 @@ quality ≥ 0.8.
   0042).
 - 4.3.0 (2026-12-28): a whole-number column named like a key is an `identifier` without a test
   of uniqueness or row order; a repeating key carries a note (proposal 0054).
+- 4.4.0 (2026-12-28): `quality.duplicates` 1.2.0 sets aside row keys only; a unique name stays
+  in the comparison (proposal 0055).

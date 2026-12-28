@@ -42,6 +42,12 @@ _LEADING_ZERO = r"\s*[+-]?0\d"
 _WITH_THOUSANDS = r"\s*[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?\s*$"
 _DATE_SAMPLE = 1000
 
+
+def is_row_key_name(name: str) -> bool:
+    """Whether a column name marks a key or a row number (SPEC-01 section 4.1, rule 5)."""
+    return bool(_KEY_NAME.search(name) or _ROW_NUMBER_NAME.search(name))
+
+
 # ---------------------------------------------------------------- reading values
 
 

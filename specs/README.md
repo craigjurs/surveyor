@@ -51,7 +51,7 @@ result means, it belongs in a skill.
 | ID | File | Title | Version | Status |
 |----|------|-------|---------|--------|
 | SPEC-00 | `00-foundation.md` | Foundation: package, check contract, runner, report, test kit, agent interface | 3.4.0 | Approved |
-| SPEC-01 | `01-profile-and-quality.md` | Loading, schema inference, `profile` command, basic quality checks | 4.3.0 | Approved |
+| SPEC-01 | `01-profile-and-quality.md` | Loading, schema inference, `profile` command, basic quality checks | 4.4.0 | Approved |
 | SPEC-02 | `02-tasks-and-scoring.md` | Task declaration, scoring rubric, supervised checks (v0.1 release) | 2.4.0 | Approved |
 | SPEC-03 | `03-coverage.md` | Coverage: Sobol probes, discrepancy, holes, density, categorical cells | 1.1.0 | Approved |
 | SPEC-04 | `04-information.md` | Information: SVD/FAMD spectrum, noise floor, conditioning, mutual information | 1.1.0 | Approved |
