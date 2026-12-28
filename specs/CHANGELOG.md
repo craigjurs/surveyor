@@ -4,6 +4,11 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposal 0054 accepted (2026-12-28).
+
+- SPEC-01 4.3.0: a whole-number column whose name marks it as a key is an `identifier`, with
+  no test of uniqueness or row order; a repeating key carries a note (0054).
+
 Proposal 0053 accepted (2026-12-28).
 
 - SPEC-07 2.3.0: the suite has three skills; `surveyor-check-author` is not built (0053).

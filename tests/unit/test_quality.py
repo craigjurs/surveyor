@@ -190,6 +190,15 @@ def test_copies_that_differ_by_an_id() -> None:
     assert any("ID or time" in text for text in result.recommendations)
 
 
+@pytest.mark.req("R-01.10")
+def test_a_repeating_key_stays_in_the_comparison() -> None:
+    # 500 orders, each for two users: the rows of a pair differ only in the key.
+    base = clean().iloc[:500]
+    df = pd.concat([base.assign(user_key=range(500)), base.assign(user_key=range(250, 750))])
+    result = run("quality.duplicates", df.reset_index(drop=True))
+    assert result.evidence["n_hidden"] == 0
+
+
 def test_duplicate_groups_and_the_time_column() -> None:
     df = pd.DataFrame({"a": [1, 1, 1, 2, 2, 3], "b": [None] * 6, "t": range(6)})
     result = run("quality.duplicates", df, task=TaskSpec(time="t"))

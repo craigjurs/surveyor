@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-01
 title: Loading, schema inference and basic quality checks
-version: 4.2.0
+version: 4.3.0
 status: Approved
 depends_on: [SPEC-00@^3]
-last_updated: 2026-12-26
+last_updated: 2026-12-28
 ---
 
 # SPEC-01 Profile and basic quality (tabular)
@@ -93,12 +93,15 @@ Rules, applied in order to the non-missing values `v` of each column (on a sampl
    `pd.to_datetime(sample, errors="coerce", format="mixed")` on up to 1,000 values; if at least
    95% parse and fewer than 50% of the values are purely numeric strings → `datetime`.
 5. Numeric dtype (int or float, excluding bool):
-   - integer-valued (all values equal their rounding) and `n_unique <= max(20, 0.05 ×
+   - integer-valued (all values equal their rounding), `n_unique > 20`, and the column name
+     matches the **key pattern** `(?i)(^id$|_id$|^id_|uuid|^key$|_key$)` → `identifier`. If
+     `unique_ratio < 0.99`, add note `"key column: values repeat"`. A key names a thing; its
+     size means nothing, so neither uniqueness nor row order is asked of it.
+   - integer-valued and `n_unique <= max(20, 0.05 ×
      len(v))` → `numeric_discrete`, add note `"low-cardinality integer: may be categorical"` if
      `n_unique <= 20`.
    - integer-valued, `unique_ratio >= 0.99`, monotonic increasing or decreasing after sorting
-     by row order, and column name matches `(?i)(^id$|_id$|^id_|uuid|key$|index|^unnamed: \d+$)` →
-     `identifier`.
+     by row order, and column name matches `(?i)(index|^unnamed: \d+$)` → `identifier`.
    - otherwise → `numeric_continuous`.
 6. Object/string columns: if at least 90% of values parse with `pd.to_numeric` → treat as
    numeric with rule 5 and add note `"numbers stored as text"` (the `quality.types` check
@@ -162,7 +165,9 @@ Raw metrics:
 - `exact_rate` = share of rows that duplicate an earlier row (`df.duplicated(keep="first")`),
   using all columns.
 - `hidden_rate` = same, after dropping `identifier` columns and the time column (if declared
-  later); catches rows that differ only by an ID.
+  later); catches rows that differ only by an ID. An `identifier` with the note
+  `"key column: values repeat"` is not dropped: a key that repeats says what a row belongs to,
+  and two rows that differ in it are different rows.
 
 Score: `ramp(max(exact_rate, hidden_rate), good=0.01, bad=0.20)`.
 
@@ -372,3 +377,5 @@ quality ≥ 0.8.
 - 4.2.0 (2026-12-26): for a forecasting task `quality.duplicates` 1.1.0 keeps time and group
   columns in its comparison, and `quality.size` returns INFO above its hard limit (proposal
   0042).
+- 4.3.0 (2026-12-28): a whole-number column named like a key is an `identifier` without a test
+  of uniqueness or row order; a repeating key carries a note (proposal 0054).
