@@ -2,7 +2,7 @@
 proposal: 0054
 title: Key columns are labels, not measurements
 affects: [SPEC-01@4.2.0, section 4.1 type inference, rule 5]
-status: Proposed
+status: Accepted
 date: 2026-12-28
 ---
 ## Problem

@@ -11,7 +11,7 @@ from surveyor.core.registry import register_check
 from surveyor.core.schema import ColumnType
 from surveyor.core.scoring import ramp
 from surveyor.core.task import TaskType
-from surveyor.profile import hashable
+from surveyor.profile import REPEATING_KEY, hashable
 
 
 @register_check
@@ -39,7 +39,14 @@ class Duplicates(Check):
         if ctx.data.shape[1] == 0:
             return self.skip("needs a column")
         rows = ctx.data.apply(hashable)
-        ignored = {*ctx.columns_of(ColumnType.IDENTIFIER), ctx.task.time}
+        # A key that repeats says which user or order a row belongs to. That is content, so it
+        # stays in the comparison. Only a key of the row itself is set aside.
+        row_keys = [
+            n
+            for n in ctx.columns_of(ColumnType.IDENTIFIER)
+            if REPEATING_KEY not in ctx.schema[n].notes
+        ]
+        ignored = {*row_keys, ctx.task.time}
         series = ctx.task.type is TaskType.FORECASTING
         if series:
             # A series takes the same value at many times, and two series can agree at one

@@ -27,6 +27,7 @@ NUMBERS_AS_TEXT = "numbers stored as text"
 LEADING_ZEROS = "leading zeros: kept as text"
 THOUSANDS = "numbers with thousands separators: kept as text"
 LOW_CARDINALITY = "low-cardinality integer: may be categorical"
+REPEATING_KEY = "key column: values repeat"
 
 NUMERIC = (ColumnType.NUMERIC_CONTINUOUS, ColumnType.NUMERIC_DISCRETE)
 
@@ -35,6 +36,8 @@ _BOOLEAN_PAIRS = tuple(
     for pair in (("0", "1"), ("true", "false"), ("t", "f"), ("yes", "no"), ("y", "n"))
 )
 _ID_NAME = re.compile(r"(^id$|_id$|^id_|uuid|key$|index|^unnamed: \d+$)", re.IGNORECASE)
+_KEY_NAME = re.compile(r"(^id$|_id$|^id_|uuid|^key$|_key$)", re.IGNORECASE)
+_ROW_NUMBER_NAME = re.compile(r"(index|^unnamed: \d+$)", re.IGNORECASE)
 _LEADING_ZERO = r"\s*[+-]?0\d"
 _WITH_THOUSANDS = r"\s*[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?\s*$"
 _DATE_SAMPLE = 1000
@@ -173,13 +176,18 @@ def _token(value: Any) -> str:
 
 def _numeric_type(numbers: Column, n_unique: int, n: int, notes: list[str]) -> ColumnType:
     if _is_whole(numbers):
+        name = str(numbers.name)
+        if n_unique > 20 and _KEY_NAME.search(name):
+            if n_unique / n < 0.99:
+                notes.append(REPEATING_KEY)
+            return ColumnType.IDENTIFIER
         if n_unique <= max(20, 0.05 * n):
             if n_unique <= 20:
                 notes.append(LOW_CARDINALITY)
             return ColumnType.NUMERIC_DISCRETE
         if (
             n_unique / n >= 0.99
-            and _ID_NAME.search(str(numbers.name))
+            and _ROW_NUMBER_NAME.search(name)
             and (numbers.is_monotonic_increasing or numbers.is_monotonic_decreasing)
         ):
             return ColumnType.IDENTIFIER

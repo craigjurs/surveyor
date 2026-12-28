@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+### Changed
+
+- A whole-number column named like a key (`order_id`, `user_key`) is now an `identifier`, also
+  when its values repeat or its rows are not in key order. Before, such a column was treated as
+  a measurement, and the coverage and outlier checks reported gaps between key values. Scores
+  change for tables with such columns. A schema override still decides in both directions
+  (proposal 0054, SPEC-01 4.3.0).
+
 ## [0.5.0] - 2026-12-27
 
 ### Added
