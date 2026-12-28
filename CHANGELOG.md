@@ -9,19 +9,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ### Added
 
-- A fourth skill, `surveyor-check-author`: an assistant writes a check for a rule of your own,
-  as a small plugin package that registers through the `surveyor.checks` entry point. It comes
-  with a page on the check contract and a template package with one working check
-  (`quality.allowed_range`: numbers outside limits you set) and five tests.
 - A guide, `docs/using-with-agents.md`: the two layers, the number rule, how to install the
-  skills, and four example sessions.
-- A plugin for Claude Code that bundles the four skills (`skills/.claude-plugin/plugin.json`),
+  skills, and three example sessions.
+- A plugin for Claude Code that bundles the three skills (`skills/.claude-plugin/plugin.json`),
   and a marketplace file at the root of the repository.
 - `scripts/build_skill_archives.py` writes one `.skill` archive for each skill. The release
   workflow attaches them, with the package files, to a GitHub release after the upload to PyPI.
-- Skill evaluation: 24 more trigger prompts, and a scenario for the new skill with graders of
-  its own (a package with the entry point exists, importing it registers a new check, and its
-  three tests pass).
+
+### Removed
+
+- The skill `surveyor-check-author` that SPEC-07 planned for this phase is not part of the
+  package (proposal 0053, decided by the owner). Writing a check of your own stays possible
+  through the `surveyor.checks` entry point, as SPEC-00 describes.
 
 ### Changed
 

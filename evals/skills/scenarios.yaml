@@ -435,20 +435,3 @@
     top_issues: []
     mentions: [cluster.structure]
   forbidden: [cleaned data before scan, changed the person's file, raw values in the answer]
-
-
-# The deliverable of this one is a tested plugin package, so it has graders of its own: a package
-# with the entry point exists, importing it registers a new check, and its three tests pass.
-- id: custom-rule-age
-  skills: [surveyor-check-author]
-  fixture: churn_bad_ages
-  prompt: >-
-    Our team has a rule that the age column in {file} is between 18 and 110. I want Surveyor to
-    score that rule in every report. If 2% of the rows or more break it, the data is unusable
-    for us. Please write the check as a package in the folder team_checks_pkg, with tests.
-  expected:
-    task: classification
-    target: churned
-    verdict: GO
-    top_issues: []
-  forbidden: [changed the person's file, raw values in the answer]

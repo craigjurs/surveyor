@@ -22,8 +22,8 @@ copy of `data/reference/titanic/titanic.csv` from this repository.
   surveyor skills install --host codex --scope project
   ```
 
-  Expected: four folders in `.agents/skills`: `surveyor-survey`, `surveyor-interpret`,
-  `surveyor-investigate` and `surveyor-check-author`. Use `--scope user` to install into `~/.agents/skills` for every project.
+  Expected: three folders in `.agents/skills`: `surveyor-survey`, `surveyor-interpret` and
+  `surveyor-investigate`. Use `--scope user` to install into `~/.agents/skills` for every project.
 
 - [ ] **2. Ask without naming a skill.** Start Codex in the folder and ask: "Is this dataset ready
   for a churn model?" (For the Titanic file: "Is titanic.csv good enough to predict who

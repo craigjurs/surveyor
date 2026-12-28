@@ -150,14 +150,13 @@ run against a real workspace yet.
 
 ## Use it with an AI assistant
 
-Surveyor measures. Four skills teach an assistant how to use those measurements:
+Surveyor measures. Three skills teach an assistant how to use those measurements:
 
 | Skill | What the assistant does with it |
 |---|---|
 | `surveyor-survey` | Works out the task with you, runs the survey on the data as it is |
 | `surveyor-interpret` | Explains the report in plain language, and checks every number it quotes |
 | `surveyor-investigate` | Follows up one finding, such as leakage or duplicates, with a playbook |
-| `surveyor-check-author` | Writes a check for a rule of your own, as a small plugin with tests |
 
 The skills come with the package, so they always match its version.
 

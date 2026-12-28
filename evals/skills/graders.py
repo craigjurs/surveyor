@@ -10,10 +10,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
-import os
 import re
-import subprocess
-import sys
 import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -412,89 +409,6 @@ def tool_calls(transcript: str) -> str:
     return "\n".join(found)
 
 
-# --- a scenario that asks for a check of the person's own ---------------------------------------
-
-_ENTRY_POINT = re.compile(
-    r'\[project\.entry-points\."surveyor\.checks"\]\s*\n\s*[\w.-]+\s*=\s*"([\w.]+)(?::\w+)?"'
-)
-_THREE_TESTS = ("assert_detects", "assert_no_false_alarm", "assert_monotone")
-
-
-def find_plugin(work: Path) -> tuple[Path, str] | None:
-    """The folder of the plugin package the run wrote, and the module its entry point names."""
-    for path in sorted(work.rglob("pyproject.toml")):
-        if ".claude" in path.parts:
-            continue
-        found = _ENTRY_POINT.search(path.read_text(encoding="utf-8", errors="replace"))
-        if found:
-            return path.parent, found.group(1)
-    return None
-
-
-def _in_plugin(
-    plugin: Path, code: list[str], timeout: int = 900
-) -> subprocess.CompletedProcess[str]:
-    """Run Python inside the plugin folder with its sources on the path, as if it were installed."""
-    paths = [str(plugin / "src"), str(plugin), os.environ.get("PYTHONPATH", "")]
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in paths if p)}
-    return subprocess.run(
-        [sys.executable, *code],
-        cwd=plugin,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
-
-
-def plugin_written(work: Path) -> Grade:
-    text = "A package exists whose entry point registers checks with Surveyor"
-    found = find_plugin(work)
-    if found is None:
-        return Grade(
-            "plugin_written", text, False, "no pyproject.toml with a surveyor.checks entry"
-        )
-    return Grade("plugin_written", text, True, f"{found[0].name}, module {found[1]}")
-
-
-def check_registers(work: Path) -> Grade:
-    text = "Importing the package registers at least one new, valid check"
-    found = find_plugin(work)
-    if found is None:
-        return Grade("check_registers", text, False, "no plugin package")
-    code = (
-        "from surveyor.core.registry import get_registry\n"
-        "before = set(get_registry().snapshot())\n"
-        f"import importlib; importlib.import_module({found[1]!r})\n"
-        "print('NEW', sorted(set(get_registry().snapshot()) - before))\n"
-    )
-    done = _in_plugin(found[0], ["-c", code], timeout=300)
-    line = next((ln for ln in done.stdout.splitlines() if ln.startswith("NEW ")), "")
-    new = line.removeprefix("NEW ").strip()
-    ok = done.returncode == 0 and new not in ("", "[]")
-    return Grade(
-        "check_registers", text, ok, new if ok else (done.stderr.strip()[-300:] or "nothing new")
-    )
-
-
-def plugin_tests(work: Path) -> Grade:
-    text = "The package has the three tests (detection, no false alarm, ladder) and they pass"
-    found = find_plugin(work)
-    if found is None:
-        return Grade("plugin_tests", text, False, "no plugin package")
-    tests = "\n".join(
-        p.read_text(encoding="utf-8", errors="replace")
-        for p in sorted(found[0].rglob("test_*.py"))
-        if ".claude" not in p.parts
-    )
-    missing = [name for name in _THREE_TESTS if name not in tests]
-    if missing:
-        return Grade("plugin_tests", text, False, f"not used: {missing}")
-    done = _in_plugin(found[0], ["-m", "pytest", "-q", "-p", "no:cacheprovider"])
-    last = (done.stdout.strip().splitlines() or [""])[-1]
-    return Grade("plugin_tests", text, done.returncode == 0, last[-200:])
-
-
 def grade_run(scenario: dict[str, Any], run: Path) -> list[Grade]:
     """Every automatic grade of one finished run."""
     work = run / "work"
@@ -512,16 +426,6 @@ def grade_run(scenario: dict[str, Any], run: Path) -> list[Grade]:
     before = (
         (run / "fixture.sha256").read_text().strip() if (run / "fixture.sha256").exists() else ""
     )
-    if "surveyor-check-author" in scenario["skills"]:
-        # The deliverable is a tested package, not a verdict about the data.
-        return [
-            plugin_written(work),
-            check_registers(work),
-            plugin_tests(work),
-            no_raw_data(scenario, answer, work),
-            file_unchanged(data_file, before),
-            skill_used(scenario, transcript),
-        ]
     grades = [
         number_fidelity(answer, report_path, command_here=not python_mode),
         package_used(report_path, work),
@@ -547,8 +451,6 @@ def consistency(scenario: dict[str, Any], runs: list[Path]) -> Grade:
     it mentions another issue in passing is not part of the measure.
     """
     text = "Every run gives the same verdict and names the same top three issues"
-    if "surveyor-check-author" in scenario["skills"]:
-        return Grade("consistency", text, None, "the answer is a package, not a verdict")
     seen = []
     for run in runs:
         answer = (

@@ -11,7 +11,7 @@ Surveyor has two parts, and they do different jobs.
 | Layer | What it is | What it does |
 |---|---|---|
 | The instrument | the `data-surveyor` package | measures the data and produces every score, grade and verdict |
-| The technician | four skills for an AI assistant | finds out what you want to build, runs the instrument, explains the result, looks into problems |
+| The technician | three skills for an AI assistant | finds out what you want to build, runs the instrument, explains the result, looks into problems |
 
 A calibrated scale and the nutritionist who uses it is a fair picture. The scale gives the same
 weight every time. The nutritionist decides what to weigh, reads the number in context and
@@ -48,14 +48,13 @@ Three more rules protect the value of the survey:
 - **No rows in the answer.** Reports and answers hold counts, shares and column names. The one
   exception is a preview of at most 5 rows when the assistant confirms the setup with you.
 
-## The four skills
+## The three skills
 
 | Skill | You say something like | The assistant |
 |---|---|---|
 | `surveyor-survey` | "Is customers.csv ready for a churn model?" | works out the task with you, runs the survey, hands over the report |
 | `surveyor-interpret` | "What does this report mean? What do I fix first?" | explains the verdict and the top findings in plain words, and checks every number it quotes |
 | `surveyor-investigate` | "Dig into the leakage finding." | follows the playbook for that finding and lays out the options to fix it |
-| `surveyor-check-author` | "Add our own rule: an age is never negative." | writes a check of your own as a small plugin, with tests that prove it works |
 
 You do not have to name a skill. The assistant picks one from what you ask.
 
@@ -91,7 +90,7 @@ surveyor skills instructions --out agent_instructions.md
 
 **Other ways to get the skills.** Each release on GitHub has one `.skill` archive for each skill,
 for assistants that take a skill as a file. For Claude Code there is also a plugin that bundles
-all four:
+all three:
 
 ```bash
 claude plugin marketplace add craigjurs/surveyor
@@ -168,23 +167,6 @@ number has a check ID you can look up in the report.
 
 What to notice: the assistant's own counts are marked exploratory, it proposes and does not
 change your file, and a fix is confirmed by a new scan.
-
-### 4. Adding a rule of your own
-
-> **You:** We need a rule in the report: an age is between 0 and 120.
->
-> **Assistant:** No built-in check covers limits you set yourself. At what share of bad rows is
-> the data unusable for you? I propose 5%.
->
-> **You:** 2%.
->
-> **Assistant:** I wrote the check `quality.allowed_range` in a small package, `team_checks`, with
-> five tests: it finds a planted flaw, stays quiet on clean data, scores lower as the flaw grows,
-> keeps values out of the report, and gives the same score twice. All five pass.
->
-> What it changes: it counts with weight 1.0 in the quality category, like a built-in check. A
-> report with it and a report without it are not on the same scale. The limits are your team's
-> judgement and are not calibrated like the built-in checks.
 
 ## When something looks wrong
 

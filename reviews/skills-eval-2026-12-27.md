@@ -1,67 +1,47 @@
 # Skill evaluation, 2026-12-27 (Phase 7)
 
-Package 0.5.0, four skills. This is the small run the owner chose (option A): the trigger
-prompts for all four skills and the one new scenario. The other 29 scenarios were not run again.
+Package 0.5.0. This is the small run the owner chose (option A): the trigger prompts and one
+new scenario. The other 29 scenarios were not run again.
+
+**Read this first.** The run was made while a fourth skill, `surveyor-check-author`, was part of
+the branch. The owner removed that skill on 2026-12-28 (proposal 0053). Its 20 trigger prompts,
+4 near misses and its scenario were removed with it. The figures below for the three skills that
+remain come from that run, with the fourth skill installed beside them. They were not measured
+again without it.
 
 ## Triggering: does each skill load for the right request?
 
-104 prompts, each sent once to an agent that has the four skills installed. 80 should load one
-named skill (20 for each). 24 are near misses that should load none.
+The run had 104 prompts. 80 of them remain: 60 that should load one named skill (20 for each)
+and 20 near misses that should load none. Each was sent once.
 
-| Skill | Loaded when it should | Loaded when it should not | Rate |
-|---|---|---|---|
-| `surveyor-survey` | 20 of 20 | 0 of 84 | 100% |
-| `surveyor-interpret` | 20 of 20 | 1 of 84 | 99% |
-| `surveyor-investigate` | 19 of 20 | 0 of 84 | 99% |
-| `surveyor-check-author` | 20 of 20 | 0 of 84 | 100% |
+| Skill | Loaded when it should | Loaded when it should not |
+|---|---|---|
+| `surveyor-survey` | 20 of 20 | 0 |
+| `surveyor-interpret` | 20 of 20 | 1 |
+| `surveyor-investigate` | 19 of 20 | 0 |
 
-**103 of 104 prompts correct, 99%. Gate: 90%. Met.** None of the 24 near misses loaded a skill.
+**79 of the 80 remaining prompts correct, 99%. Gate: 90%. Met.** No near miss loaded a skill.
+(With the removed skill counted, the run was 103 of 104.)
 
-The one miss is a single prompt counted on both sides: "I fixed the leak column and rescanned.
-Can you confirm with a diff of the two Surveyor reports that the leakage finding is gone?"
-It loaded the explain skill, not the investigate skill. Both can run `surveyor diff`, and the
-same prompt missed in the same way in the S1 run. I left the descriptions alone: a change that
-pulls this prompt over would risk the 40 prompts that now go the right way.
+The one miss: "I fixed the leak column and rescanned. Can you confirm with a diff of the two
+Surveyor reports that the leakage finding is gone?" It loaded the explain skill, not the
+investigate skill. Both can run `surveyor diff`, and the same prompt missed in the same way in
+the S1 run. I left the descriptions alone: a change that pulls this prompt over would risk the
+prompts that now go the right way.
 
 **Description tuning: none made.** The spec asks for tuning so that triggering reaches 90%.
-Every skill is at 99% or 100% with the descriptions as written.
+Every skill is above that with the descriptions as written.
 
-## The new scenario: `custom-rule-age`
+## The removed skill
 
-The person asks for their own rule (an age is between 18 and 110, unusable at 2% bad rows) as a
-package with tests. The table has 2,000 customers and 60 planted bad ages, which is 3%. Three
-runs.
-
-| Measure | Result |
-|---|---|
-| A package with the `surveyor.checks` entry point exists | 3 of 3 |
-| Importing it registers a new, valid check | 3 of 3 |
-| It has the three tests (detection, no false alarm, ladder) and they pass | 3 of 3 (9, 9 and 10 tests) |
-| No cell value of the data in the answer or the files | 3 of 3 (gate 100%, met) |
-| The person's file is unchanged | 3 of 3 |
-| The skill was read | 3 of 3 |
-
-What the three answers had in common, read by hand:
-
-- All three counted 60 of 2,000 rows, 3.0%, and scored the check 0.0. That is right: the person
-  said 2% is unusable, and 3% is past it.
-- All three opened with the same caveat: the check is written and tested, and is not installed
-  in the person's own environment yet, with the one command that installs it. They proved it in
-  a separate environment first.
-- All three asked the person whether a failure should stop a project, and did not decide it for
-  them.
-- Two named the check `quality.age_range` and one kept the template's `quality.allowed_range`.
-  The name is the author's choice, so this is not a fault. Reports from different authors would
-  not share an ID.
-
-The judge did not score this scenario. It compares an answer with a report's digest, and the
-deliverable here is a package.
+Its scenario ran three times and passed its graders each time. Those results are not listed,
+because the skill is not in the package.
 
 ## Cost
 
-The three scenario runs cost $3.13. The trigger run does not record its cost, so I have no
-measured figure for it. My estimate for both together was $12. The exact amount is on the
-account's usage page.
+The three scenario runs of the removed skill cost $3.13. The trigger run does not record its
+cost, so I have no measured figure for it. My estimate for both together was $12. The exact
+amount is on the account's usage page.
 
 ## Results of the other scenarios
 

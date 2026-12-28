@@ -36,7 +36,7 @@ you can read. For step 10 you also need a schema where you may create tables. Th
   surveyor.skills.install(host="genie-code")
   ```
 
-  Expected: the result lists four skills, written to
+  Expected: the result lists three skills, written to
   `/Workspace/Users/<you>/.assistant/skills`. Open that folder in the workspace browser and check
   that `surveyor-survey/scripts/check_env.py` is a file, not a notebook.
 
@@ -112,7 +112,7 @@ you can read. For step 10 you also need a schema where you may create tables. Th
 These paths were tested with stand-ins only:
 
 - [ ] `surveyor skills install --host genie-code --dry-run`, then without `--dry-run`, after
-  `databricks auth login`. Expected: the same four skills in your workspace user folder.
+  `databricks auth login`. Expected: the same three skills in your workspace user folder.
 - [ ] `surveyor scan uc://main.sales.orders --json` with `DATABRICKS_WAREHOUSE_ID` set. Expected: a
   report read through the SQL warehouse.
 

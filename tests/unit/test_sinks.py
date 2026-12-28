@@ -264,7 +264,7 @@ def test_the_whole_flow_runs_from_python_alone(
     session = warehouse.session()
     monkeypatch.setattr(spark, "active_session", lambda: session)
     installed = surveyor.skills.install(dest=tmp_path / "skills")
-    assert len(installed.skills) == 4
+    assert len(installed.skills) == 3
 
     report = surveyor.survey("uc://main.sales.orders", task="classification", target="target")
     assert report.dataset.source_ref == "uc://main.sales.orders"

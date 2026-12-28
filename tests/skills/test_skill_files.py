@@ -16,12 +16,7 @@ from surveyor.core.registry import get_registry
 from tests.conftest import ROOT
 
 SKILLS = ROOT / "skills"
-NAMES = (
-    "surveyor-check-author",
-    "surveyor-interpret",
-    "surveyor-investigate",
-    "surveyor-survey",
-)
+NAMES = ("surveyor-interpret", "surveyor-investigate", "surveyor-survey")
 PLAYBOOKS = SKILLS / "surveyor-investigate" / "references" / "playbooks"
 PLAYBOOK_HEADINGS = [
     "## When to use",
@@ -69,7 +64,7 @@ def sections(text: str) -> list[str]:
 
 
 @pytest.mark.req("R-07.6")
-def test_the_four_skills_exist() -> None:
+def test_the_three_skills_exist() -> None:
     assert tuple(s.name for s in skills.list_skills().skills) == NAMES
 
 

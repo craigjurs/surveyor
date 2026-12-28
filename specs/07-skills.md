@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-07
 title: Agent skill suite
-version: 2.2.0
+version: 2.3.0
 status: Approved
 depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2, SPEC-CAL@^1]
-last_updated: 2026-12-23
+last_updated: 2026-12-28
 ---
 
 # SPEC-07 Agent skill suite
@@ -44,7 +44,7 @@ suggests what to do next. The nutritionist never guesses a weight by eye.
 
 ## 2. Scope
 
-**In scope:** four skills, their scripts and references, the `surveyor diff` command, the
+**In scope:** three skills, their scripts and references, the `surveyor diff` command, the
 playbook system linked from checks, skill evaluations, distribution, and the milestone plan
 across phases.
 
@@ -76,7 +76,7 @@ when the user asks, write code for them, but Surveyor never changes data on its 
 
 ### Skills
 
-- **R-07.6** The suite contains the four skills in section 4.2, each in `skills/<name>/` at the
+- **R-07.6** The suite contains the three skills in section 4.2, each in `skills/<name>/` at the
   repository root, following the standard skill layout (`SKILL.md` with `name` and
   `description` front matter, optional `scripts/` and `references/`). Each `SKILL.md` stays under
   500 lines; details go into references.
@@ -115,7 +115,7 @@ when the user asks, write code for them, but Surveyor never changes data on its 
   and meet the gates in 4.6 before the suite is released.
 - **R-07.13** Releases attach one `<skill-name>.skill` archive per skill (the skill folder zipped
   with `SKILL.md` inside one top-level folder) to the GitHub release for the matching package
-  version. The repository also ships a Claude Code plugin manifest that bundles the four skills,
+  version. The repository also ships a Claude Code plugin manifest that bundles the three skills,
   following the plugin format in the current Claude Code documentation (the build agent checks
   the format with the `claude-code-guide` agent or the docs before writing it).
 
@@ -128,7 +128,7 @@ frame the task → prepare data → profile → confirm setup → scan → inter
   survey skill    survey skill   package    survey skill    package  interpret   investigate                   package   package
 ```
 
-### 4.2 The four skills
+### 4.2 The three skills
 
 #### surveyor-survey (entry point)
 
@@ -194,18 +194,6 @@ Body sections:
 2. Follow the playbook. Write analysis code in `surveyor-work/investigations/<slug>/`.
 3. Report findings labelled "exploratory", with the fix options and trade-offs from the playbook.
 4. If the user applies a fix, rerun the scan into a new report file and run `surveyor diff`.
-
-#### surveyor-check-author (Phase 7)
-
-Description (draft):
-
-> Write a custom Surveyor check for a team's own data rules, as a plugin package that registers
-> through the surveyor.checks entry point, with planted-flaw tests using surveyor.testing. Use
-> when someone wants to add their own readiness check, rule or threshold to Surveyor.
-
-Body: the check contract summary, a plugin package template in `references/template/`, the
-testing kit pattern (detection, no false alarm, ladder), and the rule that custom checks follow
-the same privacy and determinism rules as built-in ones.
 
 ### 4.3 Shared scripts (`skills/_shared/scripts/`)
 
@@ -293,11 +281,10 @@ skills/
 │   ├── SKILL.md
 │   ├── scripts/
 │   └── references/concepts/    # synced from docs/concepts
-├── surveyor-investigate/
-│   ├── SKILL.md
-│   ├── scripts/
-│   └── references/playbooks/
-└── surveyor-check-author/      # Phase 7
+└── surveyor-investigate/
+    ├── SKILL.md
+    ├── scripts/
+    └── references/playbooks/
 evals/skills/
 ├── scenarios.yaml
 └── fixtures/                   # small datasets built by surveyor.testing.synth (generated, not committed if large)
@@ -333,7 +320,7 @@ one ambiguous prompt, one messy Excel file), plus at least 4 per later phase for
 |---|---|---|
 | **S1** | Right after Phase 2, in its own PR (`skills-s1`) | `surveyor-survey`, `surveyor-interpret`, `surveyor-investigate` with Phase 1–2 playbooks; shared scripts; `surveyor diff`, `surveyor digest` and the report `rubric` field; `investigate` attributes on Phase 1–2 checks; sync script and tests; 12 scenarios passing the gates |
 | Phases 3–6 | Inside each phase PR | that phase's playbooks and `investigate` attributes; concept docs synced; task mapping and preparation recipes for new task types (forecasting, clustering, finetune, rag); 4+ new scenarios |
-| **Phase 7** | After Phase 6 | `surveyor-check-author`; description optimisation for all skills; full evaluation run and report `reviews/skills-eval-<date>.md`; plugin manifest and `.skill` archives in the release workflow; user guide `docs/using-with-agents.md` |
+| **Phase 7** | After Phase 6 | description optimisation for all skills; full evaluation run and report `reviews/skills-eval-<date>.md`; plugin manifest and `.skill` archives in the release workflow; user guide `docs/using-with-agents.md` |
 
 ## 5. Configuration
 
@@ -383,3 +370,4 @@ example sessions.
 - 2.0.0 (2026-12-13): replaced by the agent skill suite (proposal 0001).
 - 2.1.0 (2026-12-17): host neutrality (section 0); S1 scope extended (proposal 0003).
 - 2.2.0 (2026-12-23): the digest and the answer name the most lopsided columns (proposal 0028).
+- 2.3.0 (2026-12-28): three skills; `surveyor-check-author` is not built (proposal 0053).

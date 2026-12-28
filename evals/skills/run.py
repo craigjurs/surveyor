@@ -40,7 +40,6 @@ SKILL_NAMES = (
     "surveyor-survey",
     "surveyor-interpret",
     "surveyor-investigate",
-    "surveyor-check-author",
 )
 RESULTS = HERE / "results"
 TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Skill"]
