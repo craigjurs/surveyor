@@ -13,8 +13,8 @@ Sources and where they go:
 
 The check pages go along because the concept docs link to them.
 
-It also stamps the package version into each ``SKILL.md``, because a skill ships inside the package
-and must match it (SPEC-09 4.2).
+It also stamps the package version into each ``SKILL.md`` and into the plugin manifest, because a
+skill ships inside the package and must match it (SPEC-09 4.2).
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ CONCEPTS_FOR = "surveyor-interpret"
 DOCS = ("concepts", "checks")
 # Pages for people, about agent products. A skill names no product (SPEC-09 4.2), so they stay out.
 NOT_FOR_SKILLS = frozenset({"using-surveyor-with-an-agent.md"})
+_VERSION_KEY = re.compile(r'"version": "[^"]*"')
 STAMP = re.compile(r"^Skill version \S+\. Requires data-surveyor ==\S+\.$", re.MULTILINE)
 
 
@@ -58,6 +59,11 @@ def planned(root: Path = ROOT) -> dict[Path, bytes]:
         if not STAMP.search(text):
             raise SystemExit(f"{skill.name}/SKILL.md has no 'Skill version' line")
         wanted[skill / "SKILL.md"] = STAMP.sub(stamp, text, count=1).encode("utf-8")
+    manifest = skills / ".claude-plugin" / "plugin.json"
+    if manifest.is_file():  # the plugin carries the version of the package it needs
+        wanted[manifest] = _VERSION_KEY.sub(
+            f'"version": "{version}"', manifest.read_text(encoding="utf-8"), count=1
+        ).encode("utf-8")
     for kind in DOCS:
         for source in sorted((root / "docs" / kind).glob("*.md")):
             if source.name in NOT_FOR_SKILLS:

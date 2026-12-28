@@ -5,7 +5,7 @@ description: Check whether a table, DataFrame or file is ready for a model, usin
 
 # Survey a dataset
 
-Skill version 0.4.0. Requires data-surveyor ==0.4.0.
+Skill version 0.5.0. Requires data-surveyor ==0.5.0.
 
 Surveyor has two layers. The **package** is the instrument: it measures the data and produces every
 score, grade and verdict. **You** are the technician: you find out what the person wants to build,

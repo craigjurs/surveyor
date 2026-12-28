@@ -91,6 +91,8 @@ measurements.
 
 ## Further reading
 
+- [Using Surveyor with an AI assistant](../using-with-agents.md): the full guide, with example
+  sessions.
 - [Reading a report](reading-a-report.md)
 - [Surveyor in Databricks](../databricks.md)
 - [Host checklists](../hosts/claude-code.md)

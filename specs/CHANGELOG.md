@@ -4,6 +4,10 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposal 0053 accepted (2026-12-28).
+
+- SPEC-07 2.3.0: the suite has three skills; `surveyor-check-author` is not built (0053).
+
 Proposals 0036 to 0045 and 0047 to 0049 accepted (2026-12-26). Proposal 0046 was withdrawn
 by the owner before it was built.
 

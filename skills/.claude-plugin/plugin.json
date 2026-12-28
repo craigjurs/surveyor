@@ -1,0 +1,11 @@
+{
+  "name": "surveyor",
+  "version": "0.5.0",
+  "description": "Skills for the data-surveyor package: survey a dataset before modelling, explain the report, investigate a finding, and write a check of your own.",
+  "author": { "name": "Craig Jurs" },
+  "homepage": "https://github.com/craigjurs/surveyor",
+  "repository": "https://github.com/craigjurs/surveyor",
+  "license": "Apache-2.0",
+  "keywords": ["data-quality", "data-readiness", "machine-learning", "eda"],
+  "skills": "."
+}

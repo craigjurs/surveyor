@@ -5,6 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
+### Added
+
+- A guide, `docs/using-with-agents.md`: the two layers, the number rule, how to install the
+  skills, and three example sessions.
+- A plugin for Claude Code that bundles the three skills (`skills/.claude-plugin/plugin.json`),
+  and a marketplace file at the root of the repository.
+- `scripts/build_skill_archives.py` writes one `.skill` archive for each skill. The release
+  workflow attaches them, with the package files, to a GitHub release after the upload to PyPI.
+
+### Removed
+
+- The skill `surveyor-check-author` that SPEC-07 planned for this phase is not part of the
+  package (proposal 0053, decided by the owner). Writing a check of your own stays possible
+  through the `surveyor.checks` entry point, as SPEC-00 describes.
+
 ### Changed
 
 - Proposals 0036 to 0045 and 0047 to 0049 are accepted and written into SPEC-05 1.2.0,
