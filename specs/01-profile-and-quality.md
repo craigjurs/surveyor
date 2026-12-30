@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-01
 title: Loading, schema inference and basic quality checks
-version: 4.4.0
+version: 5.0.0
 status: Approved
 depends_on: [SPEC-00@^3]
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 ---
 
 # SPEC-01 Profile and basic quality (tabular)
@@ -159,26 +159,21 @@ value}]`.
 Config keys: `good_cell_rate=0.02`, `bad_cell_rate=0.30`, `col_drop_threshold=0.50`,
 `informative_threshold=0.30`.
 
-#### quality.duplicates (v1.2.0)
+#### quality.duplicates (v2.0.0)
 
-Raw metrics:
+A duplicate is a row that equals an earlier row in every column. Identifier columns and the
+time column are part of the comparison. Two rows that differ in any column are two rows.
+
+Raw metric:
 - `exact_rate` = share of rows that duplicate an earlier row (`df.duplicated(keep="first")`),
   using all columns.
-- `hidden_rate` = same, after dropping the **row keys** and the time column (if declared
-  later); catches rows that differ only by an ID. A row key is an `identifier` column that
-  does not carry the note `"key column: values repeat"` and for which one of these holds: the
-  column name matches the key pattern of section 4.1 rule 5; or it matches the row number
-  pattern `(?i)(index|^unnamed: \d+$)`; or the user set the type with a schema override. Any
-  other `identifier` stays in the comparison: a key that repeats says what a row belongs to,
-  and a unique name says what the row is.
 
-Score: `ramp(max(exact_rate, hidden_rate), good=0.01, bad=0.20)`.
+Score: `ramp(exact_rate, good=0.01, bad=0.20)`.
 
-Task `forecasting`: the time column and the group columns stay in the comparison for hidden
-duplicates. Two rows are duplicates only if they are the same series at the same time with the
-same values. (Rows that share a time and differ are counted by `ts.index_integrity`.)
+The rule is the same for every task. (For a forecasting task, rows that share a series and a
+time and differ are counted by `ts.index_integrity`.)
 
-Evidence: both rates, counts, `n_duplicate_groups`, size of the largest duplicate group.
+Evidence: `exact_rate`, `n_exact`, `n_duplicate_groups`, size of the largest duplicate group.
 Config: `good_rate=0.01`, `bad_rate=0.20`.
 
 #### quality.outliers (v3.0.0)
@@ -326,7 +321,7 @@ For each check: `assert_no_false_alarm` on `make_tabular(seed=s)` for 5 seeds, a
 | quality.missing | `with_missing(rate=0.4)` | score ≤ 0.5 |
 | quality.missing | `with_missing(rate=0.2, pattern="mar", driver="x0")` | informative pair includes driver |
 | quality.duplicates | `with_duplicates(rate=0.25)` | score ≤ 0.5 |
-| quality.duplicates | duplicates that differ only in an added `id` column | hidden_rate ≈ planted rate |
+| quality.duplicates | copies that differ only in an added `id` column | no duplicate reported |
 | quality.outliers | `with_outliers(rate=0.12)` | score ≤ 0.5 |
 | quality.constant | `with_constant(n_cols=3)` on 7 columns | score ≤ 0.5 |
 | quality.cardinality | add a 500-level categorical with Zipf(1.5) counts | flagged high and rare |
@@ -382,5 +377,5 @@ quality ≥ 0.8.
   0042).
 - 4.3.0 (2026-12-28): a whole-number column named like a key is an `identifier` without a test
   of uniqueness or row order; a repeating key carries a note (proposal 0054).
-- 4.4.0 (2026-12-28): `quality.duplicates` 1.2.0 sets aside row keys only; a unique name stays
-  in the comparison (proposal 0055).
+- 5.0.0 (2026-12-30): `quality.duplicates` 2.0.0 counts only rows that equal an earlier row in
+  every column; `hidden_rate` and `n_hidden` are gone (proposal 0055).

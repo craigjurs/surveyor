@@ -70,8 +70,8 @@ within 0.014 of each other.
 - **Rare things can be missed.** A class with 30 rows in 20 million has about 1.5 rows in a sample
   of a million. If the rare class is the point of the project, survey a view that keeps all of it.
 - **Near-copies aren't kept together.** Two rows that differ in one column, such as a load time,
-  get different numbers. `hidden_rate` in `quality.duplicates` can then come out lower than in the
-  whole table.
+  get different numbers. Rows that are equal in every column get the same number, so exact
+  duplicates are kept or dropped together.
 - **The fingerprint is of the sample.** Two surveys of one table with different seeds or limits
   have different fingerprints.
 - **A view can change under you.** A Delta table has a version, and the report records it. A view

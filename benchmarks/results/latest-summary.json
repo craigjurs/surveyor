@@ -1,5 +1,5 @@
 {
-  "git_sha": "fe44842-dirty",
+  "git_sha": "945270b-dirty",
   "surveyor_version": "0.5.0",
   "rubric_version": "1.4.0",
   "results": {
@@ -554,10 +554,10 @@
       }
     },
     "beers_clean": {
-      "overall": 0.8804270418758583,
+      "overall": 0.8818153674616069,
       "verdict": "CAUTION",
       "categories": {
-        "quality": 0.7977461359462599,
+        "quality": 0.800522787117757,
         "coverage": 0.9262158956109134,
         "information": 1.0,
         "target": null,
@@ -567,7 +567,7 @@
         "quality.balance": 1.0,
         "quality.cardinality": 0.0,
         "quality.constant": 1.0,
-        "quality.duplicates": 0.9805634417995196,
+        "quality.duplicates": 1.0,
         "quality.missing": 0.9066898128546025,
         "quality.outliers": 1.0,
         "quality.size": 1.0,

@@ -46,7 +46,7 @@ Scan the bundled iris file with `--task classification --target species` and you
 GO  score 0.82  grade B  confidence 0.55
   pass    1.00  quality.cardinality: 0 of 1 category column with too many levels; on average 0.0% of the rows are in rare levels.
   pass    1.00  quality.constant: Every column varies.
-  pass    1.00  quality.duplicates: 1 exact duplicate of an earlier row (0.7%), and 1 (0.7%) if you ignore IDs and time.
+  pass    1.00  quality.duplicates: 1 exact duplicate of an earlier row (0.7%).
   pass    1.00  quality.missing: No values are missing.
   pass    1.00  quality.outliers: 0.0% of the values in 4 continuous columns are outliers, on average.
   warn    0.49  quality.size: The dataset has 150 rows and 4 usable features, or 38 rows for each feature.
