@@ -684,7 +684,7 @@ def test_a_series_that_repeats_values_has_no_duplicate_rows() -> None:
     report = scan(frame, {"enabled": ["quality.duplicates", "quality.size"]})
     found = {r.check_id: r for r in report.results}
     assert found["quality.duplicates"].score == 1.0
-    assert found["quality.duplicates"].evidence["n_hidden"] == 0
+    assert found["quality.duplicates"].evidence["n_exact"] == 0
     assert found["quality.size"].severity is Severity.INFO
 
 

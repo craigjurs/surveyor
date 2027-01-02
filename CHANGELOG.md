@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Spe
   a measurement, and the coverage and outlier checks reported gaps between key values. Scores
   change for tables with such columns. A schema override still decides in both directions
   (proposal 0054, SPEC-01 4.3.0).
+- `quality.duplicates` 2.0.0 counts a row as a duplicate only when it equals an earlier row in
+  every column. It no longer looks for "hidden" copies that match apart from ID and time
+  columns, and its evidence has no `hidden_rate` or `n_hidden`. On a table where every row has
+  its own ID the check finds nothing, by design (proposal 0055, SPEC-01 5.0.0).
 
 ## [0.5.0] - 2026-12-27
 

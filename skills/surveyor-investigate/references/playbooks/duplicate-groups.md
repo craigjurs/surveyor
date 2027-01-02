@@ -2,8 +2,9 @@
 
 ## When to use
 
-`quality.duplicates` did not pass: the report counts exact duplicates (`n_exact`), or rows that are
-equal once identifiers and time columns are ignored (`n_hidden`).
+`quality.duplicates` did not pass: the report counts rows that equal an earlier row in every
+column (`n_exact`). The report doesn't count rows that match apart from an ID or a time; the
+steps below look at those too, as your own exploration.
 
 ## Questions to answer
 
@@ -20,30 +21,31 @@ df = pd.read_csv(DATA)
 exact = df[df.duplicated(keep=False)]
 len(exact), exact.groupby(list(df.columns), dropna=False).size().describe()   # group sizes
 
-ids_and_time = [ID, TIME]                       # the columns the profile marked as identifier or time
+ids_and_time = [ID, TIME]                       # your choice: the report doesn't leave these out
 features = [c for c in df.columns if c not in ids_and_time]
-hidden = df[df.duplicated(subset=features, keep=False)]
-hidden.groupby(features, dropna=False).size().value_counts().sort_index()      # how big are the groups
+alike = df[df.duplicated(subset=features, keep=False)]
+alike.groupby(features, dropna=False).size().value_counts().sort_index()      # how big are the groups
 ```
 
 Find the source. Duplicates that share a load date, a file or a time window point to the pipeline:
 
 ```python
-hidden.groupby(pd.to_datetime(hidden[TIME]).dt.date).size().sort_values(ascending=False).head()
-hidden.groupby(features, dropna=False)[ID].nunique().describe()                # same event, new ID?
+alike.groupby(pd.to_datetime(alike[TIME]).dt.date).size().sort_values(ascending=False).head()
+alike.groupby(features, dropna=False)[ID].nunique().describe()                # same event, new ID?
 ```
 
 Check the target inside the groups:
 
 ```python
-hidden.groupby([c for c in features if c != TARGET], dropna=False)[TARGET].nunique().value_counts()
+alike.groupby([c for c in features if c != TARGET], dropna=False)[TARGET].nunique().value_counts()
 ```
 
 More than one target value in a group is a label conflict. `label-noise-review` covers that.
 
 ## What to report
 
-- Counts of exact and hidden duplicate rows and groups, and the largest group (exploratory).
+- Counts of exact duplicate rows and groups, and the largest group. Rows that match apart from
+  ID or time are your own count (exploratory), not a number from the report.
 - Where they concentrate: dates, sources or keys.
 - Whether the duplicated rows agree on the target.
 - Your reading: repeated records, or real repeated events.

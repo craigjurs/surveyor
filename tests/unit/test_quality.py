@@ -45,11 +45,11 @@ def test_registered_checks() -> None:
     assert [c.id for c in found] == CHECKS
     versions = {c.id: c.version for c in found if c.version != "1.0.1"}
     # quality.size uses the row count of the whole table for sampled data since 1.1.0 (R-09.9).
-    # For a forecasting task it points to ts.history since 1.2.0, and quality.duplicates keeps
-    # the time column in the comparison since 1.1.0.
+    # For a forecasting task it points to ts.history since 1.2.0. quality.duplicates counts
+    # only rows equal in every column since 2.0.0 (proposal 0055).
     assert versions == {
         "quality.balance": "1.0.0",
-        "quality.duplicates": "1.1.0",
+        "quality.duplicates": "2.0.0",
         "quality.outliers": "3.0.1",
         "quality.size": "1.2.0",
     }
@@ -182,28 +182,40 @@ def test_cramers_v_matches_the_published_formula() -> None:
 
 
 @pytest.mark.req("R-01.10")
-def test_copies_that_differ_by_an_id() -> None:
+def test_copies_that_differ_by_an_id_are_not_duplicates() -> None:
+    # A duplicate equals an earlier row in every column, the ID included (proposal 0055).
     df = clean().assign(id=range(1000))
     result = run("quality.duplicates", synth.with_duplicates(df, 0.15, ignore_cols=["id"]))
     assert result.evidence["exact_rate"] == 0.0
-    assert result.evidence["hidden_rate"] == pytest.approx(0.15)
-    assert any("ID or time" in text for text in result.recommendations)
+    assert result.score == 1.0
+    assert "hidden_rate" not in result.evidence
+    assert "n_hidden" not in result.evidence
+    assert result.recommendations == []
 
 
 @pytest.mark.req("R-01.10")
-def test_a_repeating_key_stays_in_the_comparison() -> None:
-    # 500 orders, each for two users: the rows of a pair differ only in the key.
+def test_rows_that_differ_in_one_column_are_not_duplicates() -> None:
     base = clean().iloc[:500]
-    df = pd.concat([base.assign(user_key=range(500)), base.assign(user_key=range(250, 750))])
-    result = run("quality.duplicates", df.reset_index(drop=True))
-    assert result.evidence["n_hidden"] == 0
+    names = [f"product {i}" for i in range(1000)]
+    df = pd.concat([base, base]).reset_index(drop=True)
+    assert run("quality.duplicates", df).evidence["n_exact"] == 500
+    for column in ("product", "product_uuid"):
+        assert run("quality.duplicates", df.assign(**{column: names})).evidence["n_exact"] == 0
+    report = survey(
+        df.assign(product=names),
+        config={"enabled": ["quality.duplicates"]},
+        schema={"product": "identifier"},
+    )
+    assert report.results[0].evidence["n_exact"] == 0
 
 
 def test_duplicate_groups_and_the_time_column() -> None:
     df = pd.DataFrame({"a": [1, 1, 1, 2, 2, 3], "b": [None] * 6, "t": range(6)})
     result = run("quality.duplicates", df, task=TaskSpec(time="t"))
     assert result.evidence["n_exact"] == 0
-    assert result.evidence["n_hidden"] == 3
+    assert (result.evidence["n_duplicate_groups"], result.evidence["largest_group"]) == (0, 0)
+    result = run("quality.duplicates", df.drop(columns="t"))
+    assert result.evidence["n_exact"] == 3
     assert (result.evidence["n_duplicate_groups"], result.evidence["largest_group"]) == (2, 3)
     lists = pd.DataFrame({"a": [[1], [1], [2]]})
     assert run("quality.duplicates", lists).evidence["n_exact"] == 1

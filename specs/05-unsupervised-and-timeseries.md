@@ -1,10 +1,10 @@
 ---
 spec_id: SPEC-05
 title: Clustering readiness and time series forecasting readiness
-version: 1.2.0
+version: 1.2.1
 status: Approved
 depends_on: [SPEC-00@^3, SPEC-01@^4, SPEC-02@^2, SPEC-03@^1, SPEC-04@^1]
-last_updated: 2026-12-26
+last_updated: 2026-12-30
 ---
 
 # SPEC-05 Unsupervised and time series
@@ -196,8 +196,8 @@ If `m == 1`, drop the seasons term and renormalise. If `backtest_folds == 0`, th
 series is at most 0.20: no forecast can be tested on it, whatever its number of seasons. That
 is below the 0.30 of SPEC-00 rule 7, so the verdict is not GO.
 
-For this task `quality.duplicates` keeps the time column and the group columns in its
-comparison for hidden duplicates (two rows are duplicates only if they are the same series at
+For this task, as for every task, `quality.duplicates` counts only rows that equal an earlier
+row in every column (two rows are duplicates only if they are the same series at
 the same time with the same values), and `quality.size` keeps its hard limit on rows and above
 it returns INFO with the row count and points to `ts.history` (SPEC-01).
 
@@ -467,3 +467,5 @@ written answer key (the Walmart total is shut on each 25 December, which `ts.out
   test forecast fits (0044); `ts.forecastability` 1.1.0 tests for a random walk (0045); a
   tenth check `ts.outliers` and figures (0047); `mixed_distance` for tables with categories
   (0048); statsmodels is a core dependency (0049).
+- 1.2.1 (2026-12-30): `quality.duplicates` counts only rows equal in every column, for a
+  series as for any table (0055).

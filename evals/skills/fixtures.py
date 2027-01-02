@@ -91,8 +91,9 @@ def churn_rare() -> pd.DataFrame:
 
 
 def churn_duplicates() -> pd.DataFrame:
+    """A fifth of the rows are copies of other rows in every column, the customer ID included."""
     frame = churn(seed=14)
-    return synth.with_duplicates(frame, 0.2, ignore_cols=["cust_id"], seed=14)
+    return synth.with_duplicates(frame, 0.2, seed=14)
 
 
 def churn_two_targets() -> pd.DataFrame:

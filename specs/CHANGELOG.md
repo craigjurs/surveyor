@@ -4,6 +4,12 @@ All changes to the Surveyor specifications. Versions follow the rules in `specs/
 
 ## Unreleased
 
+Proposal 0055 accepted (2026-12-30).
+
+- SPEC-01 5.0.0: `quality.duplicates` 2.0.0 counts only rows that equal an earlier row in every
+  column. `hidden_rate` and `n_hidden` are gone (0055).
+- SPEC-05 1.2.1: the sentence on `quality.duplicates` for a forecasting task follows (0055).
+
 Proposal 0054 accepted (2026-12-28).
 
 - SPEC-01 4.3.0: a whole-number column whose name marks it as a key is an `identifier`, with

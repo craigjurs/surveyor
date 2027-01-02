@@ -11,13 +11,11 @@ you feel ten times as sure as you should.
 
 ## How Surveyor uses it
 
-`quality.duplicates` counts the rows that repeat an earlier row, in two ways:
+`quality.duplicates` counts the rows that equal an earlier row in every column. That number is
+`exact_rate`. A row that differs from every other row in even one column, such as an ID or a
+load time, isn't a duplicate.
 
-- `exact_rate` compares every column.
-- `hidden_rate` leaves out the ID columns and the time column. It finds a record that was loaded
-  twice and got a new ID each time.
-
-The score uses the larger of the two. At 1% or less it's 1, and at 20% or more it's 0.
+At 1% or less the score is 1, and at 20% or more it's 0.
 
 Duplicates do the most harm when you split the data. If one copy goes to the training set and its
 twin goes to the test set, the model is tested on something it has memorised, and the test score
@@ -36,6 +34,9 @@ blank form.
 
 - **Some repeats are real.** Two people can buy the same coffee at the same price. With few columns
   and few distinct values, repeats are expected. Iris has one, and it may well be two flowers.
+- **A table with a row ID never has duplicates.** If each row has its own ID, no two rows are
+  equal, and the check reports none. A record that was loaded twice under two IDs isn't found. To
+  look for those, drop the ID column and survey again.
 - **Near-copies aren't found.** "12 High St" and "12 High Street" are different text. Near-duplicate
   text arrives in a later phase.
 - **Removing copies can change the meaning.** In a table of events, deleting repeats deletes
